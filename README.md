@@ -1,0 +1,241 @@
+# JSMusicDB plugins
+
+Plugins for [JSMusicDB](https://github.com/lucienimmink/JSMusicDB), and the
+tools to build them.
+
+A plugin is a zip with a `plugin.json` and an ES module. The owner of a
+node-mp3stream server uploads it in JSMusicDB, under Preferences › Plugins,
+and everyone who signs in to that server can then use it. Plugins can add
+pages, a panel on the home page, buttons on Now playing, settings, or
+behaviour without any UI.
+
+The full plugin API is described in
+[PLUGINS.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md)
+in the JSMusicDB repository. This README is the hands-on part: how to make a
+plugin in this repository, try it and ship it.
+
+## The plugins
+
+| Plugin                              | What it shows you                                                    |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| [hello-world](plugins/hello-world/) | The smallest plugin: one switch in Preferences and no code behind it |
+
+## Requirements
+
+- Node.js 22 or newer
+- pnpm (`corepack enable` installs the version in `package.json`)
+- A JSMusicDB checkout, to try plugins on its dev server
+
+The API spec is a git submodule in `api-spec/`, so clone with it:
+
+```sh
+git clone --recurse-submodules https://github.com/lucienimmink/jsmusicdb-plugins.git
+pnpm install
+```
+
+In a clone made without it, run `git submodule update --init` first.
+
+## Commands
+
+| Command              | What it does                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| `pnpm validate [id]` | Checks plugins the way the server does on upload, and a little more  |
+| `pnpm build [id]`    | Writes `dist/{id}-{version}.zip`, ready to upload                    |
+| `pnpm dev <id>`      | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load  |
+| `pnpm check`         | `validate` and a Prettier check: what CI runs                        |
+| `pnpm format`        | Formats everything with Prettier                                     |
+| `pnpm schema`        | Writes `schema/plugin.schema.json` for your editor, from `api-spec/` |
+
+Without an `id`, `validate` and `build` work on every plugin.
+
+## Your first plugin, step by step
+
+This walks through [hello-world](plugins/hello-world/). It has no UI and
+does nothing: it shows up in Preferences › Plugins with one switch, which is
+all it takes to see how a plugin gets from this folder into the app.
+
+### 1. A folder under `plugins/`
+
+```text
+plugins/hello-world/
+├── plugin.json   what the plugin is and what it adds
+├── index.js      the code JSMusicDB runs
+└── icon.svg      optional: shown next to its name
+```
+
+The folder's name must be the plugin's `id`. Only `.js`, `.css`, `.json`,
+`.svg`, `.png`, `.webp`, `.woff2`, `.txt` and `.md` files are allowed; the
+server rejects a zip with anything else.
+
+### 2. `plugin.json`
+
+```json
+{
+  "id": "hello-world",
+  "name": "Hello world",
+  "version": "1.0.0",
+  "description": "The smallest plugin: it shows up in Preferences › Plugins with one switch, and does nothing else.",
+  "author": "JSMusicDB",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/hello-world",
+  "jsmusicdb": "^4.7",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "contributes": {
+    "settings": [
+      {
+        "type": "boolean",
+        "key": "example",
+        "title": "Example switch",
+        "subtitle": "Shows how a setting looks. It does nothing yet.",
+        "default": false
+      }
+    ]
+  }
+}
+```
+
+- `id`: lowercase letters, digits and dashes. It also prefixes the plugin's
+  routes, element names and storage, so plugins never clash.
+- `version`: a semantic version. Uploading a higher version updates the
+  plugin.
+- `jsmusicdb`: the plugin API versions the plugin works with. JSMusicDB skips
+  a plugin whose range does not include its own API version and says why.
+- `entry`: the module JSMusicDB imports.
+- `contributes`: what the plugin adds. JSMusicDB reads this **before** it
+  runs any code, which is why the switch appears without a line of code
+  behind it. A `boolean` setting is a switch; `number`, `choice` and `text`
+  settings exist too.
+
+In VS Code, `plugin.json` is checked and completed as you type, from
+`schema/plugin.schema.json`, which `pnpm install` builds from the API
+spec. Do not add a
+`$schema` property to a manifest: the server rejects unknown properties.
+
+### 3. `index.js`
+
+```js
+export function activate(host) {
+  console.info(`${host.plugin.name} ${host.plugin.version} is active`);
+}
+```
+
+JSMusicDB calls `activate(host)` once the app is ready. It must exist, even
+when it does nothing. `host` is the whole plugin API: player, library,
+pages, settings, storage and more. To give the switch a meaning, read it and
+follow its changes:
+
+```js
+export function activate(host) {
+  const apply = on => console.info(`Example switch is ${on ? 'on' : 'off'}`);
+  apply(host.settings.get('example'));
+  host.settings.on('change', ({ key, value }) => {
+    if (key === 'example') apply(value);
+  });
+}
+```
+
+Listeners added through `host` stop by themselves when the plugin is turned
+off, so there is nothing to clean up.
+
+### 4. Check it
+
+```sh
+pnpm validate hello-world
+```
+
+This checks `plugin.json` against the same schema the server uses, that the
+files it names exist, that there are no forbidden file types and that the
+entry module exports `activate`. It lists every problem at once.
+
+### 5. Try it in JSMusicDB
+
+No server or zip needed. In this repository:
+
+```sh
+pnpm dev hello-world
+```
+
+In a JSMusicDB checkout, start its dev server with `pnpm start`, sign in,
+and in the browser console:
+
+```js
+await loadPlugin('http://localhost:5174/');
+```
+
+The console says _Hello world 1.0.0 is active_, and Preferences › Plugins
+lists _Hello world_, marked _from a dev server_, with its switch. After a
+change, call `loadPlugin` again; reload the app if you changed a custom
+element.
+
+### 6. Ship it
+
+```sh
+pnpm build hello-world
+```
+
+writes `dist/hello-world-1.0.0.zip`. A plugin manager on the server uploads
+it in Preferences › Plugins. A new plugin starts turned off, so turn it on
+there for everyone.
+
+## Making a new plugin
+
+1. Copy `plugins/hello-world` to `plugins/{your-id}`.
+2. Change `id`, `name`, `description`, `version` (start at `1.0.0`) and the
+   `homepage` in `plugin.json`.
+3. Write `index.js`, using the
+   [plugin API](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md).
+4. Add a row for it to the table at the top of this README.
+5. `pnpm check`, then open a pull request.
+
+Keep to the host API: plugins run in the app's page today, but will run in
+a sandbox later, and code that reaches around the API will break then.
+List what the plugin uses in `permissions` (such as `playback:read` or
+`network:example.com`) so the people turning it on know.
+
+## Releasing
+
+Every push and pull request runs [CI](.github/workflows/ci.yml): it
+validates, checks formatting, builds every plugin and keeps the zips as a
+workflow artifact.
+
+To publish a version, bump `version` in its `plugin.json`, merge, and push a
+tag named `{id}@{version}`:
+
+```sh
+git tag hello-world@1.0.0
+git push origin hello-world@1.0.0
+```
+
+The [release workflow](.github/workflows/release.yml) checks the tag
+against `plugin.json`, builds that one plugin and attaches its zip to a
+GitHub release.
+
+## The API spec
+
+The [node-mp3stream API spec](https://github.com/lucienimmink/node-mp3stream-openapi-spec)
+is the single source of truth for node-mp3stream's API, plugins included
+(from 6.1.0 on). It is a submodule in `api-spec/`, as in JSMusicDB and
+node-mp3stream, and the server checks uploads against the same
+`PluginManifest` schema in it. So `pnpm validate` reads the manifest schema
+straight from `api-spec/openapi.yaml`; nothing in this repository keeps a
+copy. It stops with an error when the submodule is missing or older than
+6.1.0.
+
+`schema/plugin.schema.json` is only for editors. It is not committed;
+`pnpm install` writes it, and `pnpm schema` writes it again.
+
+When the spec changes, move the submodule forward and commit that:
+
+```sh
+git submodule update --remote api-spec
+pnpm schema
+pnpm check
+git commit -am "API spec x.y.z"
+```
+
+## Background
+
+[docs/](docs/) holds the design: the
+[plugin plan](docs/PLUGINS-PLAN.md), the
+[API spec changes](docs/PLUGINS-API-SPEC.md) and the
+[server side](docs/PLUGINS-SERVER.md).
