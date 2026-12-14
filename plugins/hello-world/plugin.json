@@ -1,0 +1,22 @@
+{
+  "id": "hello-world",
+  "name": "Hello world",
+  "version": "1.0.0",
+  "description": "The smallest plugin: it shows up in Preferences › Plugins with one switch, and does nothing else.",
+  "author": "JSMusicDB",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/hello-world",
+  "jsmusicdb": "^4.7",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "contributes": {
+    "settings": [
+      {
+        "type": "boolean",
+        "key": "example",
+        "title": "Example switch",
+        "subtitle": "Shows how a setting looks. It does nothing yet.",
+        "default": false
+      }
+    ]
+  }
+}

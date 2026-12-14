@@ -1,0 +1,41 @@
+name: Release
+
+# Push a tag named {id}@{version}, such as hello-world@1.0.0, to publish
+# that plugin's zip as a GitHub release. The tag must match plugin.json.
+on:
+  push:
+    tags: ['*@*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the tag against plugin.json
+        id: plugin
+        run: |
+          id="${GITHUB_REF_NAME%@*}"
+          version="${GITHUB_REF_NAME#*@}"
+          actual="$(node -p "require('./plugins/$id/plugin.json').version")"
+          if [ "$actual" != "$version" ]; then
+            echo "::error::plugins/$id/plugin.json is version $actual, the tag says $version"
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - run: pnpm validate ${{ steps.plugin.outputs.id }}
+      - run: pnpm build ${{ steps.plugin.outputs.id }}
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,4 @@
+api-spec/
+dist/
+pnpm-lock.yaml
+schema/
