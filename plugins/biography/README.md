@@ -4,7 +4,8 @@ A button on the artist page and the album page that opens their story in a
 dialog: who the artist is, where they come from, when the album came out
 and what it is about. The button only shows when there is a story to tell.
 
-Needs JSMusicDB with plugin API 4.8 or newer.
+Needs JSMusicDB 4.7 with plugin support, including artist and album page
+actions, `host.dialog`, `host.lastfm` and `host.musicbrainz`.
 
 ## Where the text comes from
 
