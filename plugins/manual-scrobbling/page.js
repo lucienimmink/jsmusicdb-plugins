@@ -1,6 +1,7 @@
 /**
- * The Saved scrobbles page in Preferences › Plugins: what waits for each
- * service, with buttons to send, drop and clear, and the list itself.
+ * The Saved scrobbles page, at /plugins/manual-scrobbling/saved in the app's
+ * Plugins view: what waits for each service, with buttons to send, drop and
+ * clear, and the list itself.
  */
 import { NAMES, SERVICES } from './store.js';
 
@@ -21,13 +22,22 @@ export function define(host, store) {
       message: { state: true },
     };
     static styles = [
+      host.styles.container,
+      host.styles.headers,
       host.styles.buttons,
       host.styles.boxedList,
       host.styles.smallMuted,
       css`
         :host {
-          display: grid;
+          display: block;
+        }
+        .container {
+          flex-direction: column;
           gap: 1rem;
+          padding: 1rem;
+        }
+        .page-title {
+          margin: 0;
         }
         .actions {
           display: flex;
@@ -65,9 +75,13 @@ export function define(host, store) {
     connectedCallback() {
       super.connectedCallback();
       this.listening = new AbortController();
-      current.store.on('change', () => this.requestUpdate(), {
-        signal: AbortSignal.any([this.listening.signal, current.host.signal]),
-      });
+      const signal = AbortSignal.any([
+        this.listening.signal,
+        current.host.signal,
+      ]);
+      const update = () => this.requestUpdate();
+      current.store.on('change', update, { signal });
+      current.host.on('account-change', update, { signal });
     }
     disconnectedCallback() {
       super.disconnectedCallback();
@@ -126,6 +140,13 @@ export function define(host, store) {
     }
 
     render() {
+      return html`<div class="container">
+        <h2 class="page-title">Saved scrobbles</h2>
+        ${this.renderBody()}
+      </div>`;
+    }
+
+    renderBody() {
       const { host, store } = current;
       const counts = store.counts();
       const entries = store.entries();
@@ -133,6 +154,15 @@ export function define(host, store) {
       const sendable = SERVICES.filter(
         service => counts[service] && host.accounts[service],
       );
+      if (
+        !entries.length &&
+        !SERVICES.some(service => host.accounts[service])
+      ) {
+        return html`<p class="message small muted">
+          Link Last.fm or ListenBrainz in Preferences › Accounts first. Plays
+          are held back for the accounts that are linked.
+        </p>`;
+      }
       if (!entries.length) {
         return html`<p class="message small muted">
           Nothing saved. Plays held back from

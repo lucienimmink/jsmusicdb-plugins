@@ -25,6 +25,8 @@ export function fakeHost({
     scrobble: [],
     submit: [],
     hidden: {},
+    pages: {},
+    holdBack: [],
   };
   const controller = new AbortController();
   return {
@@ -38,6 +40,13 @@ export function fakeHost({
       setHidden: (key, hidden) => void (calls.hidden[key] = hidden),
     },
     accounts,
+    on() {},
+    pages: {
+      define: (path, page) => void (calls.pages[path] = page),
+    },
+    scrobbling: {
+      holdBack: holder => void calls.holdBack.push(holder),
+    },
     storage: {
       get: async key => structuredClone(stored.get(key)),
       set: async (key, value) => void stored.set(key, structuredClone(value)),
