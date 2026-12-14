@@ -16,10 +16,11 @@ plugin in this repository, try it and ship it.
 
 ## The plugins
 
-| Plugin                              | What it shows you                                                                                                          |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [hello-world](plugins/hello-world/) | The smallest plugin: one switch in Preferences and no code behind it                                                       |
-| [biography](plugins/biography/)     | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests |
+| Plugin                                          | What it shows you                                                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [hello-world](plugins/hello-world/)             | The smallest plugin: one switch in Preferences and no code behind it                                                       |
+| [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests |
+| [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a settings page, settings that hide, tests    |
 
 ## Requirements
 

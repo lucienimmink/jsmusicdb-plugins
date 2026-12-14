@@ -223,7 +223,9 @@ drawn in the text colour like the app's own icons: use a single-colour SVG.
 ### Artist and album page buttons: `host.artistActions`, `host.albumActions`
 
 Since API 4.7. A round button on the artist page, under its title, or on
-the album page, next to _Queue album_:
+the album page, next to _Queue album_. In Browse, the same buttons sit next
+to the artist's name above the albums and next to the album's name above
+the tracks:
 
 ```json
 "contributes": {
@@ -246,12 +248,12 @@ host.albumActions.define('about', { run(album) {} });
 host.artistActions.setHidden('bio', true); // on every artist page
 ```
 
-- `run` gets the page's artist (`{ name, albums, mbid?, path }`) or album
+- `run` gets the shown artist (`{ name, albums, mbid?, path }`) or album
   (`{ name, artist, year?, tracks, mbid?, path }`). An album's `artist` is
   its album artist; its `mbid` is the MusicBrainz **release** id from the
   tags, when there is one.
-- `available` is optional. The app asks it each time the page shows
-  another artist or album, and only shows the button once it answers
+- `available` is optional. The app asks it each time a page or Browse
+  shows another artist or album, and only shows the button once it answers
   `true`; the button then fades in. `signal` aborts when the page moves
   on, so a slow answer never shows a button for the wrong artist.
 - The icon is drawn in the text colour, as for Now playing buttons.
@@ -319,6 +321,53 @@ host.settings.all();
 await host.settings.set('greeting', 'Hi');
 host.settings.on('change', ({ key, value }) => …);
 ```
+
+`host.settings.setHidden(key, true)` hides a setting's row, such as a
+switch for an account that is not linked; it keeps its value.
+
+### Settings pages: `host.settingsPages`
+
+For settings that do not fit the declared rows, such as a list to manage.
+Each page is a row under the plugin in Preferences › Plugins, with its
+title and a subtitle of the plugin's choosing, and opens there in place,
+with a back button.
+
+```json
+"contributes": {
+  "settingsPages": [{ "id": "saved", "title": "Saved scrobbles" }]
+}
+```
+
+```js
+host.settingsPages.define('saved', {
+  element: 'my-plugin-saved', // starts with the plugin's id
+  load: () => import('./saved.js'), // optional, on first open
+});
+host.settingsPages.setSubtitle('saved', '12 waiting');
+```
+
+### Scrobbling: `host.accounts`, `host.scrobbling`
+
+- `host.accounts.lastfm`, `host.accounts.listenbrainz`: whether those
+  accounts are linked. Never their keys. Up to date before `account-change`
+  reaches the plugin.
+- `host.scrobbling.holdBack({ services, hold })` keeps the app's scrobbles
+  back from Last.fm, ListenBrainz or both, until the plugin stops. As the
+  app scrobbles, it calls `services(scrobble)`, which must answer at once
+  with the services to hold back; it sends the rest, and calls
+  `hold(scrobble, services)`. When `hold` throws, the app sends the
+  scrobble after all. A scrobble is `{ track, scrobbledAt }`, in seconds.
+  One plugin at a time.
+- `host.lastfm.scrobble([{ artist, track, album?, timestamp, duration? }])`
+  signs and sends up to 50 scrobbles and resolves with
+  `{ accepted, ignored }`. Last.fm ignores scrobbles over 14 days old.
+- `host.listenbrainz.submit([{ artist, track, album?, listenedAt,
+durationMs? }])` sends up to 1000 listens as an `import`.
+- `host.lastfm.takeLegacyScrobbles()`: the scrobbles JSMusicDB kept until
+  4.5.1, handed over once.
+
+The [manual scrobbling](plugins/manual-scrobbling.md) plugin uses all of
+these.
 
 ### Storage: `host.storage`
 

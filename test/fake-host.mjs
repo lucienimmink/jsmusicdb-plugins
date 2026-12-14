@@ -13,9 +13,19 @@ export function fakeHost({
     throw new Error('MusicBrainz was not expected');
   },
   language = 'en',
+  accounts = { lastfm: true, listenbrainz: true },
+  scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
+  submit = async () => {},
+  legacy = [],
 } = {}) {
   const stored = new Map();
-  const calls = { lastfm: [], musicbrainz: [] };
+  const calls = {
+    lastfm: [],
+    musicbrainz: [],
+    scrobble: [],
+    submit: [],
+    hidden: {},
+  };
   const controller = new AbortController();
   return {
     calls,
@@ -25,7 +35,9 @@ export function fakeHost({
     settings: {
       get: key => settings[key],
       on() {},
+      setHidden: (key, hidden) => void (calls.hidden[key] = hidden),
     },
+    accounts,
     storage: {
       get: async key => structuredClone(stored.get(key)),
       set: async (key, value) => void stored.set(key, structuredClone(value)),
@@ -35,6 +47,17 @@ export function fakeHost({
       get: async (method, params) => {
         calls.lastfm.push({ method, params });
         return lastfm(method, params);
+      },
+      scrobble: async scrobbles => {
+        calls.scrobble.push(structuredClone(scrobbles));
+        return scrobble(scrobbles);
+      },
+      takeLegacyScrobbles: async () => legacy.splice(0),
+    },
+    listenbrainz: {
+      submit: async listens => {
+        calls.submit.push(structuredClone(listens));
+        return submit(listens);
       },
     },
     musicbrainz: {
