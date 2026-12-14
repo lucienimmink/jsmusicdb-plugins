@@ -3,7 +3,7 @@
   "name": "Manual scrobbling",
   "version": "1.0.0",
   "description": "Save Last.fm scrobbles and ListenBrainz listens on this device and send them when you choose.",
-  "author": "JSMusicDB",
+  "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/manual-scrobbling",
   "jsmusicdb": "^4.7",
   "entry": "index.js",

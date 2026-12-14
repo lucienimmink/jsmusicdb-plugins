@@ -3,7 +3,7 @@
   "name": "Biography",
   "version": "1.0.0",
   "description": "A button on the artist and album pages that opens their story, from Last.fm and Wikipedia, with facts from MusicBrainz.",
-  "author": "JSMusicDB",
+  "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/biography",
   "jsmusicdb": "^4.7",
   "entry": "index.js",

@@ -3,7 +3,7 @@
   "name": "Hello world",
   "version": "1.0.0",
   "description": "The smallest plugin: it shows up in Preferences › Plugins with one switch, and does nothing else.",
-  "author": "JSMusicDB",
+  "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/hello-world",
   "jsmusicdb": "^4.7",
   "entry": "index.js",
