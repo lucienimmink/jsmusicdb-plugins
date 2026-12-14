@@ -68,9 +68,11 @@ starter/
 - `id`: lowercase letters, digits and dashes. It prefixes the plugin's
   routes (`/plugins/{id}/…`), its custom element names and its storage.
 - `version`: a semantic version. Upload a new version to update a plugin.
-- `jsmusicdb`: the versions of the plugin API the plugin works with, such as
-  `^4.7`. The app skips a plugin whose range does not include its
-  `PLUGIN_API_VERSION` (`4.8.0` now) and says so in Preferences.
+- `jsmusicdb`: the versions of JSMusicDB the plugin works with, such as
+  `^4.7`. The plugin API's version is always the app's own version (`4.7.0`
+  now), so name the release that added what the plugin uses. The app skips a
+  plugin whose range does not include its version and says so in
+  Preferences.
 - `entry`: the module the app imports.
 - `permissions`: what the plugin uses, shown in Preferences. They are **not
   enforced** yet; see [Trust](#trust).
@@ -220,7 +222,7 @@ drawn in the text colour like the app's own icons: use a single-colour SVG.
 
 ### Artist and album page buttons: `host.artistActions`, `host.albumActions`
 
-Since API 4.8. A round button on the artist page, under its title, or on
+Since API 4.7. A round button on the artist page, under its title, or on
 the album page, next to _Queue album_:
 
 ```json
@@ -256,7 +258,7 @@ host.artistActions.setHidden('bio', true); // on every artist page
 
 ### Dialogs: `host.dialog`
 
-Since API 4.8. The app's own dialog, so it looks and closes like
+Since API 4.7. The app's own dialog, so it looks and closes like
 Preferences: a header bar with the title and a close button, Escape or a
 click outside to close, and the whole screen on a phone.
 
@@ -280,7 +282,7 @@ stops, and opening a second one closes the first.
 
 ### Outside sources: `host.lastfm`, `host.musicbrainz`
 
-Since API 4.8.
+Since API 4.7.
 
 ```js
 if (host.lastfm.available) {
@@ -327,16 +329,16 @@ can store.
 ### Everything else
 
 - `host.notify(message)`: a short message at the bottom of the window.
-- `host.language`: the app's language, such as `en`. Since API 4.8.
+- `host.language`: the app's language, such as `en`. Since API 4.7.
 - `host.sanitize(html)`: outside HTML cut down to paragraphs, line breaks,
   lists, emphasis and http(s) links, which open in a new tab. Everything
-  else goes; the text stays. Since API 4.8.
+  else goes; the text stays. Since API 4.7.
 - `host.navigation.navigate(path)`, `host.navigation.route`.
 - `host.server.fetch(path, init)`: a request to the signed-in node-mp3stream
   server, such as `/proxy?remote=…`. The host adds the sign-in; plugins never
   see a token.
 - `host.assetUrl('icon.svg')`: the URL of a file in the plugin.
-- `host.plugin`: a copy of the manifest. `host.apiVersion`: the API version.
+- `host.plugin`: a copy of the manifest. `host.apiVersion`: the API version, which is the app's version.
 
 ## Styling
 
