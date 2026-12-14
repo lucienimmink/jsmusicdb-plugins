@@ -6,9 +6,11 @@ connection, or to check what you played before it goes out.
 
 Needs JSMusicDB 4.7 with plugin support, including `host.scrobbling`,
 `host.accounts`, `host.lastfm.scrobble`, `host.listenbrainz.submit` and
-settings pages.
+the header's _Plugins_ view for plugin pages.
 
 ## Settings
+
+In Preferences › Plugins › Manual scrobbling.
 
 | Setting                        | Default | Shows when             |
 | ------------------------------ | ------- | ---------------------- |
@@ -21,7 +23,8 @@ track are never held back.
 
 ## Saved scrobbles
 
-A page under the plugin in Preferences › Plugins. Its row says how many
+A page in the app's _Plugins_ view, which the header shows once a plugin
+has a page: `/plugins/manual-scrobbling/saved`. Its buttons say how many
 plays wait for each service.
 
 - **Send** per service, or **Send all**. Last.fm takes 50 a call,

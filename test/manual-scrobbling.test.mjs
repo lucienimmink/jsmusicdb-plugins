@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { activate } from '../plugins/manual-scrobbling/index.js';
 import { createStore } from '../plugins/manual-scrobbling/store.js';
 import { fakeHost } from './fake-host.mjs';
 
@@ -191,5 +192,25 @@ describe('manual scrobbling: the old list', () => {
     );
     assert.equal(await store.importLegacy(), 0);
     assert.equal(host.stored.get('imported-scrobble-cache'), true);
+  });
+});
+
+describe('manual scrobbling: in the app', () => {
+  it('asks for a page in the Plugins view', async () => {
+    const host = fakeHost();
+    await activate(host);
+    assert.deepEqual(Object.keys(host.calls.pages), ['/saved']);
+    assert.equal(host.calls.pages['/saved'].element, 'manual-scrobbling-saved');
+  });
+
+  it('holds back for linked accounts whose switch is on', async () => {
+    const host = fakeHost({
+      accounts: { lastfm: true, listenbrainz: false },
+      settings: { lastfm: true, listenbrainz: true },
+    });
+    await activate(host);
+    const [holder] = host.calls.holdBack;
+    assert.deepEqual(holder.services(), ['lastfm']);
+    assert.deepEqual(host.calls.hidden, { lastfm: false, listenbrainz: true });
   });
 });
