@@ -401,6 +401,11 @@ timer.
 example. Listening history is built into the app since 4.6, so it is no
 longer a plugin to ship; the sleep timer is not built.
 
+Plugin API 4.8 adds artist and album page actions, `host.dialog`,
+`host.lastfm`, `host.musicbrainz`, `host.language` and `host.sanitize`, for
+the [biography](plugins/biography.md) plugin in the jsmusicdb-plugins
+repository.
+
 ### 5. Developer kit
 
 The types package, the template, `loadPlugin()` and `PLUGINS.md`.

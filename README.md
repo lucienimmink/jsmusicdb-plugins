@@ -16,9 +16,10 @@ plugin in this repository, try it and ship it.
 
 ## The plugins
 
-| Plugin                              | What it shows you                                                    |
-| ----------------------------------- | -------------------------------------------------------------------- |
-| [hello-world](plugins/hello-world/) | The smallest plugin: one switch in Preferences and no code behind it |
+| Plugin                              | What it shows you                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [hello-world](plugins/hello-world/) | The smallest plugin: one switch in Preferences and no code behind it                                                                             |
+| [biography](plugins/biography/)     | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests. Needs plugin API 4.8 |
 
 ## Requirements
 
@@ -42,6 +43,7 @@ In a clone made without it, run `git submodule update --init` first.
 | `pnpm validate [id]` | Checks plugins the way the server does on upload, and a little more  |
 | `pnpm build [id]`    | Writes `dist/{id}-{version}.zip`, ready to upload                    |
 | `pnpm dev <id>`      | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load  |
+| `pnpm test`          | Runs the plugins' tests in [test/](test/)                            |
 | `pnpm check`         | `validate` and a Prettier check: what CI runs                        |
 | `pnpm format`        | Formats everything with Prettier                                     |
 | `pnpm schema`        | Writes `schema/plugin.schema.json` for your editor, from `api-spec/` |
@@ -191,6 +193,14 @@ Keep to the host API: plugins run in the app's page today, but will run in
 a sandbox later, and code that reaches around the API will break then.
 List what the plugin uses in `permissions` (such as `playback:read` or
 `network:example.com`) so the people turning it on know.
+
+## Testing a plugin's logic
+
+[test/fake-host.mjs](test/fake-host.mjs) stands in for the JSMusicDB host,
+so a plugin's logic can be tested in Node with `node:test`, without the
+app. See [test/biography.test.mjs](test/biography.test.mjs). Tests live in
+`test/`, not in the plugin's folder, so they stay out of its zip. Try the
+plugin in the app as well, with `pnpm dev`.
 
 ## Releasing
 

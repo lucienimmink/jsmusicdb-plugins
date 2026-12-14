@@ -1,0 +1,413 @@
+# JSMusicDB style guide
+
+How JSMusicDB looks, moves and reads, and how to build new screens that fit.
+The app follows GNOME's [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/)
+and its [Human Interface Guidelines](https://developer.gnome.org/hig/): when
+this guide says nothing about something, do what libadwaita does.
+
+The values live in code, not here. Colours and shadows are in
+[`src/styles/themes.ts`](../src/styles/themes.ts), shared tokens in
+[`src/styles/base.css`](../src/styles/base.css), and the shared component
+styles in [`src/styles/`](../src/styles/). Use the custom properties; don't
+copy their values into a component.
+
+## Principles
+
+- **Content first.** Album art and music are the colour on the page. The rest
+  of the app stays neutral, so it never competes with the art.
+- **Calm.** Flat surfaces, soft shadows, few lines. Group with space, cards and
+  colour, not with borders.
+- **One accent.** The accent colour marks what is selected, playing or about to
+  happen. It follows the album art, so never pick a fixed colour for meaning.
+- **Only what works here.** Hide what does nothing on the current screen,
+  rather than showing it disabled. A setting for a feature that needs a wide
+  window is not shown on a phone.
+- **Everyone can use it.** Every control works with the keyboard, shows where
+  the focus is, and stays readable in high contrast mode.
+
+## Colour
+
+### Surfaces
+
+| Token            | Light     | Dark      | Use                                                     |
+| ---------------- | --------- | --------- | ------------------------------------------------------- |
+| `--background`   | `#fafafb` | `#222226` | The window: page backgrounds.                           |
+| `--background2`  | `#ebebed` | `#2e2e32` | Recessed areas inside a page.                           |
+| `--background3`  | `#ffffff` | `#36363a` | Cards and boxed lists.                                  |
+| `--headerbar-bg` | `#ffffff` | `#2e2e32` | Header bar, letter bar and other top and bottom bars.   |
+| `--sidebar-bg`   | `#ebebed` | `#2e2e32` | The playlists sidebar and the column browser's headers. |
+
+Each surface has a matching shade for the edge where it meets the page:
+`--headerbar-shade` (with `--headerbar-soft-shade` for its shadow) and
+`--sidebar-shade`. Use `--border-colour` only for hairlines between rows.
+
+For a see-through version of a surface, use the `-seethrough` variants
+(`--sidebar-bg-seethrough`, `--background-seethrough`), which are the
+surface at 90%. The top bars are always solid.
+
+### Text
+
+- `--text-color` for all text. Don't use pure black or white.
+- Secondary text is dimmed with opacity, not a grey: the `muted` class or
+  `opacity: var(--dim-opacity)` (0.7). It then stays right on any surface and
+  in both themes.
+- Text on the accent colour uses `--letter-color`.
+
+### Accent
+
+- `--primary` is the accent. With _Dynamic accent colour_ on, it comes from the
+  album art of the playing album, or the selected one in the column browser;
+  otherwise it is libadwaita blue (`#1a5fb4` light, `#78aeed` dark). Its
+  lightness is clamped per theme so text on it stays readable.
+- Use it for: the current item in a bar (the letter you are on), links, the
+  playing position, switches that are on, suggested buttons and focus rings.
+- Don't use it for large areas or decoration. For a tinted background, such as
+  the playing track's row, use `--primary-subtle`.
+- `--error-bg` and `--error-color` are for errors and destructive actions
+  only. A loved track's heart uses `--loved-track-color`.
+
+### State layers
+
+Hover and press darken or lighten whatever is underneath, mixed from the
+element's own text colour, so they work on every surface:
+
+| Token                | Use                                            |
+| -------------------- | ---------------------------------------------- |
+| `--hover-bg`         | A flat button or row under the pointer.        |
+| `--active-bg`        | A flat button or row being pressed.            |
+| `--button-bg`        | A raised button, or a selected item in a list. |
+| `--button-hover-bg`  | That button or item under the pointer.         |
+| `--button-active-bg` | That button or item being pressed.             |
+
+A selected item in a navigation list (the playlists sidebar, the browser's columns)
+is neutral: `--button-bg` and bold text, not the accent, as libadwaita's
+`.navigation-sidebar` does.
+
+## Shape and depth
+
+- **Corners:** `--radius-small` (6px) for buttons, rows and small art;
+  `--radius-medium` (9px) for medium art and popovers; `--radius-large` (12px)
+  for cards, boxed lists, dialogs and large art. Pills and switches are fully
+  round.
+- **Shadows are always dark**, never a light ring or glow. Use
+  `--card-shadow` for cards and boxed lists and `--dialog-shadow` for dialogs
+  and anything floating above the page. Bars get their shade line and
+  `--headerbar-soft-shade`.
+- **Lines:** a hairline (`1px solid var(--border-colour)`) only separates rows
+  inside a list, and a bar's shade separates it from the page. Headings have
+  no line under them.
+
+## Layout
+
+### The window
+
+```
+┌─────────────────────────────────────────────┐
+│ ‹      Home Artists Albums Playlists   🔍 ☰ │  header bar, or the search
+│ Letter bar (wide screens, a setting)        │  bar over it; one unit,
+│                                             │  shade under the last one
+├─────────────────────────────────────────────┤
+│  Page                                       │
+│  ╭ Player (while something plays) ───────╮  │  floats over the page
+│  ╰───────────────────────────────────────╯  │
+├─────────────────────────────────────────────┤
+│ View switcher bar (phones)                  │  bottom bar
+└─────────────────────────────────────────────┘
+```
+
+The window follows libadwaita's AdwViewStack with an AdwViewSwitcher, and
+AdwNavigationView for the pages opened from a view, as the GNOME HIG
+describes.
+
+- **The views** are Home, Artists, Albums and Playlists, listed once in
+  [`views.ts`](../src/utils/views.ts) with their route. Each tab goes back
+  to the page its view was left on. With Browse with columns on, wide
+  screens (from 1024px) have a Browse tab, the column browser, in place
+  of Artists and Albums; narrower ones keep those two. There, a link to an
+  artist or album opens it in the column browser. Albums has a secondary menu
+  (`view-more-symbolic`) at the end of the header bar for grouping by name
+  or by year; no other view has one.
+- **The view switcher** sits in the centre of the header bar on wide
+  screens: icon and label side by side from 768px, icon above a small
+  label below that. The current view has the neutral selected look. On
+  phones (below 576px) the header bar shows the view's title instead, and
+  the switcher is a bar at the bottom, under the player, on every page.
+- **Pushed pages** (an artist, an album, a letter, search results, Now
+  playing) add a back button (`go-previous-symbolic`) at the start of the
+  header bar. On wide screens the switcher stays in the centre, with the
+  view the page was opened from marked, and the page shows its own title
+  (`page-title.ts`, or the album's own heading). On phones the header bar
+  has the page's title, with a subtitle where it helps, and the switcher
+  bar stays at the bottom. The back button, Alt+Left and the browser's
+  Back go up one page.
+- **The header bar** has the search button (`system-search-symbolic`) and
+  the main menu at the end of every page.
+- **Work in the background**, such as the server scanning the collection,
+  shows as GNOME Files shows a running operation: a flat button at the
+  start of the header bar, after the back button, with an 18px progress
+  ring in the accent colour (a spinner while the amount is unknown). It
+  opens a popover with what is going on and a progress bar, and goes away
+  when the work is done. It never adds a bar or moves the other buttons:
+  the start is empty on a view's own page, so it has room there.
+- **The search bar** slides down over the header bar, in its place and in
+  its colour, with an entry at most 30rem wide and a close button; it never
+  adds a second bar. The search button, Ctrl+F or typing anywhere outside a
+  field or list opens it. Results follow as you type. Once the focus leaves
+  the entry (Enter moves it to the first result) the bar slides away and
+  the results stay, a page with "Search" and the query as its title.
+  Escape or the close button closes the search and goes back to where it
+  started.
+- **The main menu** (`open-menu-symbolic`, "Main menu") holds the app-wide
+  items only, in sections: "Restart to update" while an update waits, the
+  Preferences pages (Accounts, Playback, Appearance, Library) under a
+  section label, then Keyboard Shortcuts and About JSMusicDB. Each opens a
+  dialog, never a page; it is not for moving between views. An update
+  waiting is marked on its button. Shortcuts show dimmed at the end of
+  their item.
+- **Top bars** stack into one unit in the header bar's colour. Only the lowest
+  bar casts the shade: the letter bar when it shows, otherwise the search
+  bar while it is open, otherwise the header bar.
+  A new bar under the header follows the same rule.
+- **The player** floats: a card 16px (`--player-gap`) clear of the
+  window's edges, 8px on phones, where it sits above the view switcher
+  bar. It is at most 75rem wide, with
+  `--radius-large` corners, a hairline edge and the popover shade. It is
+  frosted glass: the page shows through, blurred, and scrolls on beneath
+  it. The album art takes the card's full height at its start: 75px, and
+  96px from 768px (`--player-art`). The progress bar runs along the top of
+  the rest, from the art's edge to the card's end, cut along its rounded
+  corner. On hover it grows down into the card, never out of it, and the
+  time under the pointer shows above it, as on every progress bar.
+- **Pages use the full height** of the window. The player floats over
+  them, so a page leaves room at its end (`--player-height`, part of
+  `--app-bottom`) for its last row to scroll clear; it never shortens
+  itself to stop above the player. The column browser runs to the bottom
+  of the window, and its playlist leaves that room.
+- **Full-screen views** such as Now playing go edge to edge below the
+  header bar, which stays solid with its shade, as on every page, and
+  above the view switcher bar on phones.
+
+Pages that scroll set their sticky headings below `--app-top`, the height of
+the bars above them, and keep `--app-bottom` free at the end: the player
+and, on phones, the view switcher bar.
+
+### Screen sizes
+
+| Name | From   | What changes                                                 |
+| ---- | ------ | ------------------------------------------------------------ |
+| sm   | 0      | Phone: one column, the view switcher as a bar at the bottom. |
+| md   | 576px  | Larger phone or small tablet.                                |
+| lg   | 768px  | Tablet: the visualisation on the now playing screen.         |
+| xl   | 1024px | Desktop: the letter bar (a setting), the column browser.     |
+| xxl  | 1400px | Wide desktop.                                                |
+
+Use these breakpoints, written as `min-width` queries, and the helpers in
+[`responsive.ts`](../src/styles/responsive.ts) (`md-up`, `xl-up`, `lg-down`
+and so on). Design for the phone first, then add.
+
+### Spacing
+
+Space comes in steps of a quarter rem: 0.25, 0.5, 0.75, 1, 1.5 and 2rem. Rows
+inside a list have 0.75rem between their parts; groups and cards on a page
+have 1.5rem between them.
+
+## Typography
+
+- **Font:** Adwaita Sans, falling back to Cantarell and the system font. Don't
+  set another font.
+- **Sizes:** body text 1rem. Secondary text 0.875rem (`small`). Section
+  headings 1.25rem bold. Page and album titles 1.5rem extra bold (800).
+- **Phones** (below 576px) fit more of a long name: the rows of lists are
+  0.9375rem with 0.75rem at their sides, and the player's track title and
+  artist are 1.0625rem and 0.9375rem.
+- **Weights:** 400 for text, 700 for headings, row titles that are selected and
+  buttons, 800 for page titles.
+- **Numbers** that line up (durations, track numbers, counts) use
+  `font-variant-numeric: tabular-nums`.
+- Long names are cut off with an ellipsis on one line in lists and bars, and
+  wrap in headings and detail views.
+
+## Components
+
+Reuse the shared styles before writing new ones.
+
+### Boxed lists and rows
+
+[`boxed-list.ts`](../src/styles/boxed-list.ts): a card of rows with hairlines
+between them, like libadwaita's boxed list. Settings and other forms are built
+from it:
+
+- `.row`: a title, an optional subtitle and a control at the end. As a
+  `<label>` around a switch, select or number field, the whole row is
+  clickable.
+- `.entry-row`: a text field whose label moves up when it has focus or a
+  value.
+- `.property`: a read-only value next to its title.
+
+Track lists use the same card from [`track-list.ts`](../src/styles/track-list.ts).
+
+### Track rows
+
+[`track-nav.ts`](../src/styles/track-nav.ts): a track row is an activatable
+AdwActionRow, at least 3.5rem high, everything centred in its height:
+
+- **Prefix:** the track number, dimmed and lined up at its end (with the disc,
+  "1 • 4", on albums of more than one disc). The playing row shows a play or
+  pause icon there instead, with "Playing" or "Paused" for screen readers.
+  Lists of tracks from many albums have no number; the icon goes before the
+  title.
+- **Title** over a dimmed subtitle: the track artist, then the album and how
+  often it was played where the list shows them. Long titles wrap.
+- **Suffixes:** the duration, dimmed, with the time played (or the file type)
+  below it; then the ⋯ menu button, flat and round, close to the row's end.
+- **The playing row** is tinted `--primary-subtle` in the accent colour, with
+  only its title in bold.
+- **Activating:** outside a listbox the title is a button stretched over the
+  whole row, so a click anywhere on the row, Enter and Space play the track,
+  and the row shows `--hover-bg` and `--active-bg`. In the column browser's
+  listbox the list moves the focus and plays; the row then has no button and
+  its menu button is not a tab stop.
+
+### Buttons
+
+From [`buttons.ts`](../src/styles/buttons.ts):
+
+- **Suggested** (`btn-primary`): the accent; one per view at most, for the
+  action you expect people to take.
+- **Default** (`btn-secondary`): neutral, for everything else.
+- **Destructive** (`btn-destructive`): neutral with red text, for unlinking,
+  clearing and deleting.
+- **Flat**: icon buttons in bars, with only a hover and press layer.
+
+Buttons are bold, with `--radius-small` corners. Icon-only buttons are at
+least 36 × 36 pixels and have a `title` and an `aria-label`.
+
+### Icons
+
+Symbolic icons only: single-colour line icons drawn in `currentColor`, made
+with `symbolIcon()` in [`src/components/icons/`](../src/components/icons/) (a
+24 × 24 grid, 1.8 stroke, round ends). They take the colour of the text next
+to them. Add new icons there, in the same style.
+
+### Dialogs
+
+[`dialog.ts`](../src/styles/dialog.ts): AdwDialog, a modal `<dialog>` over
+the window with its own header bar: the title in the centre, a round close
+button at the end and, on a page inside the dialog, a back button at the
+start. It closes on Escape, the close button or a click outside it
+(`closedby="any"`), and gives the focus back to what had it. It is
+`--dialog-width` wide and at most 90% of the window high; on phones (below
+576px) it fills the screen.
+
+- **Preferences** (AdwPreferencesDialog): a view switcher for its pages
+  takes the title's place in the header bar; on phones it is a bar at the
+  bottom, icon above label. The arrow keys move between pages. Each page is
+  a column of preferences groups made of boxed lists. An update waiting
+  shows as a banner (AdwBanner) under the header bar.
+- **About** (AdwAboutDialog): the app icon, name, developer and version,
+  the version linking to what's new, then the links (website, source,
+  issues) with an external-link icon and the Credits, Legal and
+  Troubleshooting pages with a chevron.
+- **Keyboard Shortcuts** (AdwShortcutsDialog): sections of rows, each a
+  title and its keys as `<kbd>` caps.
+- **Properties** of a track: its album art, then groups (Track, Audio,
+  File) of property rows, each a title with its value at the end; the
+  file's location is a row of its own, with the path below its title. It
+  is up to 56rem wide: with room the art sits beside the groups, and from
+  52rem Track and Audio sit side by side (a container query on the
+  dialog's content).
+
+Addresses that used to be pages, such as `/settings/appearance`, open the
+dialog over Home.
+
+### Menus
+
+[`popover-menu.ts`](../src/styles/popover-menu.ts): a GtkPopoverMenu. A
+`.menu-button` with `popovertarget` opens a `[popover]` of `role="menu"`
+items, in the top layer, anchored to the button with CSS anchor
+positioning: below it and lined up with its end, flipped to its start or
+above it where there is no room. Items are buttons or links with
+`role="menuitem"`, 34px high; a hairline (`role="separator"`) parts the
+sections. Arrow keys, Home and End move between items, Escape or a click
+outside closes it. Items are verbs or places in sentence case: "Start artist
+radio", "Go to artist", "Properties".
+
+- **The track menu** (view-more-symbolic, "Track menu"), at the end of every
+  track row: Start artist radio and Love track or Unlove track; then Go to
+  album (left out where the list is that album) and Go to artist; then
+  Properties. Love and Unlove show once Last.fm says which applies, and not
+  at all without Last.fm.
+
+### Toasts
+
+[`app-toast.ts`](../src/components/toast/app-toast.ts): an AdwToast, a short
+message in a dark pill at the bottom of the window, above the player.
+Send a `ToastEvent` from anywhere with the message; for work that takes a
+while, pass its promise too: the toast shows a spinner until it settles,
+then the message the promise gives, or the failure message. It goes after
+5 seconds or with its close button; a newer toast replaces it. Use it for
+the outcome of an action the page does not already show, never for errors
+that need a decision (use a dialog).
+
+### Frosted glass
+
+[`frosted-glass.ts`](../src/styles/frosted-glass.ts): a see-through panel
+with the page blurred behind it. Use it only where the content behind matters:
+the player, and the panels over album art on the now playing screen.
+
+### Empty states
+
+When a list has nothing to show, say what to do in one short sentence,
+centred and dimmed, such as "Choose an artist". Don't leave the area blank.
+
+## Motion
+
+- **Colour changes** all animate the same way: 0.25s linear, with
+  `transition: var(--colour-transition)`. Add it to anything whose colour or
+  background can change, including when the theme or accent changes. Append
+  other transitions to it rather than replacing it.
+- **Movement** (sliding, fading in) is short, 0.2s ease or ease-out, from
+  [`motion.ts`](../src/styles/motion.ts). Page changes use view transitions.
+- **Respect reduced motion.** Under `prefers-reduced-motion: reduce`, turn off
+  movement; colour changes may stay.
+- A focus ring or selection that moves between items doesn't animate: it is
+  already in its final colour, so it never fades in from the text colour.
+- When the playing track changes and the app follows it, scroll it to the
+  middle of its list, so what comes next shows below it. That scroll is
+  smooth: the list glides to the next track. Opening a page puts it there
+  at once, and so does the keyboard. With reduced motion it jumps too. The
+  choice is in the CSS (`--follow-scroll`, read by
+  [`follow-scroll.ts`](../src/utils/follow-scroll.ts)).
+
+## Accessibility
+
+- **Focus:** every focusable thing shows a 2px `--focus-ring` outline on
+  `:focus-visible`, 2px outside the element, or inside it (`-2px`) when it sits
+  in a list. A list that you move through with the arrow keys marks its
+  current item the same way.
+- **Keyboard:** lists are listboxes with arrow keys, Home, End and
+  type-to-find; Enter opens or plays. Rows outside a listbox, such as track
+  rows, are a Tab stop each and play with Enter or Space. Nothing needs a
+  mouse or a hover.
+- **High contrast:** check Windows high contrast mode (`forced-colors:
+active`). Use system colours there (`SelectedItem`, `LinkText`) for what
+  must stand out, and prefer borders to shadows for lines that must stay.
+- **Contrast:** text meets WCAG AA in both themes. Don't put dimmed text on
+  the accent colour.
+- **Labels:** icon buttons and art that you can click have an accessible name
+  that says what they do or show.
+
+## Writing
+
+- **British English:** colour, visualisation, favourite.
+- **Sentence case** for everything: titles, buttons, menu items and settings
+  ("Dynamic accent colour", not "Dynamic Accent Colour").
+- **Short and plain.** Say what something does for the listener, not how it
+  works. A setting's subtitle completes the sentence "This setting…":
+  "Take the accent colour from the album art".
+- **Use the app's own words,** as defined in [DOMAIN.md](DOMAIN.md): album
+  artist, playlist, scrobble, follow the playing track.
+- Name a setting the same everywhere it appears: in the app, the changelog and
+  the docs, in _italics_ or quotes in running text.
+- Messages say what happened and what to do next. Don't blame the listener,
+  and don't use exclamation marks.

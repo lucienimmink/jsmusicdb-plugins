@@ -15,12 +15,13 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "pnpm run validate && pnpm run format:check",
+    "check": "pnpm run validate && pnpm run test && pnpm run format:check",
     "dev": "node scripts/dev.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "postinstall": "node scripts/schema.mjs --optional",
     "schema": "node scripts/schema.mjs",
+    "test": "node --test test/",
     "validate": "node scripts/validate.mjs"
   },
   "prettier": {
