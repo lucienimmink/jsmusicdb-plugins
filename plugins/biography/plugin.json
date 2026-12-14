@@ -1,0 +1,73 @@
+{
+  "id": "biography",
+  "name": "Biography",
+  "version": "1.0.0",
+  "description": "A button on the artist and album pages that opens their story, from Last.fm and Wikipedia, with facts from MusicBrainz.",
+  "author": "JSMusicDB",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/biography",
+  "jsmusicdb": "^4.8",
+  "entry": "index.js",
+  "icon": "info.svg",
+  "permissions": [
+    "library:read",
+    "lastfm:read",
+    "musicbrainz:read",
+    "network:wikidata",
+    "network:wikipedia"
+  ],
+  "contributes": {
+    "artistActions": [
+      { "id": "biography", "title": "Biography", "icon": "info.svg" }
+    ],
+    "albumActions": [
+      { "id": "about", "title": "About this album", "icon": "info.svg" }
+    ],
+    "settings": [
+      {
+        "type": "boolean",
+        "key": "artist",
+        "title": "Biography button on the artist page",
+        "default": true
+      },
+      {
+        "type": "boolean",
+        "key": "album",
+        "title": "Biography button on the album page",
+        "default": true
+      },
+      {
+        "type": "choice",
+        "key": "language",
+        "title": "Language",
+        "subtitle": "When there is a translation; otherwise English",
+        "options": [
+          "The app's language",
+          "English",
+          "Deutsch",
+          "Español",
+          "Français",
+          "Italiano",
+          "日本語",
+          "Nederlands",
+          "Polski",
+          "Português",
+          "Русский",
+          "Svenska"
+        ],
+        "default": "The app's language"
+      },
+      {
+        "type": "choice",
+        "key": "source",
+        "title": "Where to look first",
+        "options": [
+          "Last.fm first",
+          "Wikipedia first",
+          "Only Last.fm",
+          "Only Wikipedia"
+        ],
+        "default": "Last.fm first"
+      }
+    ]
+  }
+}
