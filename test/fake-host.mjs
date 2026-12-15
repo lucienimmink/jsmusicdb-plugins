@@ -17,6 +17,7 @@ export function fakeHost({
   scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
   submit = async () => {},
   legacy = [],
+  plugin = { id: 'test', version: '1.0.0' },
 } = {}) {
   const stored = new Map();
   const calls = {
@@ -27,6 +28,11 @@ export function fakeHost({
     hidden: {},
     pages: {},
     holdBack: [],
+    player: {},
+    played: [],
+    homePanels: {},
+    nowPlayingActions: {},
+    notify: [],
   };
   const controller = new AbortController();
   return {
@@ -34,6 +40,7 @@ export function fakeHost({
     stored,
     signal: controller.signal,
     language,
+    plugin,
     settings: {
       get: key => settings[key],
       on() {},
@@ -41,6 +48,25 @@ export function fakeHost({
     },
     accounts,
     on() {},
+    player: {
+      on: (type, listener) => void (calls.player[type] = listener),
+      playTracks: (ids, options) => void calls.played.push({ ids, options }),
+    },
+    homePanels: {
+      define: (id, panel) => void (calls.homePanels[id] = panel),
+    },
+    nowPlayingActions: {
+      define: (id, action) => void (calls.nowPlayingActions[id] = action),
+    },
+    // enough of host.lit and host.styles to define elements in Node
+    lit: {
+      LitElement: class {},
+      html: () => '',
+      css: () => '',
+      render() {},
+      nothing: '',
+    },
+    styles: {},
     pages: {
       define: (path, page) => void (calls.pages[path] = page),
     },
@@ -77,6 +103,6 @@ export function fakeHost({
     },
     // the tests check what the plugin keeps, not the app's sanitizer
     sanitize: html => html,
-    notify() {},
+    notify: message => void calls.notify.push(message),
   };
 }
