@@ -21,6 +21,8 @@ plugin in this repository, try it and ship it.
 | [hello-world](plugins/hello-world/)             | The smallest plugin: one switch in Preferences and no code behind it                                                               |
 | [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests         |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests |
+| [starter](plugins/starter/)                     | Every part of a plugin: a page, a home panel, a Now playing button, settings, storage and playback                                 |
+| [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                         |
 
 ## Requirements
 
@@ -179,6 +181,11 @@ pnpm build hello-world
 writes `dist/hello-world-1.0.0.zip`. A plugin manager on the server uploads
 it in Preferences › Plugins. A new plugin starts turned off, so turn it on
 there for everyone.
+
+Browsers keep a plugin's files for a year, by version. A changed plugin
+uploaded under the same version reaches the server, but not the browsers
+that already have it: they keep running the old code. Bump `version` for
+every zip you upload, and use `pnpm dev` while you work on it.
 
 ## Making a new plugin
 
