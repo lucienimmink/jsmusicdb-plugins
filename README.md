@@ -20,6 +20,7 @@ plugin in this repository, try it and ship it.
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | [hello-world](plugins/hello-world/)             | The smallest plugin: one switch in Preferences and no code behind it                                                               |
 | [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests         |
+| [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                     |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests |
 | [starter](plugins/starter/)                     | Every part of a plugin: a page, a home panel, a Now playing button, settings, storage and playback                                 |
 | [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                         |

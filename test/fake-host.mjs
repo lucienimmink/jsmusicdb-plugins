@@ -18,6 +18,13 @@ export function fakeHost({
   submit = async () => {},
   legacy = [],
   plugin = { id: 'test', version: '1.0.0' },
+  equalizer = {
+    enabled: false,
+    activePresetId: 'flat',
+    presets: [
+      { id: 'flat', name: 'Flat', autoPreamp: true, preamp: 0, bands: [] },
+    ],
+  },
 } = {}) {
   const stored = new Map();
   const calls = {
@@ -99,6 +106,41 @@ export function fakeHost({
       get: async (path, params) => {
         calls.musicbrainz.push({ path, params });
         return musicbrainz(path, params);
+      },
+    },
+    // the equalizer's settings as the app keeps them, without its limits
+    equalizer: {
+      state: equalizer,
+      get enabled() {
+        return equalizer.enabled;
+      },
+      setEnabled: async enabled => void (equalizer.enabled = enabled),
+      presets: () => structuredClone(equalizer.presets),
+      active: () =>
+        structuredClone(
+          equalizer.presets.find(
+            preset => preset.id === equalizer.activePresetId,
+          ),
+        ),
+      activate: async id => {
+        if (!equalizer.presets.some(preset => preset.id === id)) {
+          throw new Error(`There is no preset ${id}`);
+        }
+        equalizer.activePresetId = id;
+      },
+      savePreset: async preset => {
+        const id = preset.id ?? `preset-${equalizer.presets.length}`;
+        equalizer.presets.push({
+          ...structuredClone(preset),
+          id,
+          owner: plugin.id,
+        });
+        return id;
+      },
+      deletePreset: async id => {
+        equalizer.presets = equalizer.presets.filter(
+          preset => preset.id !== id,
+        );
       },
     },
     // the tests check what the plugin keeps, not the app's sanitizer
