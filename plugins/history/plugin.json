@@ -1,0 +1,52 @@
+{
+  "id": "history",
+  "name": "Listening history",
+  "version": "1.0.0",
+  "description": "What you listened to over a week, a month, a year or all time, from Last.fm or ListenBrainz.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/history",
+  "jsmusicdb": "^4.11",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": [
+    "accounts:read",
+    "library:read",
+    "lastfm:read",
+    "listenbrainz:read"
+  ],
+  "contributes": {
+    "pages": [{ "path": "/{:period}?", "title": "Listening history" }],
+    "homePanels": [{ "id": "this-week", "title": "This week" }],
+    "settings": [
+      {
+        "key": "source",
+        "type": "choice",
+        "title": "Source",
+        "subtitle": "Read your history from this account",
+        "options": ["Last.fm", "ListenBrainz"],
+        "default": "Last.fm"
+      },
+      {
+        "key": "period",
+        "type": "choice",
+        "title": "Period to open with",
+        "options": ["Week", "Month", "Year", "All time"],
+        "default": "Week"
+      },
+      {
+        "key": "homePanel",
+        "type": "boolean",
+        "title": "This week",
+        "subtitle": "Show this week's top artist, top album and scrobbles on the home page",
+        "default": true
+      },
+      {
+        "key": "onlyOwned",
+        "type": "boolean",
+        "title": "Only your collection",
+        "subtitle": "Leave out music that is not in your collection",
+        "default": false
+      }
+    ]
+  }
+}

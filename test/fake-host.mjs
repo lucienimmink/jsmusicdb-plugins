@@ -14,10 +14,25 @@ export function fakeHost({
   },
   language = 'en',
   accounts = { lastfm: true, listenbrainz: true },
+  users = { lastfm: 'lastfm-user', listenbrainz: 'listenbrainz-user' },
+  listenbrainz = async () => {
+    throw new Error('ListenBrainz was not expected');
+  },
+  match = async queries => queries.map(() => undefined),
   scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
   submit = async () => {},
   legacy = [],
   plugin = { id: 'test', version: '1.0.0' },
+  // enough of host.lit and host.styles to define elements in Node; with
+  // dom.mjs, pass the real Lit to render them
+  lit = {
+    LitElement: class {},
+    html: () => '',
+    css: () => '',
+    render() {},
+    nothing: '',
+  },
+  styles = {},
   equalizer = {
     enabled: false,
     activePresetId: 'flat',
@@ -38,11 +53,26 @@ export function fakeHost({
     player: {},
     played: [],
     homePanels: {},
+    homePanelLinks: {},
+    listenbrainz: [],
+    match: [],
     nowPlayingActions: {},
     notify: [],
   };
   const controller = new AbortController();
+  const events = new EventTarget();
+  const changes = new EventTarget();
+  const on =
+    target =>
+    (type, listener, { signal } = {}) =>
+      target.addEventListener(type, event => listener(event.detail), {
+        signal,
+      });
+  const emit = (target, type, detail) =>
+    void target.dispatchEvent(new CustomEvent(type, { detail }));
   return {
+    /** Tells the plugin of a lifecycle event, such as `account-change`. */
+    emit: (type, detail = {}) => emit(events, type, detail),
     calls,
     stored,
     signal: controller.signal,
@@ -50,30 +80,40 @@ export function fakeHost({
     plugin,
     settings: {
       get: key => settings[key],
-      on() {},
+      set: async (key, value) => {
+        settings[key] = value;
+        emit(changes, 'change', { key, value });
+      },
+      on: on(changes),
       setHidden: (key, hidden) => void (calls.hidden[key] = hidden),
     },
-    accounts,
-    on() {},
+    accounts: {
+      ...accounts,
+      user: async service => (accounts[service] ? users[service] : undefined),
+    },
+    on: on(events),
+    library: {
+      match: async queries => {
+        calls.match.push(structuredClone(queries));
+        return match(queries);
+      },
+    },
     player: {
       on: (type, listener) => void (calls.player[type] = listener),
       playTracks: (ids, options) => void calls.played.push({ ids, options }),
     },
     homePanels: {
-      define: (id, panel) => void (calls.homePanels[id] = panel),
+      define: (id, panel, { link } = {}) => {
+        calls.homePanels[id] = panel;
+        calls.homePanelLinks[id] = link;
+      },
+      setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
     },
     nowPlayingActions: {
       define: (id, action) => void (calls.nowPlayingActions[id] = action),
     },
-    // enough of host.lit and host.styles to define elements in Node
-    lit: {
-      LitElement: class {},
-      html: () => '',
-      css: () => '',
-      render() {},
-      nothing: '',
-    },
-    styles: {},
+    lit,
+    styles,
     pages: {
       define: (path, page) => void (calls.pages[path] = page),
     },
@@ -86,8 +126,8 @@ export function fakeHost({
     },
     lastfm: {
       available: lastfmAvailable,
-      get: async (method, params) => {
-        calls.lastfm.push({ method, params });
+      get: async (method, params, options) => {
+        calls.lastfm.push({ method, params, ...(options && { options }) });
         return lastfm(method, params);
       },
       scrobble: async scrobbles => {
@@ -97,6 +137,10 @@ export function fakeHost({
       takeLegacyScrobbles: async () => legacy.splice(0),
     },
     listenbrainz: {
+      get: async (path, params) => {
+        calls.listenbrainz.push({ path, params });
+        return listenbrainz(path, params);
+      },
       submit: async listens => {
         calls.submit.push(structuredClone(listens));
         return submit(listens);

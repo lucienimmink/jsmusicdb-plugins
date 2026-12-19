@@ -16,14 +16,15 @@ plugin in this repository, try it and ship it.
 
 ## The plugins
 
-| Plugin                                          | What it shows you                                                                                                                  |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [hello-world](plugins/hello-world/)             | The smallest plugin: one switch in Preferences and no code behind it                                                               |
-| [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests         |
-| [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                     |
-| [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests |
-| [starter](plugins/starter/)                     | Every part of a plugin: a page, a home panel, a Now playing button, settings, storage and playback                                 |
-| [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                         |
+| Plugin                                          | What it shows you                                                                                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [hello-world](plugins/hello-world/)             | The smallest plugin: one switch in Preferences and no code behind it                                                                                                           |
+| [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                                     |
+| [history](plugins/history/)                     | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
+| [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
+| [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
+| [starter](plugins/starter/)                     | Every part of a plugin: a page, a home panel, a Now playing button, settings, storage and playback                                                                             |
+| [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
 
 ## Requirements
 
@@ -208,7 +209,11 @@ List what the plugin uses in `permissions` (such as `playback:read` or
 [test/fake-host.mjs](test/fake-host.mjs) stands in for the JSMusicDB host,
 so a plugin's logic can be tested in Node with `node:test`, without the
 app. See [test/biography.test.mjs](test/biography.test.mjs). Tests live in
-`test/`, not in the plugin's folder, so they stay out of its zip. Try the
+`test/`, not in the plugin's folder, so they stay out of its zip.
+
+To test elements as well, [test/dom.mjs](test/dom.mjs) gives the fake host
+the real Lit and a DOM; see
+[test/history-page.test.mjs](test/history-page.test.mjs). Try the
 plugin in the app as well, with `pnpm dev`.
 
 ## Releasing
