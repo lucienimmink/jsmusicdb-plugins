@@ -8,6 +8,24 @@ scrobbles.
 
 Needs JSMusicDB 4.11 or newer, and a linked Last.fm or ListenBrainz account.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/history-light.webp" width="480" alt="Listening history for a month: the scrobbles with the change from the month before, the top artist, album and track, the timeline and the listening clock, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/history-dark.webp" width="480" alt="Listening history for a month: the scrobbles with the change from the month before, the top artist, album and track, the timeline and the listening clock, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/history-light-xs.webp" width="200" alt="Listening history for a month on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/history-dark-xs.webp" width="200" alt="Listening history for a month on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
 The page is at `/plugins/history`. The period is part of the address, such as
 `/plugins/history/month`: `week`, `month`, `year` or `all`.
 
@@ -37,6 +55,9 @@ your collection, or left out with _Only your collection_.
 | Only your collection | Off     |
 
 _Source_ only shows when both accounts are linked.
+
+Until JSMusicDB 4.12 listening history was part of the app. What you had set
+there moves to the plugin, and old addresses such as `/history/month` open it.
 
 ## Cache
 
