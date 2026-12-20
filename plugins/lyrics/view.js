@@ -162,6 +162,11 @@ export function define(host) {
     }
 
     updated() {
+      // without lyrics the app keeps its panel as small as the message
+      if (this._state === 'loading') this.dataset.message = 'loading';
+      else if (this._state !== 'found' || this._lyrics.instrumental) {
+        this.dataset.message = '';
+      } else delete this.dataset.message;
       this._center();
     }
 
@@ -238,9 +243,7 @@ export function define(host) {
     render() {
       switch (this._state) {
         case 'loading':
-          return html`<p class="message loading" role="status">
-            Looking for lyrics…
-          </p>`;
+          return html`<p class="message" role="status">Looking for lyrics…</p>`;
         case 'none':
           return html`<p class="message" role="status">
             No lyrics for this track

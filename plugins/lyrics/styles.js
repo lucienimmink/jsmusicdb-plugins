@@ -2,12 +2,17 @@ export const viewStyles = css => css`
   :host {
     display: block;
     height: 100%;
-    color: var(--text-color);
+    /* the app draws the panel; this is for the focus ring in it */
+    border-radius: inherit;
     container-type: size;
   }
-  /* over the art: dimmed and blurred, so the text reads on any cover */
+  :host([data-message]) {
+    height: auto;
+    container-type: normal;
+  }
   .scroller {
     position: relative;
+    border-radius: inherit;
     box-sizing: border-box;
     height: 100%;
     overflow-y: auto;
@@ -17,8 +22,6 @@ export const viewStyles = css => css`
     font-size: var(--lyrics-size, 24px);
     line-height: 1.4;
     text-align: center;
-    background: color-mix(in srgb, var(--background) 72%, transparent);
-    backdrop-filter: blur(24px);
     &:focus-visible {
       outline: 2px solid var(--focus-ring);
       outline-offset: -2px;
@@ -107,30 +110,12 @@ export const viewStyles = css => css`
       opacity: 1;
     }
   }
-  /* one line under the art, which stays in sight */
   .message {
-    position: absolute;
-    inset-inline: 1rem;
-    bottom: 1rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.5rem 1rem;
-    width: fit-content;
-    margin: 0 auto;
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius-large);
-    background: color-mix(in srgb, var(--background) 85%, transparent);
-    backdrop-filter: blur(24px);
-  }
-  /* an answer is mostly there before this would show */
-  .loading {
-    animation: appear 0.2s 0.6s both;
-  }
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
+    margin: 0;
   }
 `;

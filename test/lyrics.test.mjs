@@ -279,6 +279,12 @@ describe('the overlay', () => {
       assert.deepEqual(text(view, '[aria-current]'), ['Second made-up line']),
     );
     assert.equal(text(view, '.line').length, 4);
+    // the whole panel, not one as small as a message, each time it draws
+    for (let draws = 0; draws < 3; draws++) {
+      assert.equal(view.hasAttribute('data-message'), false);
+      view.requestUpdate();
+      await view.updateComplete;
+    }
     view.shadowRoot.querySelectorAll('.line button')[3].click();
     assert.deepEqual(host.calls.seek, [16.1]);
   });
@@ -299,6 +305,7 @@ describe('the overlay', () => {
     await until(() => assert.equal(message(view), 'No lyrics for this track'));
     host.emitPlayer('track-change', { track: { ...track, title: 'Other' } });
     await until(() => assert.equal(message(view), 'Instrumental'));
+    assert.equal(view.dataset.message, '');
   });
 
   it('can try again, and keeps no failure', async () => {

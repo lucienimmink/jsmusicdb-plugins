@@ -3,7 +3,7 @@
 The lyrics of the playing track, over the art on Now playing. When they are
 timed, the line being sung is marked and the text follows the music.
 
-Needs JSMusicDB 4.12, the first with overlays on Now playing.
+Needs JSMusicDB 4.13, the first that draws the panel around an overlay.
 
 <table>
   <tr>
