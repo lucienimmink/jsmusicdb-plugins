@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag named {id}@{version}, such as hello-world@1.0.0, to publish
+# Push a tag named {id}@{version}, such as starter@1.4.0, to publish
 # that plugin's zip as a GitHub release. The tag must match plugin.json.
 on:
   push:

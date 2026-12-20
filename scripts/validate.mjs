@@ -3,7 +3,7 @@
  * little more, listing every problem at once:
  *
  *   pnpm validate               every plugin
- *   pnpm validate hello-world   one plugin
+ *   pnpm validate starter       one plugin
  */
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';

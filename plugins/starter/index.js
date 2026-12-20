@@ -1,137 +1,83 @@
 /**
- * Starter: every part of a plugin in one small example.
- * - a page at /plugins/starter/remembered, with the remembered tracks;
- * - a home panel with the last of them, styled with the app's classes;
- * - a Now playing button that remembers the playing track;
- * - settings rows, which Preferences › Plugins shows from plugin.json;
- * - plugin storage, kept on this device.
+ * Starter: the parts of a plugin in one example to copy from. This module
+ * only tells the app what the plugin adds; each part has a module of its own:
+ * - store.js: the remembered tracks, in plugin storage;
+ * - page.js: the page at /plugins/starter/remembered;
+ * - panel.js: the panel on the home page;
+ * - overlay.js: the overlay on Now playing;
+ * - similar.js: the dialog of the button on the artist page;
+ * - manage.js: the page in Preferences › Plugins › Starter.
+ * Everything defined here is listed under `contributes` in plugin.json.
  */
-const KEY = 'remembered';
+import { elementName } from './element.js';
+import { drawDetails } from './overlay.js';
+import { drawPanel } from './panel.js';
+import { openSimilar } from './similar.js';
+import { createStore } from './store.js';
 
 export function activate(host) {
-  const { html, LitElement, css, render, nothing } = host.lit;
+  const store = createStore(host);
 
-  const remembered = async () => (await host.storage.get(KEY)) ?? [];
-
-  /**
-   * One track as a row of a boxed list, as Preferences draws its rows. The
-   * classes come from host.styles.boxedList; the page adopts it, and a home
-   * panel has it already.
-   *
-   * The album art is the app's own <album-art> element: it looks the art up
-   * as the app does, shares what the app already found and shows a
-   * placeholder when there is none. host.styles.layout sizes it in a row.
-   */
-  const trackRow = track =>
-    html`<li class="row">
-      <album-art
-        artist=${track.albumArtist || track.artist}
-        album=${track.album}
-        mbid=${track.mbid ?? ''}
-        dimension="70"
-        static
-      ></album-art>
-      <span class="row-text">
-        <a class="row-title" href=${track.path}>${track.title}</a>
-        <span class="row-subtitle"
-          >${[track.artist, track.album].filter(Boolean).join(' · ')}</span
-        >
-      </span>
-    </li>`;
-
-  /** The page: a custom element whose name starts with the plugin's id. */
-  class StarterPage extends LitElement {
-    static properties = { tracks: { state: true } };
-    static styles = [
-      host.styles.container,
-      host.styles.headers,
-      host.styles.boxedList,
-      host.styles.buttons,
-      host.styles.smallMuted,
-      host.styles.layout,
-      css`
-        :host {
-          display: block;
-        }
-      `,
-    ];
-
-    constructor() {
-      super();
-      this.tracks = [];
-    }
-
-    connectedCallback() {
-      super.connectedCallback();
-      remembered().then(tracks => (this.tracks = tracks));
-    }
-
-    play() {
-      host.player.playTracks(this.tracks.map(track => track.id));
-    }
-
-    render() {
-      // a page as the app's own: a heading, and a section under it
-      return html`<div class="container container-block">
-        <h2 class="header">${host.settings.get('greeting')}!</h2>
-        <div class="section">
-          ${
-            this.tracks.length
-              ? html`<ul class="boxed-list">
-                    ${this.tracks.map(trackRow)}
-                  </ul>
-                  <p>
-                    <button class="btn btn-primary" @click=${() => this.play()}>
-                      Play them
-                    </button>
-                  </p>`
-              : html`<p class="muted">
-                  Choose the star on Now playing to remember a track here.
-                </p>`
-          }
-        </div>
-      </div>`;
-    }
-  }
-  // An update loads the new version without a reload, and the browser keeps
-  // an element once defined. A name per version lets the new page show at
-  // once; the check covers loading the same version again.
-  const element = `starter-page-${host.plugin.version
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')}`;
-  if (!customElements.get(element)) {
-    customElements.define(element, StarterPage);
-  }
-  host.pages.define('/remembered', { element });
-
-  // a home panel is a .section with the shared classes already: just draw
-  host.homePanels.define('plays', async (container, signal) => {
-    const draw = async () => {
-      const tracks = (await remembered()).slice(0, host.settings.get('shown'));
-      render(
-        tracks.length
-          ? html`<ul class="boxed-list">
-                ${tracks.map(trackRow)}
-              </ul>
-              <p class="small muted">
-                <a href="/plugins/starter/remembered">All remembered tracks</a>
-              </p>`
-          : nothing,
-        container,
-      );
-    };
-    await draw();
-    host.settings.on('change', draw, { signal });
+  // `load` gets the module only when the page is first opened
+  host.pages.define('/remembered{/:order}?', {
+    element: elementName(host, 'page'),
+    load: async () => (await import('./page.js')).define(host, store),
   });
+
+  host.homePanels.define(
+    'plays',
+    (container, signal) => drawPanel(host, store, container, signal),
+    {
+      link: {
+        path: `/plugins/${host.plugin.id}/remembered`,
+        title: 'All remembered tracks',
+      },
+    },
+  );
 
   host.nowPlayingActions.define('remember', {
     async run(track) {
       if (!track) return;
-      const tracks = await remembered();
-      if (!tracks.some(known => known.id === track.id)) {
-        await host.storage.set(KEY, [track, ...tracks].slice(0, 50));
-      }
+      await store.add([track]);
       host.notify(`Remembered ${track.title}`);
     },
   });
+
+  host.nowPlayingOverlays.define('details', (container, signal) =>
+    drawDetails(host, container, signal),
+  );
+
+  host.artistActions.define('similar', {
+    // no button in an app without a Last.fm key
+    available: () => host.lastfm.available,
+    run: artist => openSimilar(host, artist),
+  });
+
+  host.albumActions.define('remember', {
+    async run(album) {
+      await store.add(await host.library.tracks(album.artist, album.name));
+      host.notify(`Remembered ${album.name}`);
+    },
+  });
+
+  host.settingsPages.define('manage', {
+    element: elementName(host, 'manage'),
+    load: async () => (await import('./manage.js')).define(host, store),
+  });
+
+  // what the app shows of the plugin follows its settings and its tracks
+  const followSettings = () =>
+    host.homePanels.setHidden('plays', !host.settings.get('homePanel'));
+  followSettings();
+  host.settings.on('change', followSettings);
+
+  const followStore = async () => {
+    const { length } = await store.list();
+    host.settingsPages.setSubtitle(
+      'manage',
+      length === 1 ? '1 track' : `${length} tracks`,
+    );
+  };
+  store.onChange(followStore, { signal: host.signal });
+  return followStore();
 }

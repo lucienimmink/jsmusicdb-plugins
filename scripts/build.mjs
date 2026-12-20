@@ -2,7 +2,7 @@
  * Zips plugins for uploading in JSMusicDB, Preferences › Plugins:
  *
  *   pnpm build               every plugin
- *   pnpm build hello-world   one plugin
+ *   pnpm build starter       one plugin
  *
  * writes dist/{id}-{version}.zip with plugin.json at the root of the zip.
  * Run `pnpm validate` first; CI does.

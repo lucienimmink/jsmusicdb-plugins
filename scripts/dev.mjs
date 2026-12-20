@@ -2,7 +2,7 @@
  * Serves one plugin's folder with CORS, so a JSMusicDB dev server can load
  * it without uploading a zip:
  *
- *   pnpm dev hello-world
+ *   pnpm dev starter
  *
  * then, in the console of JSMusicDB's `pnpm start`:
  *
@@ -17,9 +17,7 @@ import { pluginsDir } from './plugins.mjs';
 
 const folder = process.argv[2];
 if (!folder) {
-  console.error(
-    'Usage: pnpm dev <plugin folder>, such as pnpm dev hello-world',
-  );
+  console.error('Usage: pnpm dev <plugin folder>, such as pnpm dev starter');
   process.exit(1);
 }
 const base = path.join(pluginsDir, path.basename(folder));

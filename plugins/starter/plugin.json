@@ -1,18 +1,23 @@
 {
   "id": "starter",
   "name": "Starter",
-  "version": "1.3.0",
-  "description": "An example of every part of a plugin: a page, a home panel, a Now playing button, settings and storage.",
+  "version": "1.4.0",
+  "description": "An example of the parts of a plugin: a page, a home panel, buttons and an overlay on Now playing, artist and album buttons, a dialog, settings and storage.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/starter",
-  "jsmusicdb": "^4.7",
+  "jsmusicdb": "^4.12",
   "entry": "index.js",
   "icon": "icon.svg",
-  "permissions": ["library:read", "playback:read", "playback:control"],
+  "permissions": [
+    "library:read",
+    "playback:read",
+    "playback:control",
+    "lastfm:read"
+  ],
   "contributes": {
     "pages": [
       {
-        "path": "/remembered",
+        "path": "/remembered{/:order}?",
         "title": "Remembered tracks",
         "icon": "icon.svg"
       }
@@ -21,6 +26,16 @@
     "nowPlayingActions": [
       { "id": "remember", "title": "Remember this track", "icon": "icon.svg" }
     ],
+    "nowPlayingOverlays": [
+      { "id": "details", "title": "Track details", "icon": "details.svg" }
+    ],
+    "artistActions": [
+      { "id": "similar", "title": "Similar artists", "icon": "similar.svg" }
+    ],
+    "albumActions": [
+      { "id": "remember", "title": "Remember this album", "icon": "icon.svg" }
+    ],
+    "settingsPages": [{ "id": "manage", "title": "Remembered tracks" }],
     "settings": [
       {
         "type": "choice",
@@ -28,6 +43,12 @@
         "title": "Greeting",
         "options": ["Hello", "Welcome", "Hi"],
         "default": "Hello"
+      },
+      {
+        "type": "boolean",
+        "key": "homePanel",
+        "title": "Show on the home page",
+        "default": true
       },
       {
         "type": "number",

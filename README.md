@@ -18,13 +18,12 @@ plugin in this repository, try it and ship it.
 
 | Plugin                                          | What it shows you                                                                                                                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [hello-world](plugins/hello-world/)             | The smallest plugin: one switch in Preferences and no code behind it                                                                                                           |
 | [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                                     |
 | [history](plugins/history/)                     | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
 | [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
 | [lyrics](plugins/lyrics/)                       | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element                                                   |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
-| [starter](plugins/starter/)                     | Every part of a plugin: a page, a home panel, a Now playing button, settings, storage and playback                                                                             |
+| [starter](plugins/starter/)                     | The one to copy from: a page, a home panel, a button and an overlay on Now playing, artist and album buttons, a dialog, settings and a settings page, storage and playback     |
 | [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
 
 ## Requirements
@@ -58,17 +57,17 @@ Without an `id`, `validate` and `build` work on every plugin.
 
 ## Your first plugin, step by step
 
-This walks through [hello-world](plugins/hello-world/). It has no UI and
-does nothing: it shows up in Preferences › Plugins with one switch, which is
-all it takes to see how a plugin gets from this folder into the app.
+This makes the smallest plugin there is, `my-plugin`. It has no UI and does
+nothing: it shows up in Preferences › Plugins with one switch, which is all it
+takes to see how a plugin gets from this folder into the app. For a plugin
+with something in every place, see [starter](plugins/starter/).
 
 ### 1. A folder under `plugins/`
 
 ```text
-plugins/hello-world/
+plugins/my-plugin/
 ├── plugin.json   what the plugin is and what it adds
-├── index.js      the code JSMusicDB runs
-└── icon.svg      optional: shown next to its name
+└── index.js      the code JSMusicDB runs
 ```
 
 The folder's name must be the plugin's `id`. Only `.js`, `.css`, `.json`,
@@ -79,15 +78,13 @@ server rejects a zip with anything else.
 
 ```json
 {
-  "id": "hello-world",
-  "name": "Hello world",
+  "id": "my-plugin",
+  "name": "My plugin",
   "version": "1.0.0",
   "description": "The smallest plugin: it shows up in Preferences › Plugins with one switch, and does nothing else.",
-  "author": "JSMusicDB",
-  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/hello-world",
+  "author": "Jane Doe",
   "jsmusicdb": "^4.7",
   "entry": "index.js",
-  "icon": "icon.svg",
   "contributes": {
     "settings": [
       {
@@ -109,6 +106,8 @@ server rejects a zip with anything else.
 - `jsmusicdb`: the plugin API versions the plugin works with. JSMusicDB skips
   a plugin whose range does not include its own API version and says why.
 - `entry`: the module JSMusicDB imports.
+- `icon` is optional: an `.svg` in the folder, shown next to the plugin's
+  name.
 - `contributes`: what the plugin adds. JSMusicDB reads this **before** it
   runs any code, which is why the switch appears without a line of code
   behind it. A `boolean` setting is a switch; `number`, `choice` and `text`
@@ -148,7 +147,7 @@ off, so there is nothing to clean up.
 ### 4. Check it
 
 ```sh
-pnpm validate hello-world
+pnpm validate my-plugin
 ```
 
 This checks `plugin.json` against the same schema the server uses, that the
@@ -160,7 +159,7 @@ entry module exports `activate`. It lists every problem at once.
 No server or zip needed. In this repository:
 
 ```sh
-pnpm dev hello-world
+pnpm dev my-plugin
 ```
 
 In a JSMusicDB checkout, start its dev server with `pnpm start`, sign in,
@@ -170,18 +169,18 @@ and in the browser console:
 await loadPlugin('http://localhost:5174/');
 ```
 
-The console says _Hello world 1.0.0 is active_, and Preferences › Plugins
-lists _Hello world_, marked _from a dev server_, with its switch. After a
+The console says _My plugin 1.0.0 is active_, and Preferences › Plugins
+lists _My plugin_, marked _from a dev server_, with its switch. After a
 change, call `loadPlugin` again; reload the app if you changed a custom
 element.
 
 ### 6. Ship it
 
 ```sh
-pnpm build hello-world
+pnpm build my-plugin
 ```
 
-writes `dist/hello-world-1.0.0.zip`. A plugin manager on the server uploads
+writes `dist/my-plugin-1.0.0.zip`. A plugin manager on the server uploads
 it in Preferences › Plugins. A new plugin starts turned off, so turn it on
 there for everyone.
 
@@ -192,9 +191,12 @@ every zip you upload, and use `pnpm dev` while you work on it.
 
 ## Making a new plugin
 
-1. Copy `plugins/hello-world` to `plugins/{your-id}`.
+1. Copy `plugins/starter` to `plugins/{your-id}` and delete the parts you do
+   not need, from `contributes` as well as from the code. Or start from the
+   two files above.
 2. Change `id`, `name`, `description`, `version` (start at `1.0.0`) and the
-   `homepage` in `plugin.json`.
+   `homepage` in `plugin.json`. Set `jsmusicdb` to the release that added the
+   newest part you use.
 3. Write `index.js`, using the
    [plugin API](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md).
 4. Add a row for it to the table at the top of this README.
@@ -227,8 +229,8 @@ To publish a version, bump `version` in its `plugin.json`, merge, and push a
 tag named `{id}@{version}`:
 
 ```sh
-git tag hello-world@1.0.0
-git push origin hello-world@1.0.0
+git tag starter@1.4.0
+git push origin starter@1.4.0
 ```
 
 The [release workflow](.github/workflows/release.yml) checks the tag

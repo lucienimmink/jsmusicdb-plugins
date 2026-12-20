@@ -60,6 +60,11 @@ export function fakeHost({
     match: [],
     nowPlayingActions: {},
     nowPlayingOverlays: {},
+    artistActions: {},
+    albumActions: {},
+    dialogs: [],
+    settingsPages: {},
+    subtitles: {},
     seek: [],
     notify: [],
   };
@@ -104,6 +109,7 @@ export function fakeHost({
         calls.match.push(structuredClone(queries));
         return match(queries);
       },
+      tracks: async () => [],
     },
     player: {
       on: (type, listener, options) => {
@@ -130,6 +136,17 @@ export function fakeHost({
     },
     nowPlayingOverlays: {
       define: (id, render) => void (calls.nowPlayingOverlays[id] = render),
+    },
+    artistActions: {
+      define: (id, action) => void (calls.artistActions[id] = action),
+    },
+    albumActions: {
+      define: (id, action) => void (calls.albumActions[id] = action),
+    },
+    dialog: { open: options => void calls.dialogs.push(options) },
+    settingsPages: {
+      define: (id, page) => void (calls.settingsPages[id] = page),
+      setSubtitle: (id, subtitle) => void (calls.subtitles[id] = subtitle),
     },
     lit,
     styles,
