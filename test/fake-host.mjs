@@ -60,6 +60,7 @@ export function fakeHost({
     match: [],
     nowPlayingActions: {},
     nowPlayingOverlays: {},
+    nowPlayingVisualizers: {},
     artistActions: {},
     albumActions: {},
     dialogs: [],
@@ -136,6 +137,9 @@ export function fakeHost({
     },
     nowPlayingOverlays: {
       define: (id, render) => void (calls.nowPlayingOverlays[id] = render),
+    },
+    nowPlayingVisualizers: {
+      define: (id, render) => void (calls.nowPlayingVisualizers[id] = render),
     },
     artistActions: {
       define: (id, action) => void (calls.artistActions[id] = action),
@@ -227,5 +231,39 @@ export function fakeHost({
     // the tests check what the plugin keeps, not the app's sanitizer
     sanitize: html => html,
     notify: message => void calls.notify.push(message),
+  };
+}
+
+/**
+ * What the app gives a visualizer to draw with. A test sets what plays, per
+ * channel, as `sound.frequencies` (dB) and `sound.samples`, and draws frames
+ * with `frame(now)`.
+ */
+export function fakeVisualizer({ sampleRate = 48000, sound = {} } = {}) {
+  const controller = new AbortController();
+  let animation;
+  let styled = false;
+  return {
+    abort: () => controller.abort(),
+    /** Draws a frame, and returns whether anything still moves. */
+    frame(now) {
+      if (!styled) animation.style?.();
+      styled = true;
+      return animation.draw(now);
+    },
+    visualizer: {
+      signal: controller.signal,
+      sampleRate,
+      analyser: ({ fftSize = 2048, channel = 'mix' } = {}) => ({
+        fftSize,
+        frequencies: () =>
+          new Float32Array(fftSize / 2).fill(
+            sound.frequencies?.[channel] ?? -Infinity,
+          ),
+        samples: () =>
+          new Float32Array(fftSize).fill(sound.samples?.[channel] ?? 0),
+      }),
+      animate: next => void (animation = next),
+    },
   };
 }

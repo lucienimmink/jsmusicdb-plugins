@@ -1,0 +1,18 @@
+{
+  "id": "spectrum-analyser",
+  "name": "Spectrum analyser",
+  "version": "1.0.0",
+  "description": "Shows the spectrum of the music on Now playing, as bars in the accent colour or as classic LEDs.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/spectrum-analyser",
+  "jsmusicdb": "^4.15",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["playback:read"],
+  "contributes": {
+    "nowPlayingVisualizers": [
+      { "id": "bars", "title": "Spectrum" },
+      { "id": "leds", "title": "Classic LEDs" }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "vu-meters",
+  "name": "VU meters",
+  "version": "1.0.0",
+  "description": "Shows VU meters for the left and the right channel on Now playing: modern ones in the accent colour, or classic analogue ones with a needle.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/vu-meters",
+  "jsmusicdb": "^4.15",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["playback:read"],
+  "contributes": {
+    "nowPlayingVisualizers": [
+      { "id": "modern", "title": "Modern VU meters" },
+      { "id": "classic", "title": "Classic VU meters" }
+    ]
+  }
+}

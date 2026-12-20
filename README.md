@@ -6,8 +6,8 @@ tools to build them.
 A plugin is a zip with a `plugin.json` and an ES module. The owner of a
 node-mp3stream server uploads it in JSMusicDB, under Preferences › Plugins,
 and everyone who signs in to that server can then use it. Plugins can add
-pages, a panel on the home page, buttons and overlays on Now playing, settings, or
-behaviour without any UI.
+pages, a panel on the home page, buttons, overlays and visualizers on Now
+playing, settings, or behaviour without any UI.
 
 The full plugin API is described in
 [PLUGINS.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md)
@@ -23,7 +23,9 @@ plugin in this repository, try it and ship it.
 | [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
 | [lyrics](plugins/lyrics/)                       | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element                                                   |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
+| [spectrum-analyser](plugins/spectrum-analyser/) | Two visualizers on Now playing, drawn on a canvas from the frequencies of the music, with their look in CSS                                                                    |
 | [starter](plugins/starter/)                     | The one to copy from: a page, a home panel, a button and an overlay on Now playing, artist and album buttons, a dialog, settings and a settings page, storage and playback     |
+| [vu-meters](plugins/vu-meters/)                 | Two visualizers on Now playing, in SVG and CSS from the samples of each channel, that make room for the art                                                                    |
 | [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
 
 ## Requirements
