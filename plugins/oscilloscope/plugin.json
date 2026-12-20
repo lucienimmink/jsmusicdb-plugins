@@ -1,0 +1,20 @@
+{
+  "id": "oscilloscope",
+  "name": "Oscilloscope",
+  "version": "1.0.1",
+  "description": "Draws the waveform of the music on Now playing, as a glowing line with an afterglow.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/oscilloscope",
+  "jsmusicdb": "^4.15",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["playback:read"],
+  "contributes": {
+    "nowPlayingVisualizers": [
+      {
+        "id": "oscilloscope",
+        "title": "Oscilloscope"
+      }
+    ]
+  }
+}

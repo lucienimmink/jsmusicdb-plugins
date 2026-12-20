@@ -1,0 +1,20 @@
+{
+  "id": "ridgelines",
+  "name": "Ridgelines",
+  "version": "1.0.0",
+  "description": "Shows the last seconds of the music on Now playing as a landscape of lines, one behind the other.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/ridgelines",
+  "jsmusicdb": "^4.15",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["playback:read"],
+  "contributes": {
+    "nowPlayingVisualizers": [
+      {
+        "id": "ridgelines",
+        "title": "Ridgelines"
+      }
+    ]
+  }
+}

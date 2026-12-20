@@ -18,13 +18,19 @@ plugin in this repository, try it and ship it.
 
 | Plugin                                          | What it shows you                                                                                                                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [aurora](plugins/aurora/)                       | A visualizer on Now playing: a small canvas that CSS makes large, with colours made from the accent colour                                                                     |
+| [beat-ripples](plugins/beat-ripples/)           | A visualizer on Now playing that finds the beat in the bass, and comes to rest by itself                                                                                       |
 | [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                                     |
 | [history](plugins/history/)                     | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
 | [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
 | [lyrics](plugins/lyrics/)                       | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element                                                   |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
+| [note-wheel](plugins/note-wheel/)               | A visualizer on Now playing, in SVG and CSS, that finds the notes in the frequencies of the music                                                                              |
+| [oscilloscope](plugins/oscilloscope/)           | A visualizer on Now playing, drawn on a canvas from the samples of the music                                                                                                   |
+| [ridgelines](plugins/ridgelines/)               | A visualizer on Now playing that keeps the last seconds of both channels, and stands still while paused                                                                        |
 | [spectrum-analyser](plugins/spectrum-analyser/) | Three visualizers on Now playing, drawn on a canvas from the frequencies of the music, with their look in CSS                                                                  |
 | [starter](plugins/starter/)                     | The one to copy from: a page, a home panel, a button and an overlay on Now playing, artist and album buttons, a dialog, settings and a settings page, storage and playback     |
+| [tape-reels](plugins/tape-reels/)               | A visualizer on Now playing that follows the time of the track instead of its sound, in SVG                                                                                    |
 | [vu-meters](plugins/vu-meters/)                 | Two visualizers on Now playing, in SVG and CSS from the samples of each channel, that make room for the art                                                                    |
 | [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
 

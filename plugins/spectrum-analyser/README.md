@@ -30,10 +30,16 @@ second and then fall.
     <td align="center"><img src="../../docs/screenshots/spectrum-leds-light.webp" width="480" alt="Now playing with the spectrum as green, yellow and red LEDs behind the album art, in light mode" /></td>
     <td align="center"><img src="../../docs/screenshots/spectrum-leds-dark.webp" width="480" alt="Now playing with the spectrum as green, yellow and red LEDs behind the album art, in dark mode" /></td>
   </tr>
+  <tr>
+    <th>Stereo spectrogram</th>
+    <td align="center"><img src="../../docs/screenshots/spectrogram-light.webp" width="480" alt="Now playing with the last seconds of the left and the right channel streaming out from the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrogram-dark.webp" width="480" alt="Now playing with the last seconds of the left and the right channel streaming out from the album art, in dark mode" /></td>
+  </tr>
 </table>
 
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
-API spec is 6.4 or newer. Until then both were part of the app.
+API spec is 6.4 or newer. Until then the bars and the LEDs were part of the
+app.
 
 ## How to use it
 

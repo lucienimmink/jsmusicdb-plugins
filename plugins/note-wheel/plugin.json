@@ -1,0 +1,20 @@
+{
+  "id": "note-wheel",
+  "name": "Note wheel",
+  "version": "1.0.1",
+  "description": "Lights up the notes that sound on Now playing, in a wheel of the twelve from C to B.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/note-wheel",
+  "jsmusicdb": "^4.15",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["playback:read"],
+  "contributes": {
+    "nowPlayingVisualizers": [
+      {
+        "id": "note-wheel",
+        "title": "Note wheel"
+      }
+    ]
+  }
+}
