@@ -19,6 +19,8 @@ export function fakeHost({
     throw new Error('ListenBrainz was not expected');
   },
   match = async queries => queries.map(() => undefined),
+  search = async () => ({ artists: [], albums: [], tracks: [] }),
+  track = async () => undefined,
   scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
   submit = async () => {},
   legacy = [],
@@ -61,6 +63,8 @@ export function fakeHost({
     nowPlayingActions: {},
     nowPlayingOverlays: {},
     nowPlayingVisualizers: {},
+    playlistSources: {},
+    search: [],
     artistActions: {},
     albumActions: {},
     dialogs: [],
@@ -111,6 +115,11 @@ export function fakeHost({
         return match(queries);
       },
       tracks: async () => [],
+      search: async query => {
+        calls.search.push(query);
+        return search(query);
+      },
+      track: async id => track(id),
     },
     player: {
       on: (type, listener, options) => {
@@ -140,6 +149,10 @@ export function fakeHost({
     },
     nowPlayingVisualizers: {
       define: (id, render) => void (calls.nowPlayingVisualizers[id] = render),
+    },
+    playlistSources: {
+      define: (id, render) => void (calls.playlistSources[id] = render),
+      setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
     },
     artistActions: {
       define: (id, action) => void (calls.artistActions[id] = action),
