@@ -33,6 +33,8 @@ export function fakeHost({
     nothing: '',
   },
   styles = {},
+  // what plays: a test changes it, then tells the plugin with emitPlayer()
+  player = { state: 'stopped', time: 0, track: undefined },
   equalizer = {
     enabled: false,
     activePresetId: 'flat',
@@ -57,11 +59,14 @@ export function fakeHost({
     listenbrainz: [],
     match: [],
     nowPlayingActions: {},
+    nowPlayingOverlays: {},
+    seek: [],
     notify: [],
   };
   const controller = new AbortController();
   const events = new EventTarget();
   const changes = new EventTarget();
+  const playback = new EventTarget();
   const on =
     target =>
     (type, listener, { signal } = {}) =>
@@ -73,6 +78,8 @@ export function fakeHost({
   return {
     /** Tells the plugin of a lifecycle event, such as `account-change`. */
     emit: (type, detail = {}) => emit(events, type, detail),
+    /** Tells the plugin of a playback event, such as `seek`. */
+    emitPlayer: (type, detail = {}) => emit(playback, type, detail),
     calls,
     stored,
     signal: controller.signal,
@@ -99,7 +106,16 @@ export function fakeHost({
       },
     },
     player: {
-      on: (type, listener) => void (calls.player[type] = listener),
+      on: (type, listener, options) => {
+        calls.player[type] = listener;
+        on(playback)(type, listener, options);
+      },
+      get state() {
+        return player.state;
+      },
+      currentTrack: () => player.track,
+      currentTime: () => player.time,
+      seek: seconds => void calls.seek.push(seconds),
       playTracks: (ids, options) => void calls.played.push({ ids, options }),
     },
     homePanels: {
@@ -112,6 +128,9 @@ export function fakeHost({
     nowPlayingActions: {
       define: (id, action) => void (calls.nowPlayingActions[id] = action),
     },
+    nowPlayingOverlays: {
+      define: (id, render) => void (calls.nowPlayingOverlays[id] = render),
+    },
     lit,
     styles,
     pages: {
@@ -123,6 +142,7 @@ export function fakeHost({
     storage: {
       get: async key => structuredClone(stored.get(key)),
       set: async (key, value) => void stored.set(key, structuredClone(value)),
+      delete: async key => void stored.delete(key),
     },
     lastfm: {
       available: lastfmAvailable,

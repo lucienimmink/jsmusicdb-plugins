@@ -6,7 +6,7 @@ tools to build them.
 A plugin is a zip with a `plugin.json` and an ES module. The owner of a
 node-mp3stream server uploads it in JSMusicDB, under Preferences › Plugins,
 and everyone who signs in to that server can then use it. Plugins can add
-pages, a panel on the home page, buttons on Now playing, settings, or
+pages, a panel on the home page, buttons and overlays on Now playing, settings, or
 behaviour without any UI.
 
 The full plugin API is described in
@@ -22,6 +22,7 @@ plugin in this repository, try it and ship it.
 | [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                                     |
 | [history](plugins/history/)                     | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
 | [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
+| [lyrics](plugins/lyrics/)                       | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element                                                   |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
 | [starter](plugins/starter/)                     | Every part of a plugin: a page, a home panel, a Now playing button, settings, storage and playback                                                                             |
 | [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
