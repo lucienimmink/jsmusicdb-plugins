@@ -36,4 +36,20 @@ export const styles = css => css`
       transparent var(--led-size) calc(var(--led-size) + var(--led-gap))
     );
   }
+  /* A channel on either side of the art, above the controls; with small art
+     they meet in the middle. The app says how much room both take. */
+  .spectrogram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--visualizer-art);
+    height: calc(100cqh - var(--visualizer-bottom));
+    canvas {
+      min-width: 0;
+      /* the oldest sound fades away */
+      mask: linear-gradient(to right, black 40%, transparent);
+    }
+    .left {
+      scale: -1 1;
+    }
+  }
 `;

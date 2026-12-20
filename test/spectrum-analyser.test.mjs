@@ -47,6 +47,69 @@ it('a peak hangs for a moment, and then falls to the bottom', () => {
   assert.equal(peakHeight(peak, 9000), 0);
 });
 
+describe('the spectrogram', () => {
+  const open = async (sound, player) => {
+    const canvases = new Map();
+    const { prototype } = window.HTMLCanvasElement;
+    mock.method(prototype, 'getContext', function () {
+      const drawn = { rects: [], moves: [], recoloured: 0 };
+      canvases.set(this.className, drawn);
+      return {
+        drawImage: (_, x) => void drawn.moves.push(x),
+        fillRect(...rect) {
+          if (this.globalCompositeOperation === 'source-in') drawn.recoloured++;
+          else drawn.rects.push({ rect, alpha: this.globalAlpha });
+        },
+      };
+    });
+    const host = fakeHost({ ...dom, player });
+    activate(host);
+    const { visualizer, frame } = fakeVisualizer({ sound });
+    const container = document.createElement('div');
+    document.body.append(container);
+    await host.calls.nowPlayingVisualizers.spectrogram(container, visualizer);
+    return { ...Object.fromEntries(canvases), frame };
+  };
+
+  it('draws each channel on its own side', async () => {
+    const { left, right, frame } = await open(
+      { frequencies: { left: -52.75 } },
+      { state: 'playing' },
+    );
+    frame(1000);
+    assert.equal(left.recoloured, 1);
+    assert.equal(left.rects.length, 240);
+    near(left.rects[0].alpha, 0.25);
+    // the lowest band is at the bottom, the newest sound at the start
+    assert.deepEqual(left.rects[0].rect.slice(0, 2), [0, 239]);
+    assert.equal(right.rects.length, 0);
+  });
+
+  it('moves with the time, not with the frames', async () => {
+    const { left, frame } = await open({}, { state: 'playing' });
+    const moved = () => left.moves.splice(0).reduce((sum, x) => sum + x, 0);
+    frame(0);
+    moved();
+    for (let now = 20; now <= 1000; now += 20) frame(now);
+    near(moved(), 60, 1.01);
+    for (let now = 1040; now <= 2000; now += 40) frame(now);
+    near(moved(), 60, 1.01);
+  });
+
+  it('stands still while paused, and goes on without a jump', async () => {
+    const player = { state: 'playing' };
+    const { left, frame } = await open({}, player);
+    assert.equal(frame(1000), true);
+    player.state = 'paused';
+    left.moves.length = 0;
+    assert.equal(frame(1020), false);
+    assert.deepEqual(left.moves, []);
+    player.state = 'playing';
+    frame(60000);
+    assert.deepEqual(left.moves, [3]);
+  });
+});
+
 describe('the canvas', () => {
   const open = async (look, sound) => {
     const rects = [];

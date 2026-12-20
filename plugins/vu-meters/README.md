@@ -9,6 +9,24 @@ side of the art, or next to each other with smaller album art. Two visualizers:
 
 Both take 300 ms to follow a change, as a VU meter should.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Modern</th>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-light.webp" width="480" alt="Now playing with a modern VU meter on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-dark.webp" width="480" alt="Now playing with a modern VU meter on either side of the album art, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Classic</th>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-classic-light.webp" width="480" alt="Now playing with an analogue VU meter with a needle on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-classic-dark.webp" width="480" alt="Now playing with an analogue VU meter with a needle on either side of the album art, in dark mode" /></td>
+  </tr>
+</table>
+
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 
