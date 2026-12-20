@@ -74,7 +74,7 @@ does the same for any plugin folder, into `dist-plugins/`. Allowed files are `.j
   routes (`/plugins/{id}/…`), its custom element names and its storage.
 - `version`: a semantic version. Upload a new version to update a plugin.
 - `jsmusicdb`: the versions of JSMusicDB the plugin works with, such as
-  `^4.7`. The plugin API's version is always the app's own version (`4.11.0`
+  `^4.7`. The plugin API's version is always the app's own version (`4.12.0`
   now), so name the release that added what the plugin uses. The app skips a
   plugin whose range does not include its version and says so in
   Preferences.
@@ -296,8 +296,9 @@ host.nowPlayingOverlays.setHidden('lyrics', true); // and false
 - The app draws the button, with the `title` and `icon` from the manifest. On
   Now playing it shows and hides the overlay. On the player bar, on wide
   screens, it opens Now playing with the overlay.
-- On phones, the app may move the button into the menu of Now playing, under
-  its `title`.
+- On screens narrower than 768px the button is an item in a ⋯ menu, with its
+  `title` and `icon`, on Now playing and on the player bar. The buttons of
+  `nowPlayingActions` are in that menu too.
 - `render` is called each time the overlay opens. `signal` aborts when it
   closes, when the user leaves Now playing and when the plugin stops. Do work
   such as a lookup only then, not while nobody sees it.
@@ -312,7 +313,7 @@ host.nowPlayingOverlays.setHidden('lyrics', true); // and false
 
 ### Artist and album page buttons: `host.artistActions`, `host.albumActions`
 
-Since API 4.7. A round button on the artist page, under its title, or on
+Since API 4.7. An icon button on the artist page, under its title, or on
 the album page, next to _Queue album_. In Browse, the same buttons sit next
 to the artist's name above the albums and next to the album's name above
 the tracks:

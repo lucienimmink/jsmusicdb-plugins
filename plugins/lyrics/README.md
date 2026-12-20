@@ -5,6 +5,26 @@ timed, the line being sung is marked and the text follows the music.
 
 Needs JSMusicDB 4.12, the first with overlays on Now playing.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/lyrics-light.webp" width="480" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/lyrics-dark.webp" width="480" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/lyrics-light-xs.webp" width="200" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/lyrics-dark-xs.webp" width="200" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
+The song, its lyrics and its cover are made up.
+
 ## How to use it
 
 Choose _Lyrics_ on Now playing to show or hide them. The button on the player
