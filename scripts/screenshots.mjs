@@ -1,4 +1,3 @@
-import * as require_fs from 'node:fs';
 /**
  * Takes the screenshots in the plugins' READMEs, in a running JSMusicDB:
  *
@@ -252,9 +251,6 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: 1920, height: 1040 });
-const seen = [];
-page.on('response', r => { const u = r.url(); if (!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u)) seen.push(r.status() + ' ' + r.request().resourceType() + ' ' + u.replace(/api_key=[^&]+/, 'api_key=…').slice(0, 220)); });
-process.on('exit', () => (require_fs.writeFileSync('/tmp/claude-1000/s/444833873550/scratchpad/external.txt', seen.join('\n'))));
 
 await installMocks(page, { album: options.album });
 // after the mocks, so its sound is the one the analysers give
