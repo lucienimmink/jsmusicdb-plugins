@@ -1,3 +1,4 @@
+import * as require_fs from 'node:fs';
 /**
  * Takes the screenshots in the plugins' READMEs, in a running JSMusicDB:
  *
@@ -13,10 +14,18 @@
  *   (`pnpm start`, or --url);
  * - its screenshot profile, signed in: `pnpm screenshots --login` there.
  *
- * It uses JSMusicDB's screenshot mocks, so the screenshots match the app's:
- * the same date, the same Last.fm and ListenBrainz data, and nothing is
- * scrobbled. It works on a copy of the profile: nothing it changes, such as
- * settings or plugin storage, is kept.
+ * The screenshots come out the same every time they are taken:
+ * - JSMusicDB's screenshot mocks give the same date, the same Last.fm and
+ *   ListenBrainz data, and scrobble nothing;
+ * - the track is held at 1:00;
+ * - the visualizers hear a made-up song instead of the music, and draw the
+ *   same frames of it every time: see screenshots-page.mjs;
+ * - a plugin's own mocks stand in for the services it asks, and its storage
+ *   starts with only what its screenshots.mjs puts in.
+ * What stays real is the collection on the server, with its album art.
+ *
+ * It works on a copy of the profile: nothing it changes, such as settings or
+ * plugin storage, is kept.
  *
  * The images go to docs/screenshots/{name}-{light|dark}[-xs].webp: 1920×1040
  * and, with -xs, 540×789, below the app's 576px breakpoint.
@@ -25,8 +34,9 @@
  *
  *   {
  *     storage: { key: value },   // put in the plugin's storage first
- *     mocks: [{ url, json, status }], // answers to fetch() of URLs that
- *                                // start with `url`, instead of the network
+ *     mocks: [{ url, json, status }], // answers to fetch(), instead of the
+ *                                // network, for URLs that hold `url`, or
+ *                                // every one of the strings in it
  *     setup: async context => {}, // once, before its shots, in the wide
  *                                // layout, where every button shows
  *     teardown: async context => {}, // once, after them, the same way
@@ -35,12 +45,12 @@
  *       route,                   // an address, or 'album' or 'artist': the
  *                                // album that plays and its artist
  *       visualizer,              // instead of route: one of the plugin's
- *                                // visualizers on Now playing, live
+ *                                // visualizers on Now playing
  *       sizes,                   // ['wide', 'narrow'] (the default), or one
  *       settings,                // app settings for this shot
- *       live,                    // the real sound, at `at` seconds, instead
- *       at,                      // of a steady one with the time held at 1:00
- *       settle,                  // ms to wait before taking it (1500)
+ *       settle,                  // ms to wait before taking it (1500); for
+ *                                // a visualizer, ms of the song it draws
+ *                                // (3000)
  *       prepare: async context => {}, // after the page opened
  *       cleanup: async context => {}, // after it was taken
  *     }],
@@ -64,6 +74,7 @@ import {
   pluginsDir,
   root,
 } from './plugins.mjs';
+import { replayable } from './screenshots-page.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
@@ -90,16 +101,29 @@ const fail = message => {
 // --- what to take ------------------------------------------------------------
 
 const SCREENSHOTS = 'screenshots.mjs';
-const asked = positionals.length > 0;
-const plugins = [];
-for (const folder of await pluginFolders(positionals)) {
+// Every plugin of this repository runs, whichever are taken: each adds to
+// what the app shows, such as buttons on Now playing, so a screenshot comes
+// out the same however many others are taken with it.
+const everyPlugin = [];
+for (const folder of await pluginFolders()) {
   const file = path.join(pluginsDir, folder, SCREENSHOTS);
-  if (!existsSync(file)) {
-    if (asked) fail(`plugins/${folder} has no ${SCREENSHOTS}`);
-    continue;
+  const config = existsSync(file)
+    ? (await import(pathToFileURL(file).href)).default
+    : { shots: [] };
+  everyPlugin.push({ id: folder, ...config });
+}
+const wanted = (await pluginFolders(positionals)).filter(folder => {
+  const known = everyPlugin.some(({ id }) => id === folder);
+  if (!known) fail(`No plugin in plugins/${folder}`);
+  return true;
+});
+const plugins = everyPlugin.filter(
+  ({ id, shots }) => wanted.includes(id) && shots.length,
+);
+for (const folder of positionals) {
+  if (!plugins.some(({ id }) => id === folder)) {
+    fail(`plugins/${folder} has no ${SCREENSHOTS} with shots`);
   }
-  const { default: config } = await import(pathToFileURL(file).href);
-  plugins.push({ id: folder, ...config });
 }
 if (!plugins.length) fail(`No plugin has a ${SCREENSHOTS}`);
 
@@ -117,7 +141,6 @@ const shotOf = (plugin, shot) => {
   return {
     route: '/playing',
     sizes: ['wide'],
-    live: true,
     settle: 3000,
     ...shot,
     settings: {
@@ -229,23 +252,13 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: 1920, height: 1040 });
+const seen = [];
+page.on('response', r => { const u = r.url(); if (!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u)) seen.push(r.status() + ' ' + r.request().resourceType() + ' ' + u.replace(/api_key=[^&]+/, 'api_key=…').slice(0, 220)); });
+process.on('exit', () => (require_fs.writeFileSync('/tmp/claude-1000/s/444833873550/scratchpad/external.txt', seen.join('\n'))));
 
-// The mocks give the analysers a steady sound, so the spectrum and the VU
-// meters look the same every time. Live shots draw the real sound instead:
-// keep both, and switch per shot.
-const ANALYSER = [
-  'getFloatFrequencyData',
-  'getFloatTimeDomainData',
-  'getByteFrequencyData',
-  'getByteTimeDomainData',
-];
-await page.evaluateOnNewDocument(names => {
-  window.realAnalyser = names.map(name => AnalyserNode.prototype[name]);
-}, ANALYSER);
 await installMocks(page, { album: options.album });
-await page.evaluateOnNewDocument(names => {
-  window.mockedAnalyser = names.map(name => AnalyserNode.prototype[name]);
-}, ANALYSER);
+// after the mocks, so its sound is the one the analysers give
+await page.evaluateOnNewDocument(replayable);
 // the player's audio element, for the page's own scripts below
 await page.evaluateOnNewDocument(() => {
   window.playerAudio = () =>
@@ -254,24 +267,17 @@ await page.evaluateOnNewDocument(() => {
       ?.shadowRoot?.querySelector('lit-player')
       ?.shadowRoot?.querySelector('audio');
 });
-const useSound = live =>
-  page.evaluate(
-    (names, live) => {
-      const methods = live ? window.realAnalyser : window.mockedAnalyser;
-      names.forEach((name, i) => (AnalyserNode.prototype[name] = methods[i]));
-    },
-    ANALYSER,
-    live,
-  );
 
 // the plugins' own mocks: answers to fetch() instead of the network
-const mocks = plugins.flatMap(({ mocks = [] }) => mocks);
+const mocks = everyPlugin.flatMap(({ mocks = [] }) => mocks);
 if (mocks.length) {
   await page.evaluateOnNewDocument(mocks => {
     const fetchNow = window.fetch;
     window.fetch = (input, init) => {
       const url = String(input instanceof Request ? input.url : input);
-      const mock = mocks.find(({ url: start }) => url.startsWith(start));
+      const mock = mocks.find(mock =>
+        [mock.url].flat().every(part => url.includes(part)),
+      );
       if (!mock) return fetchNow(input, init);
       return Promise.resolve(
         new Response(JSON.stringify(mock.json ?? null), {
@@ -552,15 +558,6 @@ const play = async album => {
   }
 };
 
-/** Plays on from `at` seconds, at normal speed. */
-const playFrom = at =>
-  page.evaluate(at => {
-    const audio = window.playerAudio();
-    if (!audio) return;
-    audio.playbackRate = 1;
-    audio.currentTime = at;
-  }, at);
-
 // Holds the track at one minute, so the time and the progress are the same
 // in every run. At speed 0 the app still shows it as playing.
 const pinPlayback = () =>
@@ -583,9 +580,8 @@ const pinPlayback = () =>
       await seeked;
       element.dispatchEvent(new Event('timeupdate'));
     }
-    await new Promise(done =>
-      requestAnimationFrame(() => requestAnimationFrame(done)),
-    );
+    // timers, not frames: those may be held back
+    await new Promise(done => setTimeout(done, 100));
   });
 
 // Ends transitions, and holds what keeps moving at its first frame.
@@ -614,7 +610,7 @@ const settleAnimations = () =>
           window.heldAnimations.push(animation);
         }
       }
-      await new Promise(done => requestAnimationFrame(done));
+      await new Promise(done => setTimeout(done, 16));
     }
   });
 
@@ -626,6 +622,8 @@ const release = () =>
   });
 
 // --- taking them --------------------------------------------------------------------
+
+const FRAME_MS = 1000 / 60;
 
 const total = plugins.reduce(
   (sum, plugin) =>
@@ -645,34 +643,89 @@ const takeShot = async (shot, theme, size, routes) => {
   await page.setViewport({ width: viewport.width, height: viewport.height });
   await closeOverlays();
   await setSetting('theme', theme);
+  // the same layout every time, unless the shot asks for another
   for (const [setting, value] of Object.entries({
     browseColumns: false,
     letterBar: false,
+    smallArt: false,
+    visual: false,
     ...shot.settings,
   })) {
     await setSetting(setting, value);
   }
+  // for the theme's colours to fade over before the page opens
+  await sleep(300);
   // no "A new version is available": the dev server may have one waiting
   await page.evaluate(() =>
     document.querySelector('lit-musicdb').updates.setAvailable(undefined),
   );
-  await useSound(!!shot.live);
+  // a visualizer draws its frames from the start of the song
+  const frames =
+    shot.visualizer && Math.round((shot.settle ?? 3000) / FRAME_MS);
+  if (frames) await page.evaluate(() => window.screenshotClock.hold());
   // via home, so the page renders afresh
   if (route !== '/') await navigate('/', { settle: false });
   await navigate(route);
-  if (shot.live) await playFrom(shot.at ?? 150);
   const context = { ...helpers, theme, size, routes };
   await shot.prepare?.(context);
-  await sleep(shot.settle ?? 1500);
-  if (!shot.live) {
+  if (frames) {
+    // for the page to show, then the frames
+    await sleep(1000);
     await pinPlayback();
-    await settleAnimations();
+    await page.evaluate(frames => window.screenshotClock.step(frames), frames);
+  } else {
+    await sleep(shot.settle ?? 1500);
+    await pinPlayback();
   }
+  await imagesLoaded();
+  await settleAnimations();
+  await stillPicture(name);
   await mkdir(options.output, { recursive: true });
   const file = path.join(options.output, `${name}.webp`);
   await page.screenshot({ path: file, type: 'webp', quality: 85 });
   await release();
+  if (frames) await page.evaluate(() => window.screenshotClock.release());
   await shot.cleanup?.(context);
+};
+
+/** Waits until every image shows, also those that fade in once loaded. */
+const imagesLoaded = async () => {
+  await page.evaluate(async () => {
+    const images = [];
+    const walk = root => {
+      for (const element of root.querySelectorAll('*')) {
+        if (element.localName === 'img' && element.currentSrc) {
+          images.push(element);
+        }
+        if (element.shadowRoot) walk(element.shadowRoot);
+      }
+    };
+    walk(document);
+    const timeout = new Promise(done => setTimeout(done, 10000));
+    await Promise.race([
+      Promise.all(images.map(image => image.decode().catch(() => {}))),
+      timeout,
+    ]);
+  });
+  // for the fades that start then
+  await sleep(100);
+};
+
+/**
+ * Waits until the page looks the same twice in a row. Chrome draws images
+ * roughly first and finely a moment later, also under the blur of glass, and
+ * what was set off late still has to finish.
+ */
+const stillPicture = async name => {
+  let before;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const picture = Buffer.from(await page.screenshot({ type: 'png' }));
+    if (before?.equals(picture)) return;
+    before = picture;
+    await sleep(300);
+    await settleAnimations();
+  }
+  log(`  ${name} still changes: it may differ the next time`);
 };
 
 /** Back to the wide layout, without dialogs. */
@@ -680,6 +733,10 @@ const wide = async () => {
   await closeOverlays();
   await page.setViewport({ width: 1920, height: 1040 });
 };
+
+/** What each plugin's storage starts with. */
+const storageOf = list =>
+  Object.fromEntries(list.map(({ id, storage = {} }) => [id, storage]));
 
 const helpers = { page, navigate, click, openEqualizer, sleep, log };
 
@@ -694,16 +751,28 @@ try {
   await clearCachedListens(page);
   await setSetting('feed', '');
   await setSetting('recentlyListenedLimit', '4');
-  await fillStorage(
-    Object.fromEntries(plugins.map(({ id, storage = {} }) => [id, storage])),
-  );
+  await fillStorage(storageOf(everyPlugin));
   // the plugins read their storage when they start
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForApp();
-  for (const { id } of plugins) {
-    log(`Loading ${id} from this checkout`);
+  log(`Loading the ${everyPlugin.length} plugins from this checkout`);
+  for (const { id } of everyPlugin) {
     await page.evaluate(url => window.loadPlugin(url), `${pluginBase}/${id}/`);
   }
+  // and only those: not one the server has that this repository has not
+  const others = await page.evaluate(
+    async ids => {
+      const plugins = document.querySelector('lit-musicdb').plugins;
+      const others = plugins
+        .list()
+        .map(({ plugin }) => plugin.manifest.id)
+        .filter(id => !ids.includes(id));
+      for (const id of others) await plugins.deactivate(id);
+      return others;
+    },
+    everyPlugin.map(({ id }) => id),
+  );
+  if (others.length) log(`Turned off ${others.join(', ')} for the run`);
 
   const album = await findAlbum();
   await play(album);
@@ -729,11 +798,18 @@ try {
       await wide();
       await plugin.teardown({ ...helpers, routes });
     }
+    // what its shots stored goes, for the screenshots of the others
+    await fillStorage(storageOf([plugin]));
   }
   log(`Done: ${count} screenshots in ${path.relative(root, options.output)}`);
 } catch (error) {
   log(`Failed: ${error.message}`);
   process.exitCode = 1;
+  // what the page showed then, to see what went wrong
+  const shown = path.join(tmpdir(), 'jsmusicdb-screenshots-failed.png');
+  if (await page.screenshot({ path: shown }).catch(() => undefined)) {
+    log(`The page then: ${shown}`);
+  }
 } finally {
   await browser.close();
   server.close();

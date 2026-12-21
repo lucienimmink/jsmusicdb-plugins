@@ -49,8 +49,6 @@ export default {
     {
       name: 'lyrics',
       route: '/playing',
-      // no visualizer behind them
-      settings: { visual: false },
       settle: 3000,
     },
   ],
