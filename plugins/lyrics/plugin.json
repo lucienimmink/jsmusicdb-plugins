@@ -1,7 +1,7 @@
 {
   "id": "lyrics",
   "name": "Lyrics",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Shows the lyrics of the playing track, karaoke style when they are timed. While they show, it sends the artist, title, album and length to lrclib.net.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/lyrics",
@@ -26,6 +26,16 @@
         "max": 48,
         "step": 2,
         "default": 24
+      },
+      {
+        "key": "smallestSize",
+        "type": "number",
+        "title": "Smallest text size",
+        "subtitle": "Of the lines furthest from the current one, while following along",
+        "min": 8,
+        "max": 48,
+        "step": 2,
+        "default": 18
       },
       {
         "key": "offset",

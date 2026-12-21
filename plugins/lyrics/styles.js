@@ -45,21 +45,22 @@ export const viewStyles = css => css`
   }
   .line {
     opacity: 0.4;
-    scale: 0.76;
+    scale: var(--far, 0.75);
     transition:
       opacity var(--move, 0.6s) ease-in-out,
       scale var(--move, 0.6s) ease-in-out;
     &:has(~ [aria-current]) {
       opacity: 0.25;
     }
-    /* a fish eye: the nearer to the current line, the larger */
+    /* a fish eye: the nearer to the current line, the larger, in even steps
+       from --far, the smallest text size over the text size, up to 1 */
     &:has(+ .line + [aria-current]),
     [aria-current] + .line + & {
-      scale: 0.84;
+      scale: calc(var(--far, 0.75) + (1 - var(--far, 0.75)) / 3);
     }
     &:has(+ [aria-current]),
     [aria-current] + & {
-      scale: 0.92;
+      scale: calc(var(--far, 0.75) + (1 - var(--far, 0.75)) * 2 / 3);
     }
     &[aria-current] {
       opacity: 1;

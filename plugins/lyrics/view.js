@@ -256,10 +256,15 @@ export function define(host) {
       const plain =
         this._lyrics.plain ??
         this._lines.map(({ text }) => text ?? '').join('\n');
-      const size = this.host.settings.get('fontSize');
+      const size = this.host.settings.get('fontSize') ?? 24;
+      // the lines shrink to this, away from the current one: see the CSS
+      const far = Math.min(
+        1,
+        (this.host.settings.get('smallestSize') ?? 18) / size,
+      );
       return html`<div
         class="scroller ${this._playing ? '' : 'paused'}"
-        style="--lyrics-size: ${size}px; --move: ${MOVE}ms"
+        style="--lyrics-size: ${size}px; --far: ${far}; --move: ${MOVE}ms"
         tabindex="0"
         role="region"
         aria-label="Lyrics"

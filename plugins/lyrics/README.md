@@ -53,11 +53,12 @@ also offline. That a track has none is kept for a week.
 
 ## Settings
 
-| Setting                        | Default | What it does                                                   |
-| ------------------------------ | ------- | -------------------------------------------------------------- |
-| Follow along with timed lyrics | On      | Off shows the text to scroll through yourself                  |
-| Text size                      | 24      | 12 to 48                                                       |
-| Timing offset                  | 0       | In milliseconds; higher shows each line later, for every track |
+| Setting                        | Default | What it does                                                            |
+| ------------------------------ | ------- | ----------------------------------------------------------------------- |
+| Follow along with timed lyrics | On      | Off shows the text to scroll through yourself                           |
+| Text size                      | 24      | 12 to 48                                                                |
+| Smallest text size             | 18      | 8 to 48; the lines furthest from the current one, while following along |
+| Timing offset                  | 0       | In milliseconds; higher shows each line later, for every track          |
 
 ## What it uses
 
