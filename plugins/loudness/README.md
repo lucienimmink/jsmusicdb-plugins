@@ -6,6 +6,24 @@ example of the equalizer API, `host.equalizer`.
 
 Needs JSMusicDB 4.9, the first with the equalizer.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/loudness-equalizer-light.webp" width="480" alt="The equalizer in Preferences › Playback with the Loudness preset of the plugin: a low shelf and a high shelf, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/loudness-equalizer-dark.webp" width="480" alt="The equalizer in Preferences › Playback with the Loudness preset of the plugin: a low shelf and a high shelf, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/loudness-equalizer-light-xs.webp" width="200" alt="The Loudness preset in the equalizer on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/loudness-equalizer-dark-xs.webp" width="200" alt="The Loudness preset in the equalizer on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
 ## How to use it
 
 Choose _Loudness_ on Now playing:

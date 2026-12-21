@@ -11,6 +11,19 @@ large album art is over their inner side.
 
 It follows the track's time, not its sound.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/tape-reels-light.webp" width="480" alt="Now playing with a tape reel on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/tape-reels-dark.webp" width="480" alt="Now playing with a tape reel on either side of the album art, in dark mode" /></td>
+  </tr>
+</table>
+
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 

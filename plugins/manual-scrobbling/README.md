@@ -8,6 +8,24 @@ Needs JSMusicDB 4.7 with plugin support, including `host.scrobbling`,
 `host.accounts`, `host.lastfm.scrobble`, `host.listenbrainz.submit` and
 the header's _Plugins_ view for plugin pages.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/manual-scrobbling-light.webp" width="480" alt="Saved scrobbles: ten plays waiting for Last.fm, four of them also for ListenBrainz, with buttons to send or clear them, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/manual-scrobbling-dark.webp" width="480" alt="Saved scrobbles: ten plays waiting for Last.fm, four of them also for ListenBrainz, with buttons to send or clear them, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/manual-scrobbling-light-xs.webp" width="200" alt="Saved scrobbles on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/manual-scrobbling-dark-xs.webp" width="200" alt="Saved scrobbles on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
 ## Settings
 
 In Preferences › Plugins › Manual scrobbling.

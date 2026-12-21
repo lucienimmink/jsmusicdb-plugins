@@ -7,6 +7,24 @@ and what it is about. The button only shows when there is a story to tell.
 Needs JSMusicDB 4.7 with plugin support, including artist and album page
 actions, `host.dialog`, `host.lastfm` and `host.musicbrainz`.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/biography-light.webp" width="480" alt="The biography of Ayreon in a dialog over the artist page, with facts from MusicBrainz above the text, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/biography-dark.webp" width="480" alt="The biography of Ayreon in a dialog over the artist page, with facts from MusicBrainz above the text, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/biography-light-xs.webp" width="200" alt="The biography of Ayreon on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/biography-dark-xs.webp" width="200" alt="The biography of Ayreon on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
 ## Where the text comes from
 
 1. **Last.fm**, through the app (`host.lastfm`): the artist's biography or

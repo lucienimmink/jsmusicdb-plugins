@@ -8,6 +8,19 @@ A beat is when there is suddenly more bass than in the last second or so. That
 works for music with a clear kick drum or bass; classical and ambient music may
 show few rings, or rings in odd places.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/beat-ripples-light.webp" width="480" alt="Now playing with rings going out from the sides of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/beat-ripples-dark.webp" width="480" alt="Now playing with rings going out from the sides of the album art, in dark mode" /></td>
+  </tr>
+</table>
+
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 

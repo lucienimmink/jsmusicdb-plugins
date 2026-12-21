@@ -6,6 +6,29 @@ what it stored.
 
 Needs JSMusicDB 4.12 or newer.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/starter-light.webp" width="480" alt="The Remembered tracks page of Starter, with the tracks of an album, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/starter-dark.webp" width="480" alt="The Remembered tracks page of Starter, with the tracks of an album, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/starter-light-xs.webp" width="200" alt="The Remembered tracks page on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/starter-dark-xs.webp" width="200" alt="The Remembered tracks page on a phone, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Home</th>
+    <td align="center"><img src="../../docs/screenshots/starter-home-light.webp" width="480" alt="The home page with the Remembered with Starter panel, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/starter-home-dark.webp" width="480" alt="The home page with the Remembered with Starter panel, in dark mode" /></td>
+  </tr>
+</table>
+
 ## What it adds
 
 | Part                  | Where in the app                                           | In the code                                                                       |

@@ -5,6 +5,24 @@ names. It is an entry on the playlists page: _Paste a playlist_.
 
 Needs JSMusicDB 4.16 or newer.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/paste-playlist-light.webp" width="480" alt="Paste a playlist on the playlists page: a pasted list of nine tracks, the one line that is not in the collection, and the playlist made of the other eight, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/paste-playlist-dark.webp" width="480" alt="Paste a playlist on the playlists page: a pasted list of nine tracks, the one line that is not in the collection, and the playlist made of the other eight, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/paste-playlist-light-xs.webp" width="200" alt="Paste a playlist on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/paste-playlist-dark-xs.webp" width="200" alt="Paste a playlist on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
 ## How to use it
 
 1. Open Playlists, and choose _Paste a playlist_.

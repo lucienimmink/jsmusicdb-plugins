@@ -6,6 +6,24 @@ JSMusicDB does not know. It has no UI apart from its settings.
 
 Needs JSMusicDB 4.7 with plugin support.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/webhook-scrobbler-light.webp" width="480" alt="The settings of Webhook scrobbler in Preferences › Plugins, with a webhook URL filled in, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/webhook-scrobbler-dark.webp" width="480" alt="The settings of Webhook scrobbler in Preferences › Plugins, with a webhook URL filled in, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/webhook-scrobbler-light-xs.webp" width="200" alt="The settings of Webhook scrobbler on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/webhook-scrobbler-dark-xs.webp" width="200" alt="The settings of Webhook scrobbler on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
 ## Settings
 
 In Preferences › Plugins › Webhook scrobbler.

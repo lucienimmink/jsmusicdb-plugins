@@ -10,6 +10,19 @@ It shows what is in the sound, and that is more than what the musicians play:
 overtones light up as well, and so do some drums. It expects an A of 440 Hz;
 music that is tuned a quarter tone off lights up the wrong notes.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/note-wheel-light.webp" width="480" alt="Now playing with a wheel of the twelve notes, half on either side of the album art, the notes that sound lit up, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/note-wheel-dark.webp" width="480" alt="Now playing with a wheel of the twelve notes, half on either side of the album art, the notes that sound lit up, in dark mode" /></td>
+  </tr>
+</table>
+
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 

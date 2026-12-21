@@ -7,6 +7,19 @@ biggest hill, so that a steady tone stands still.
 
 With large album art the middle of the line is behind it.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/oscilloscope-light.webp" width="480" alt="Now playing with the waveform of the music as a glowing line behind the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/oscilloscope-dark.webp" width="480" alt="Now playing with the waveform of the music as a glowing line behind the album art, in dark mode" /></td>
+  </tr>
+</table>
+
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 

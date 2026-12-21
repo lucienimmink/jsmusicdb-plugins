@@ -7,6 +7,19 @@ faint glow stays, and nothing moves.
 
 It is a background to look at, not a meter: it follows the music slowly.
 
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/aurora-light.webp" width="480" alt="Now playing with curtains of northern light in green and blue on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/aurora-dark.webp" width="480" alt="Now playing with curtains of northern light in green and blue on either side of the album art, in dark mode" /></td>
+  </tr>
+</table>
+
 Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 
