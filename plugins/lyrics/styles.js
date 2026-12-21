@@ -44,12 +44,22 @@ export const viewStyles = css => css`
     max-inline-size: 40ch;
   }
   .line {
-    opacity: 0.7;
+    opacity: 0.4;
+    scale: 0.76;
     transition:
-      opacity 0.3s,
-      scale 0.3s;
+      opacity var(--move, 0.6s) ease-in-out,
+      scale var(--move, 0.6s) ease-in-out;
     &:has(~ [aria-current]) {
-      opacity: 0.55;
+      opacity: 0.25;
+    }
+    /* a fish eye: the nearer to the current line, the larger */
+    &:has(+ .line + [aria-current]),
+    [aria-current] + .line + & {
+      scale: 0.84;
+    }
+    &:has(+ [aria-current]),
+    [aria-current] + & {
+      scale: 0.92;
     }
     &[aria-current] {
       opacity: 1;

@@ -11,6 +11,14 @@ import { viewStyles } from './styles.js';
 
 /** How long scrolling by hand stops the following, in ms. */
 export const BY_HAND = 5000;
+/**
+ * How long, in ms, the lines take from one to the next: the scroll, and the
+ * size and fade in the CSS, which gets it as --move.
+ */
+export const MOVE = 600;
+
+/** Eases in and out, as the CSS's `ease-in-out` does, near enough. */
+const ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
  * Defines the element and returns its name. The name carries the version, so
@@ -97,6 +105,7 @@ export function define(host) {
       this._listening.abort();
       this._loading?.abort();
       this._resize.disconnect();
+      this._stopScroll();
       clearTimeout(this._byHand);
       this._byHand = undefined;
     }
@@ -150,15 +159,44 @@ export function define(host) {
       const scroller = this.renderRoot.querySelector('.scroller');
       if (!scroller) return;
       const line = scroller.querySelector('[aria-current]');
-      // not scrollIntoView(): that would move the page around it too
-      scroller.scrollTo({
-        top: line
-          ? line.offsetTop - (scroller.clientHeight - line.offsetHeight) / 2
-          : 0,
-        // at once for a new track or size; smooth by the CSS from line to line
-        behavior: this._scrolledTo === undefined ? 'instant' : 'auto',
-      });
+      const top = line
+        ? line.offsetTop - (scroller.clientHeight - line.offsetHeight) / 2
+        : 0;
+      // at once for a new track or size, else in step with the CSS
+      const atOnce =
+        this._scrolledTo === undefined ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches;
       this._scrolledTo = this._index;
+      this._scroll(scroller, top, atOnce);
+    }
+
+    /**
+     * Scrolls to `top`, by frames rather than with `behavior: 'smooth'`, whose
+     * pace is the browser's: the line then grows as fast as it moves. Not
+     * scrollIntoView(): that would move the page around it too.
+     */
+    _scroll(scroller, top, atOnce) {
+      this._stopScroll();
+      const from = scroller.scrollTop;
+      if (atOnce || Math.abs(top - from) < 1) {
+        scroller.scrollTo({ top, behavior: 'instant' });
+        return;
+      }
+      const start = performance.now();
+      const step = now => {
+        const t = Math.min(1, Math.max(0, (now - start) / MOVE));
+        scroller.scrollTo({
+          top: from + (top - from) * ease(t),
+          behavior: 'instant',
+        });
+        this._frame = t < 1 ? requestAnimationFrame(step) : undefined;
+      };
+      this._frame = requestAnimationFrame(step);
+    }
+
+    _stopScroll() {
+      cancelAnimationFrame(this._frame);
+      this._frame = undefined;
     }
 
     updated() {
@@ -173,6 +211,7 @@ export function define(host) {
     /** Scrolling by hand: the lines wait, then catch up. */
     _onHand() {
       if (!this._karaoke) return;
+      this._stopScroll();
       clearTimeout(this._byHand);
       this._byHand = setTimeout(() => {
         this._byHand = undefined;
@@ -220,7 +259,7 @@ export function define(host) {
       const size = this.host.settings.get('fontSize');
       return html`<div
         class="scroller ${this._playing ? '' : 'paused'}"
-        style="--lyrics-size: ${size}px"
+        style="--lyrics-size: ${size}px; --move: ${MOVE}ms"
         tabindex="0"
         role="region"
         aria-label="Lyrics"
