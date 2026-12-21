@@ -21,6 +21,12 @@ export const allowedExtensions = new Set([
   '.md',
 ]);
 
+/**
+ * Files in a plugin's folder that are for this repository only: they stay
+ * out of its zip. screenshots.mjs says what `pnpm screenshots` takes.
+ */
+export const repositoryFiles = ['screenshots.mjs'];
+
 /** Folder names under plugins/, or only the ones asked for. */
 export async function pluginFolders(names = []) {
   if (names.length) return names.map(name => path.basename(name));
@@ -36,12 +42,19 @@ export async function readManifest(folder) {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
-/** Every file in a plugin, as paths relative to its folder. */
+/**
+ * Every file in a plugin, as paths relative to its folder, leaving out the
+ * repository's own.
+ */
 export async function pluginFiles(folder) {
   const dir = path.join(pluginsDir, folder);
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   return entries
     .filter(entry => entry.isFile())
+    .filter(
+      entry =>
+        !(entry.parentPath === dir && repositoryFiles.includes(entry.name)),
+    )
     .map(entry =>
       path
         .relative(dir, path.join(entry.parentPath, entry.name))

@@ -52,17 +52,18 @@ In a clone made without it, run `git submodule update --init` first.
 
 ## Commands
 
-| Command              | What it does                                                         |
-| -------------------- | -------------------------------------------------------------------- |
-| `pnpm validate [id]` | Checks plugins the way the server does on upload, and a little more  |
-| `pnpm build [id]`    | Writes `dist/{id}-{version}.zip`, ready to upload                    |
-| `pnpm dev <id>`      | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load  |
-| `pnpm test`          | Runs the plugins' tests in [test/](test/)                            |
-| `pnpm check`         | `validate` and a Prettier check: what CI runs                        |
-| `pnpm format`        | Formats everything with Prettier                                     |
-| `pnpm schema`        | Writes `schema/plugin.schema.json` for your editor, from `api-spec/` |
+| Command                 | What it does                                                          |
+| ----------------------- | --------------------------------------------------------------------- |
+| `pnpm validate [id]`    | Checks plugins the way the server does on upload, and a little more   |
+| `pnpm build [id]`       | Writes `dist/{id}-{version}.zip`, ready to upload                     |
+| `pnpm dev <id>`         | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load   |
+| `pnpm test`             | Runs the plugins' tests in [test/](test/)                             |
+| `pnpm check`            | `validate` and a Prettier check: what CI runs                         |
+| `pnpm format`           | Formats everything with Prettier                                      |
+| `pnpm schema`           | Writes `schema/plugin.schema.json` for your editor, from `api-spec/`  |
+| `pnpm screenshots [id]` | Takes the screenshots in the plugins' READMEs, in a running JSMusicDB |
 
-Without an `id`, `validate` and `build` work on every plugin.
+Without an `id`, `validate`, `build` and `screenshots` work on every plugin.
 
 ## Your first plugin, step by step
 
@@ -208,13 +209,58 @@ every zip you upload, and use `pnpm dev` while you work on it.
    newest part you use.
 3. Write `index.js`, using the
    [plugin API](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md).
-4. Add a row for it to the table at the top of this README.
-5. `pnpm check`, then open a pull request.
+4. Say what its README shows in `screenshots.mjs`, take them with
+   `pnpm screenshots {your-id}` and add them to its README; see
+   [Screenshots](#screenshots).
+5. Add a row for it to the table at the top of this README.
+6. `pnpm check`, then open a pull request.
 
 Keep to the host API: plugins run in the app's page today, but will run in
 a sandbox later, and code that reaches around the API will break then.
 List what the plugin uses in `permissions` (such as `playback:read` or
 `network:example.com`) so the people turning it on know.
+
+## Screenshots
+
+Every plugin's README shows it in the app, in light and dark. What it shows
+is in the plugin's `screenshots.mjs`, and `pnpm screenshots` takes them:
+
+```sh
+pnpm screenshots                 # every plugin
+pnpm screenshots aurora lyrics   # some of them
+```
+
+They are taken in JSMusicDB's dev server, in the same way as JSMusicDB's own
+screenshots and with the same made-up Last.fm and ListenBrainz data. That
+needs a JSMusicDB checkout next to this repository (or `--jsmusicdb <path>`)
+where you ran `pnpm install` and, once, `pnpm screenshots --login`, and its
+dev server running with `pnpm start`. The plugins are loaded from this
+checkout, so the screenshots show your code, not what the server has.
+The run uses a copy of that profile, so nothing it changes is kept.
+
+The images go to `docs/screenshots/`: `{name}-light.webp` and
+`{name}-dark.webp` at 1920×1040, and with `-xs` at 540×789, the phone
+layout. A plugin's `screenshots.mjs` says which to take, where and how:
+
+```js
+export default {
+  shots: [
+    // one of its visualizers on Now playing, with the music playing
+    { name: 'aurora', visualizer: 'aurora' },
+    // a page, wide and narrow
+    { name: 'history', route: '/plugins/history/month' },
+  ],
+};
+```
+
+It can also put things in the plugin's storage first, answer the plugin's
+`fetch()` calls instead of the network, and click through the app before a
+shot; [scripts/screenshots.mjs](scripts/screenshots.mjs) describes it all,
+and [lyrics](plugins/lyrics/screenshots.mjs),
+[manual-scrobbling](plugins/manual-scrobbling/screenshots.mjs) and
+[starter](plugins/starter/screenshots.mjs) use it. The file is for this
+repository only: `pnpm build` leaves it out of the zip. A test checks that
+every plugin has one, and that its README shows exactly its screenshots.
 
 ## Testing a plugin's logic
 

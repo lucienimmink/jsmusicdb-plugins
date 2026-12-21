@@ -1,0 +1,741 @@
+/**
+ * Takes the screenshots in the plugins' READMEs, in a running JSMusicDB:
+ *
+ *   pnpm screenshots                 every plugin
+ *   pnpm screenshots aurora lyrics   some of them
+ *
+ * Each plugin says what to take in its own screenshots.mjs, which stays out
+ * of its zip. The plugins are loaded from this checkout with loadPlugin(), so
+ * the screenshots show the code as it is here, not what the server has.
+ *
+ * It needs, next to this repository (or at --jsmusicdb):
+ * - a JSMusicDB checkout with `pnpm install` done, whose dev server runs
+ *   (`pnpm start`, or --url);
+ * - its screenshot profile, signed in: `pnpm screenshots --login` there.
+ *
+ * It uses JSMusicDB's screenshot mocks, so the screenshots match the app's:
+ * the same date, the same Last.fm and ListenBrainz data, and nothing is
+ * scrobbled. It works on a copy of the profile: nothing it changes, such as
+ * settings or plugin storage, is kept.
+ *
+ * The images go to docs/screenshots/{name}-{light|dark}[-xs].webp: 1920×1040
+ * and, with -xs, 540×789, below the app's 576px breakpoint.
+ *
+ * A plugin's screenshots.mjs exports, as default:
+ *
+ *   {
+ *     storage: { key: value },   // put in the plugin's storage first
+ *     mocks: [{ url, json, status }], // answers to fetch() of URLs that
+ *                                // start with `url`, instead of the network
+ *     setup: async context => {}, // once, before its shots, in the wide
+ *                                // layout, where every button shows
+ *     teardown: async context => {}, // once, after them, the same way
+ *     shots: [{
+ *       name,                    // the file name, without theme and size
+ *       route,                   // an address, or 'album' or 'artist': the
+ *                                // album that plays and its artist
+ *       visualizer,              // instead of route: one of the plugin's
+ *                                // visualizers on Now playing, live
+ *       sizes,                   // ['wide', 'narrow'] (the default), or one
+ *       settings,                // app settings for this shot
+ *       live,                    // the real sound, at `at` seconds, instead
+ *       at,                      // of a steady one with the time held at 1:00
+ *       settle,                  // ms to wait before taking it (1500)
+ *       prepare: async context => {}, // after the page opened
+ *       cleanup: async context => {}, // after it was taken
+ *     }],
+ *   }
+ *
+ * The context: { page, theme, size, routes, navigate, click, openEqualizer,
+ * sleep, log }. click(name) clicks the visible button, link or row with
+ * that label, title or text, through shadow roots.
+ */
+import { existsSync } from 'node:fs';
+import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+import {
+  allowedExtensions,
+  pluginFolders,
+  pluginsDir,
+  root,
+} from './plugins.mjs';
+
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    url: { type: 'string', default: 'http://localhost:5173' },
+    jsmusicdb: { type: 'string', default: path.join(root, '..', 'JSMusicDB') },
+    output: {
+      type: 'string',
+      default: path.join(root, 'docs', 'screenshots'),
+    },
+    // what plays: an album by its name, and the track to start at
+    album: { type: 'string', default: 'The Source' },
+    artist: { type: 'string', default: 'Ayreon' },
+    track: { type: 'string', default: 'Star of Sirrah' },
+    chrome: { type: 'string', default: process.env.CHROME_PATH },
+  },
+});
+
+const fail = message => {
+  console.error(message);
+  process.exit(1);
+};
+
+// --- what to take ------------------------------------------------------------
+
+const SCREENSHOTS = 'screenshots.mjs';
+const asked = positionals.length > 0;
+const plugins = [];
+for (const folder of await pluginFolders(positionals)) {
+  const file = path.join(pluginsDir, folder, SCREENSHOTS);
+  if (!existsSync(file)) {
+    if (asked) fail(`plugins/${folder} has no ${SCREENSHOTS}`);
+    continue;
+  }
+  const { default: config } = await import(pathToFileURL(file).href);
+  plugins.push({ id: folder, ...config });
+}
+if (!plugins.length) fail(`No plugin has a ${SCREENSHOTS}`);
+
+const VIEWPORTS = {
+  wide: { width: 1920, height: 1040, suffix: '' },
+  narrow: { width: 540, height: 789, suffix: '-xs' },
+};
+const THEMES = ['light', 'dark'];
+
+/** A shot with its defaults filled in. */
+const shotOf = (plugin, shot) => {
+  if (!shot.visualizer) {
+    return { sizes: ['wide', 'narrow'], ...shot };
+  }
+  return {
+    route: '/playing',
+    sizes: ['wide'],
+    live: true,
+    settle: 3000,
+    ...shot,
+    settings: {
+      visual: true,
+      smallArt: false,
+      visualizer: `${plugin.id}/${shot.visualizer}`,
+      ...shot.settings,
+    },
+  };
+};
+
+// --- JSMusicDB ----------------------------------------------------------------
+
+const jsmusicdb = path.resolve(options.jsmusicdb);
+const PROFILE = path.join(jsmusicdb, '.screenshots-profile');
+const MOCKS = path.join(jsmusicdb, 'scripts', 'screenshots-mocks.mjs');
+if (!existsSync(MOCKS)) {
+  fail(`No JSMusicDB checkout at ${jsmusicdb}: pass --jsmusicdb <path>`);
+}
+if (!existsSync(PROFILE)) {
+  fail(`Not signed in: run "pnpm screenshots --login" in ${jsmusicdb} first`);
+}
+let puppeteer;
+try {
+  const require = createRequire(path.join(jsmusicdb, 'package.json'));
+  ({ default: puppeteer } = await import(
+    pathToFileURL(require.resolve('puppeteer-core')).href
+  ));
+} catch {
+  fail(`No puppeteer-core in ${jsmusicdb}: run "pnpm install" there`);
+}
+const { clearCachedListens, installMocks, sinceMockedCall } = await import(
+  pathToFileURL(MOCKS).href
+);
+
+const executablePath = [
+  options.chrome,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].find(file => file && existsSync(file));
+if (!executablePath) fail('Chrome not found: pass --chrome <path>');
+
+try {
+  await fetch(options.url);
+} catch {
+  fail(`${options.url} is not reachable: start JSMusicDB with "pnpm start"`);
+}
+
+// --- the plugins, served from this checkout ------------------------------------
+
+const TYPES = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown',
+};
+const server = createServer(async (request, response) => {
+  response.setHeader('Access-Control-Allow-Origin', '*');
+  response.setHeader('Cache-Control', 'no-store');
+  const { pathname } = new URL(request.url, 'http://localhost');
+  const file = path.join(pluginsDir, decodeURIComponent(pathname));
+  const extension = path.extname(file).toLowerCase();
+  if (
+    !file.startsWith(pluginsDir + path.sep) ||
+    !allowedExtensions.has(extension)
+  ) {
+    response.writeHead(404).end();
+    return;
+  }
+  try {
+    const body = await readFile(file);
+    response.writeHead(200, { 'Content-Type': TYPES[extension] }).end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const pluginBase = `http://127.0.0.1:${server.address().port}`;
+
+// --- the browser ----------------------------------------------------------------
+
+const started = Date.now();
+const log = message => {
+  const elapsed = ((Date.now() - started) / 1000).toFixed(1).padStart(6);
+  console.log(`[${elapsed}s] ${message}`);
+};
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+
+const profile = await mkdtemp(path.join(tmpdir(), 'jsmusicdb-screenshots-'));
+await cp(PROFILE, profile, {
+  recursive: true,
+  filter: source => !path.basename(source).startsWith('Singleton'),
+});
+
+log(`Launching ${executablePath}`);
+const browser = await puppeteer.launch({
+  executablePath,
+  headless: true,
+  userDataDir: profile,
+  args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 1920, height: 1040 });
+
+// The mocks give the analysers a steady sound, so the spectrum and the VU
+// meters look the same every time. Live shots draw the real sound instead:
+// keep both, and switch per shot.
+const ANALYSER = [
+  'getFloatFrequencyData',
+  'getFloatTimeDomainData',
+  'getByteFrequencyData',
+  'getByteTimeDomainData',
+];
+await page.evaluateOnNewDocument(names => {
+  window.realAnalyser = names.map(name => AnalyserNode.prototype[name]);
+}, ANALYSER);
+await installMocks(page, { album: options.album });
+await page.evaluateOnNewDocument(names => {
+  window.mockedAnalyser = names.map(name => AnalyserNode.prototype[name]);
+}, ANALYSER);
+// the player's audio element, for the page's own scripts below
+await page.evaluateOnNewDocument(() => {
+  window.playerAudio = () =>
+    document
+      .querySelector('lit-musicdb')
+      ?.shadowRoot?.querySelector('lit-player')
+      ?.shadowRoot?.querySelector('audio');
+});
+const useSound = live =>
+  page.evaluate(
+    (names, live) => {
+      const methods = live ? window.realAnalyser : window.mockedAnalyser;
+      names.forEach((name, i) => (AnalyserNode.prototype[name] = methods[i]));
+    },
+    ANALYSER,
+    live,
+  );
+
+// the plugins' own mocks: answers to fetch() instead of the network
+const mocks = plugins.flatMap(({ mocks = [] }) => mocks);
+if (mocks.length) {
+  await page.evaluateOnNewDocument(mocks => {
+    const fetchNow = window.fetch;
+    window.fetch = (input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      const mock = mocks.find(({ url: start }) => url.startsWith(start));
+      if (!mock) return fetchNow(input, init);
+      return Promise.resolve(
+        new Response(JSON.stringify(mock.json ?? null), {
+          status: mock.status ?? 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    };
+  }, mocks);
+}
+
+const waitForApp = () =>
+  page.waitForFunction(
+    () => {
+      const app = document.querySelector('lit-musicdb')?.shadowRoot;
+      return (
+        app &&
+        !app.querySelector('.loading-wrapper:not([hidden])') &&
+        app.querySelector('view-switcher, mp3stream-login')
+      );
+    },
+    { timeout: 60000 },
+  );
+
+const signedIn = () =>
+  page.evaluate(
+    () =>
+      new Promise(done => {
+        const request = indexedDB.open('keyval-store');
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore('keyval');
+        request.onsuccess = () => {
+          const jwt = request.result
+            .transaction('keyval')
+            .objectStore('keyval')
+            .get('jwt');
+          jwt.onsuccess = () => done(!!jwt.result);
+          jwt.onerror = () => done(false);
+        };
+        request.onerror = () => done(false);
+      }),
+  );
+
+/** Empties the plugins' storage, then puts in what they ask for. */
+const fillStorage = items =>
+  page.evaluate(
+    items =>
+      new Promise((done, failed) => {
+        const request = indexedDB.open('jsmusicdb-plugin-storage');
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore('storage');
+        request.onerror = () => failed(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction(
+            'storage',
+            'readwrite',
+          );
+          const store = transaction.objectStore('storage');
+          const keys = store.getAllKeys();
+          keys.onsuccess = () => {
+            const prefixes = Object.keys(items).map(id => `${id}\u0000`);
+            for (const key of keys.result) {
+              if (prefixes.some(prefix => String(key).startsWith(prefix))) {
+                store.delete(key);
+              }
+            }
+            for (const [id, values] of Object.entries(items)) {
+              for (const [key, value] of Object.entries(values)) {
+                store.put(value, `${id}\u0000${key}`);
+              }
+            }
+          };
+          transaction.oncomplete = () => done();
+          transaction.onerror = () => failed(transaction.error);
+        };
+      }),
+    items,
+  );
+
+const setSetting = (setting, value) =>
+  page.evaluate(
+    (setting, value) =>
+      document.querySelector('lit-musicdb').settings.set(setting, value),
+    setting,
+    value,
+  );
+
+// --- getting around ---------------------------------------------------------------
+
+// The requests a page waits on, leaving out streams that never end.
+const STREAMS = new Set(['media', 'eventsource', 'websocket']);
+const pending = new Set();
+page.on('request', request => {
+  if (!STREAMS.has(request.resourceType())) pending.add(request);
+});
+for (const done of ['requestfinished', 'requestfailed']) {
+  page.on(done, request => pending.delete(request));
+}
+const networkIdle = async ({ idle = 500, timeout = 8000 } = {}) => {
+  const end = Date.now() + timeout;
+  let quietSince = Date.now();
+  while (Date.now() < end) {
+    if (pending.size) quietSince = Date.now();
+    else if (
+      Date.now() - quietSince >= idle &&
+      (await sinceMockedCall(page)) >= idle
+    ) {
+      return;
+    }
+    await sleep(50);
+  }
+};
+
+const navigate = async (to, { settle = true } = {}) => {
+  pending.clear();
+  await page.evaluate(to => {
+    history.pushState({ path: to }, '', to);
+    dispatchEvent(new PopStateEvent('popstate', { state: { path: to } }));
+  }, to);
+  if (settle) await networkIdle();
+};
+
+/** Clicks the visible element named `name`, through every shadow root. */
+const click = async (
+  name,
+  selector = 'button, [role=button], [role=menuitem], [role=switch], a, app-link, li, .row',
+) => {
+  const element = await page
+    .waitForFunction(
+      (name, selector) => {
+        const found = [];
+        const walk = root => {
+          for (const element of root.querySelectorAll('*')) {
+            if (element.matches(selector)) found.push(element);
+            if (element.shadowRoot) walk(element.shadowRoot);
+          }
+        };
+        walk(document);
+        const labels = element =>
+          [
+            element.getAttribute('aria-label'),
+            element.getAttribute('title'),
+            element.textContent,
+          ]
+            .filter(Boolean)
+            .map(label => label.replace(/\s+/g, ' ').trim());
+        return found.find(element => {
+          const { width, height } = element.getBoundingClientRect();
+          return (
+            width > 0 &&
+            height > 0 &&
+            labels(element).some(
+              label => label === name || label.startsWith(`${name} `),
+            )
+          );
+        });
+      },
+      { timeout: 15000 },
+      name,
+      selector,
+    )
+    .catch(() => {
+      throw new Error(`Nothing named "${name}" to click`);
+    });
+  await element.evaluate(element => element.click());
+};
+
+/** Opens the Equalizer page of Preferences › Playback. */
+const openEqualizer = async () => {
+  const row = await page.waitForSelector(
+    '>>> equalizer-preferences >>> .equalizer-row',
+    { timeout: 10000 },
+  );
+  await row.evaluate(element => element.click());
+  await page.waitForSelector('>>> equalizer-preferences >>> .graph', {
+    timeout: 10000,
+  });
+};
+
+/** Closes every open dialog, menu and the search bar. */
+const closeOverlays = () =>
+  page.evaluate(() => {
+    const walk = root => {
+      for (const element of root.querySelectorAll('*')) {
+        if (element.localName === 'dialog' && element.open) element.close();
+        if (element.matches(':popover-open')) element.hidePopover();
+        if (element.shadowRoot) walk(element.shadowRoot);
+      }
+    };
+    walk(document);
+    document.querySelector('lit-musicdb').navigation.requestSearch('close');
+  });
+
+// --- what plays -----------------------------------------------------------------
+
+const same = (a = '', b = '') =>
+  a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'base' }) === 0;
+
+const findAlbum = async () => {
+  log(`Searching for "${options.album}" by ${options.artist}`);
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('lit-musicdb')
+        ?.shadowRoot?.querySelector('#outlet > *'),
+    { timeout: 30000 },
+  );
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await navigate('/', { settle: false });
+    await navigate(`/search/${encodeURIComponent(options.album)}`);
+    const results = await page
+      .waitForFunction(
+        () => {
+          const links = document
+            .querySelector('lit-musicdb')
+            ?.shadowRoot?.querySelector('search-nav')
+            ?.shadowRoot?.querySelectorAll('app-link[href*="/album/"]');
+          return links?.length
+            ? [...links].map(link => [
+                link.getAttribute('href'),
+                link.querySelector('.album')?.textContent ?? '',
+                link.querySelector('album-art')?.getAttribute('artist') ?? '',
+              ])
+            : false;
+        },
+        { timeout: 10000 },
+      )
+      .then(handle => handle.jsonValue())
+      .catch(() => []);
+    const match = results.find(
+      ([, album, artist]) =>
+        same(album, options.album) && same(artist, options.artist),
+    );
+    if (match) return decodeURI(match[0]);
+  }
+  throw new Error(
+    `"${options.album}" by ${options.artist} is not in the library: pass --album and --artist`,
+  );
+};
+
+const playingTitle = () =>
+  page.evaluate(
+    () =>
+      document
+        .querySelector('lit-musicdb')
+        ?.shadowRoot?.querySelector('lit-player')?.track?.title,
+  );
+
+const play = async album => {
+  log(`Playing "${options.track}" from ${album}`);
+  await navigate(album);
+  await page.waitForSelector('>>> track-in-list', { timeout: 30000 });
+  let row;
+  for (const track of await page.$$('>>> track-in-list')) {
+    const title = await track.evaluate(element => element.track?.title);
+    if (same(title, options.track)) row = track;
+  }
+  if (!row) throw new Error(`No "${options.track}" on ${album}: pass --track`);
+  await row.evaluate(element => element.click());
+  const start = Date.now();
+  let clickedAgain = false;
+  for (;;) {
+    const time = await page.evaluate(() => {
+      const audio = window.playerAudio();
+      return audio && !audio.paused ? audio.currentTime : 0;
+    });
+    const ours = same(await playingTitle(), options.track);
+    if (ours && time > 3) return;
+    // a resumed playlist may play another track first
+    if (!ours && !clickedAgain && Date.now() - start > 10000) {
+      await row.evaluate(element => element.click());
+      clickedAgain = true;
+    }
+    if (Date.now() - start > 45000) {
+      throw new Error('The music did not start within 45s');
+    }
+    await sleep(500);
+  }
+};
+
+/** Plays on from `at` seconds, at normal speed. */
+const playFrom = at =>
+  page.evaluate(at => {
+    const audio = window.playerAudio();
+    if (!audio) return;
+    audio.playbackRate = 1;
+    audio.currentTime = at;
+  }, at);
+
+// Holds the track at one minute, so the time and the progress are the same
+// in every run. At speed 0 the app still shows it as playing.
+const pinPlayback = () =>
+  page.evaluate(async () => {
+    const element = window.playerAudio();
+    if (!element || element.paused || !Number.isFinite(element.duration))
+      return;
+    const next = type =>
+      new Promise(done => {
+        element.addEventListener(type, done, { once: true });
+        setTimeout(done, 5000);
+      });
+    element.playbackRate = 0;
+    const at = Math.min(60, element.duration / 4);
+    // the app draws the progress once a second: by way of another second, it
+    // draws this one too
+    for (const time of [at / 2, at]) {
+      const seeked = next('seeked');
+      element.currentTime = time;
+      await seeked;
+      element.dispatchEvent(new Event('timeupdate'));
+    }
+    await new Promise(done =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
+  });
+
+// Ends transitions, and holds what keeps moving at its first frame.
+const settleAnimations = () =>
+  page.evaluate(async () => {
+    const animationsIn = root => [
+      ...root.getAnimations(),
+      ...[...root.querySelectorAll('*')].flatMap(({ shadowRoot }) =>
+        shadowRoot ? animationsIn(shadowRoot) : [],
+      ),
+    ];
+    window.heldAnimations = [];
+    let quietFrames = 0;
+    for (let frame = 0; frame < 60 && quietFrames < 5; frame++) {
+      const running = animationsIn(document).filter(
+        ({ playState, timeline }) =>
+          playState === 'running' && timeline instanceof DocumentTimeline,
+      );
+      quietFrames = running.length ? 0 : quietFrames + 1;
+      for (const animation of running) {
+        if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) {
+          animation.finish();
+        } else {
+          animation.pause();
+          animation.currentTime = 0;
+          window.heldAnimations.push(animation);
+        }
+      }
+      await new Promise(done => requestAnimationFrame(done));
+    }
+  });
+
+const release = () =>
+  page.evaluate(() => {
+    const element = window.playerAudio();
+    if (element) element.playbackRate = 1;
+    for (const animation of window.heldAnimations ?? []) animation.play();
+  });
+
+// --- taking them --------------------------------------------------------------------
+
+const total = plugins.reduce(
+  (sum, plugin) =>
+    sum +
+    plugin.shots
+      .map(shot => shotOf(plugin, shot))
+      .reduce((count, shot) => count + shot.sizes.length * THEMES.length, 0),
+  0,
+);
+let count = 0;
+
+const takeShot = async (shot, theme, size, routes) => {
+  const viewport = VIEWPORTS[size];
+  const name = `${shot.name}-${theme}${viewport.suffix}`;
+  const route = routes[shot.route] ?? shot.route;
+  log(`[${++count}/${total}] ${name}: ${route}`);
+  await page.setViewport({ width: viewport.width, height: viewport.height });
+  await closeOverlays();
+  await setSetting('theme', theme);
+  for (const [setting, value] of Object.entries({
+    browseColumns: false,
+    letterBar: false,
+    ...shot.settings,
+  })) {
+    await setSetting(setting, value);
+  }
+  // no "A new version is available": the dev server may have one waiting
+  await page.evaluate(() =>
+    document.querySelector('lit-musicdb').updates.setAvailable(undefined),
+  );
+  await useSound(!!shot.live);
+  // via home, so the page renders afresh
+  if (route !== '/') await navigate('/', { settle: false });
+  await navigate(route);
+  if (shot.live) await playFrom(shot.at ?? 150);
+  const context = { ...helpers, theme, size, routes };
+  await shot.prepare?.(context);
+  await sleep(shot.settle ?? 1500);
+  if (!shot.live) {
+    await pinPlayback();
+    await settleAnimations();
+  }
+  await mkdir(options.output, { recursive: true });
+  const file = path.join(options.output, `${name}.webp`);
+  await page.screenshot({ path: file, type: 'webp', quality: 85 });
+  await release();
+  await shot.cleanup?.(context);
+};
+
+/** Back to the wide layout, without dialogs. */
+const wide = async () => {
+  await closeOverlays();
+  await page.setViewport({ width: 1920, height: 1040 });
+};
+
+const helpers = { page, navigate, click, openEqualizer, sleep, log };
+
+try {
+  await page.goto(options.url, { waitUntil: 'domcontentloaded' });
+  await waitForApp();
+  if (!(await signedIn())) {
+    throw new Error(
+      `The profile is not signed in: run "pnpm screenshots --login" in ${jsmusicdb}`,
+    );
+  }
+  await clearCachedListens(page);
+  await setSetting('feed', '');
+  await setSetting('recentlyListenedLimit', '4');
+  await fillStorage(
+    Object.fromEntries(plugins.map(({ id, storage = {} }) => [id, storage])),
+  );
+  // the plugins read their storage when they start
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForApp();
+  for (const { id } of plugins) {
+    log(`Loading ${id} from this checkout`);
+    await page.evaluate(url => window.loadPlugin(url), `${pluginBase}/${id}/`);
+  }
+
+  const album = await findAlbum();
+  await play(album);
+  const routes = {
+    album,
+    artist: album.replace(/\/album\/[^/]+\/?$/, ''),
+  };
+
+  for (const plugin of plugins) {
+    if (plugin.setup) {
+      log(`Setting up ${plugin.id}`);
+      await wide();
+      await plugin.setup({ ...helpers, routes });
+    }
+    for (const shot of plugin.shots.map(shot => shotOf(plugin, shot))) {
+      for (const theme of THEMES) {
+        for (const size of shot.sizes) {
+          await takeShot(shot, theme, size, routes);
+        }
+      }
+    }
+    if (plugin.teardown) {
+      await wide();
+      await plugin.teardown({ ...helpers, routes });
+    }
+  }
+  log(`Done: ${count} screenshots in ${path.relative(root, options.output)}`);
+} catch (error) {
+  log(`Failed: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  server.close();
+  await rm(profile, { recursive: true, force: true });
+}

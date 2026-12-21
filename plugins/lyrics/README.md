@@ -23,7 +23,8 @@ Needs JSMusicDB 4.13, the first that draws the panel around an overlay.
   </tr>
 </table>
 
-The song, its lyrics and its cover are made up.
+The lyrics are made up: [screenshots.mjs](screenshots.mjs) gives them in
+place of LRCLIB.
 
 ## How to use it
 

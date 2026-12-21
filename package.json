@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "postinstall": "node scripts/schema.mjs --optional",
     "schema": "node scripts/schema.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "test": "node --test test/",
     "validate": "node scripts/validate.mjs"
   },
