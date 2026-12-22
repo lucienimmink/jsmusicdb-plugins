@@ -5,9 +5,8 @@ The app follows GNOME's [libadwaita](https://gnome.pages.gitlab.gnome.org/libadw
 and its [Human Interface Guidelines](https://developer.gnome.org/hig/): when
 this guide says nothing about something, do what libadwaita does.
 
-The values live in code, not here. Colours and shadows are in
-[`src/styles/themes.ts`](../src/styles/themes.ts), shared tokens in
-[`src/styles/base.css`](../src/styles/base.css), and the shared component
+The values live in code, not here. Colours, shadows and other shared tokens
+are in [`src/styles/base.css`](../src/styles/base.css), and the shared component
 styles in [`src/styles/`](../src/styles/). Use the custom properties; don't
 copy their values into a component.
 
@@ -151,15 +150,17 @@ describes.
   the start is empty on a view's own page, so it has room there.
 - **The search bar** slides down over the header bar, in its place and in
   its colour, with an entry at most 30rem wide and a close button; it never
-  adds a second bar. The search button, Ctrl+F or typing anywhere outside a
-  field or list opens it. Results follow as you type. Once the focus leaves
+  adds a second bar. The search button or Ctrl+F opens it; typing alone
+  does not. Results follow as you type. Once the focus leaves
   the entry (Enter moves it to the first result) the bar slides away and
   the results stay, a page with "Search" and the query as its title.
   Escape or the close button closes the search and goes back to where it
   started.
 - **The main menu** (`open-menu-symbolic`, "Main menu") holds the app-wide
-  items only, in sections: "Restart to update" while an update waits, the
-  Preferences pages (Accounts, Playback, Appearance, Library) under a
+  items only, in sections: the style switcher (a
+  [toggle group](#toggle-groups) with a computer, a sun and a moon: follow
+  the system, light and dark), "Restart to update" while an update waits,
+  the Preferences pages (Accounts, Playback, Appearance, Library) under a
   section label, then Keyboard Shortcuts and About JSMusicDB. Each opens a
   dialog, never a page; it is not for moving between views. An update
   waiting is marked on its button. Shortcuts show dimmed at the end of
@@ -244,7 +245,17 @@ from it:
   value.
 - `.property`: a read-only value next to its title.
 
+A row with more to tell than fits opens in place
+([`expander.ts`](../src/styles/expander.ts), AdwExpanderRow): a `<details>`
+that starts closed, with a chevron at its end. The closed row says in
+[tags](#tags) what is inside. _Upload to collection_ shows its files so.
+
 Track lists use the same card from [`track-list.ts`](../src/styles/track-list.ts).
+
+A list that scrolls in a pane of its own shows a dashed line along its top or
+bottom edge while there is more to scroll to on that side, like GTK's
+undershoot: see [`undershoot.ts`](../src/styles/undershoot.ts). Lists that
+scroll with the page don't: the header bar's shade is their edge.
 
 ### Track rows
 
@@ -256,8 +267,9 @@ AdwActionRow, at least 3.5rem high, everything centred in its height:
   pause icon there instead, with "Playing" or "Paused" for screen readers.
   Lists of tracks from many albums have no number; the icon goes before the
   title.
-- **Title** over a dimmed subtitle: the track artist, then the album and how
-  often it was played where the list shows them. Long titles wrap.
+- **Title** over a dimmed subtitle: the track artist, then the album where
+  the list shows it, then any [tags](#tags), such as _Played 12 times_. Long
+  titles wrap.
 - **Suffixes:** the duration, dimmed, with the time played (or the file type)
   below it; then the ⋯ menu button, flat and round, close to the row's end.
 - **The playing row** is tinted `--primary-subtle` in the accent colour, with
@@ -282,6 +294,30 @@ From [`buttons.ts`](../src/styles/buttons.ts):
 Buttons are bold, with `--radius-small` corners. Icon-only buttons are at
 least 36 × 36 pixels and have a `title` and an `aria-label`.
 
+Buttons in a row, such as Play, Queue and what plugins add on the album page,
+are 0.5rem apart with a flex `gap`, never with margins or the space between
+tags. An icon-only button there is a square as high as the others. A row that
+does not fit goes on on the next line.
+
+### Player buttons that stay on
+
+Love, shuffle and a plugin's overlay, such as lyrics, stay on until chosen
+again. While on they have the class `active`: the accent colour on
+`--active-bg`. One that shows and hides something also has `aria-pressed`, and
+keeps the same name in both states.
+
+### Toggle groups
+
+[`toggle-group.ts`](../src/styles/toggle-group.ts): linked toggle buttons, to
+choose one of a few options that all fit side by side. They sit flush on
+`--button-bg`, with a 1px line of the surface between them, and only the outer
+corners of the row are rounded, with `--radius-small`. The chosen one is
+filled with `--button-active-bg`: no shadow, and never the accent. The toggles
+are words (the period and source in the listening history plugin) or icons with a
+`title` and an `aria-label` (the style switcher). Mark the chosen one with
+`aria-current` on a link, `aria-pressed` on a button or `aria-checked` on a
+menu item.
+
 ### Icons
 
 Symbolic icons only: single-colour line icons drawn in `currentColor`, made
@@ -298,6 +334,10 @@ start. It closes on Escape, the close button or a click outside it
 (`closedby="any"`), and gives the focus back to what had it. It is
 `--dialog-width` wide and at most 90% of the window high; on phones (below
 576px) it fills the screen.
+
+Behind every modal dialog the page turns grey and blurred
+([`dialog-backdrop.ts`](../src/styles/dialog-backdrop.ts), which `dialog.ts`
+includes), so the focus is on the dialog.
 
 - **Preferences** (AdwPreferencesDialog): a view switcher for its pages
   takes the title's place in the header bar; on phones it is a bar at the
@@ -338,6 +378,15 @@ radio", "Go to artist", "Properties".
   Properties. Love and Unlove show once Last.fm says which applies, and not
   at all without Last.fm.
 
+- **The Now playing menu** (view-more-symbolic, "Now playing menu"), on Now
+  playing and on the player bar, on every screen narrower than 768px. Beside
+  it stay only play/pause and the playlist's button, or on the bar the close
+  button. The menu has Previous and Next track; then Love or Unlove track,
+  Shuffle and Upload to collection; then what plugins add. Each item has the
+  icon of the button it replaces before its label. What can be on has
+  `role="menuitemcheckbox"` and a check mark at its end; a plugin's overlay
+  has none on the bar, where it opens Now playing.
+
 ### Toasts
 
 [`app-toast.ts`](../src/components/toast/app-toast.ts): an AdwToast, a short
@@ -347,7 +396,38 @@ while, pass its promise too: the toast shows a spinner until it settles,
 then the message the promise gives, or the failure message. It goes after
 5 seconds or with its close button; a newer toast replaces it. Use it for
 the outcome of an action the page does not already show, never for errors
-that need a decision (use a dialog).
+that need a decision (use a dialog). A toast may offer a follow-up, such as
+_Details_, as `actions`: each is a flat button, using one closes the toast,
+and a toast with actions stays until it is closed.
+
+### Drop overlay
+
+While files are dragged over the window, it acts like a modal dialog: the
+whole app turns grey and blurred behind a dashed box in the accent colour with
+"Drop to play" ([`lit-musicdb.ts`](../src/styles/lit-musicdb.ts)). The box has
+the dialog shadow, appears as a dialog does, over 0.2 s (at once with reduced
+motion), and never takes pointer events. It shows only when a drop can play: signed in, the
+collection loaded, and no dialog open.
+
+### Tags
+
+[`tag.ts`](../src/styles/tag.ts): `.tag` is a small neutral pill on
+`--button-bg`, in bold 0.75rem text, with one short fact about an item. In a
+track row it comes last in the subtitle, after a space rather than a "•".
+Never use the accent for it; the accent marks what plays. Use it for:
+
+- **Play counts:** _Played 12 times_ in the most played tracks playlist, and
+  _12 plays_ on the page of the listening history plugin: at the end of a ranking's row,
+  and below the names of the top artist, album and track.
+- **Dropped files** ([`dropped.ts`](../src/styles/dropped.ts)), to say where
+  audio comes from: _Dropped file_ next to the playing track, _Not in
+  collection_ or _Dropped file · in collection_ in track rows.
+- **Uploads:** what happens to a file, on its closed row in _Upload to
+  collection_: _2 details added_, _ReplayGain added_, _1 warning_.
+
+A tag is plain text, unless it offers a choice: then it is a button, as
+_Dropped file · in collection_ is, which opens a popover that compares the
+two copies.
 
 ### Frosted glass
 
@@ -355,10 +435,30 @@ that need a decision (use a dialog).
 with the page blurred behind it. Use it only where the content behind matters:
 the player, and the panels over album art on the now playing screen.
 
+The panel of a plugin's overlay on Now playing is the app's, in
+[`plugin-overlay.ts`](../src/components/plugins/plugin-overlay.ts): 0.5rem clear
+of the edges and of the controls, with a layer under the glass that dims the
+art, so that its text reads on any cover. With only a message it is as small as
+that, at the bottom of the art.
+
 ### Empty states
 
 When a list has nothing to show, say what to do in one short sentence,
 centred and dimmed, such as "Choose an artist". Don't leave the area blank.
+
+## Website
+
+The website ([`site-src/`](../site-src/)) follows this guide too, with copies
+of the tokens and components in
+[`site.css`](../site-src/site.css): change them there as well when they change
+in the app. As a page to read rather than an app to use, it differs in:
+
+- **Larger type:** headings up to 3.75rem, and more space between sections.
+- **The accent** is always libadwaita blue, as there is no album art to follow.
+  Besides links, suggested buttons and focus rings, it marks one thing: the
+  second line of the page's main heading.
+- **No JavaScript** for the theme or the tour: radio buttons and `:has()` mark
+  the chosen one in the toggle group and the view switcher.
 
 ## Motion
 

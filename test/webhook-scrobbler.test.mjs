@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 import { activate } from '../plugins/webhook-scrobbler/index.js';
-import { fakeHost } from './fake-host.mjs';
+import { fakeHost, trackId } from './fake-host.mjs';
 
-const track = { id: 't1', title: 'Airbag', artist: 'Radiohead' };
+const track = {
+  id: trackId('RadioheadOK Computer11Airbagflac'),
+  title: 'Airbag',
+  artist: 'Radiohead',
+};
 
 const stubFetch = (status = 200) =>
   mock.method(globalThis, 'fetch', async () => new Response('', { status }));
@@ -32,6 +36,15 @@ describe('webhook scrobbler', () => {
       loved: true,
       listenedAt: 100,
     });
+  });
+
+  it('sends the track id as the app has it, 16 hex characters', async () => {
+    const fetch = stubFetch();
+    const host = start({ url: 'https://example.com/hook' });
+    await host.calls.player.scrobble({ track, loved: false, listenedAt: 1 });
+    const { track: sent } = JSON.parse(fetch.mock.calls[0].arguments[1].body);
+    assert.match(sent.id, /^[0-9a-f]{16}$/);
+    assert.equal(sent.id, track.id);
   });
 
   it('sends nothing without a URL, or with one that is not http', async () => {

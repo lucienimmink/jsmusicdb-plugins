@@ -1,11 +1,11 @@
 {
   "id": "aurora",
   "name": "Aurora",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Calm curtains of light on Now playing, that sway with the bass and shimmer with the treble.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/aurora",
-  "jsmusicdb": "^4.15",
+  "jsmusicdb": "^4.15 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["playback:read"],

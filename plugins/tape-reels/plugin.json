@@ -1,11 +1,11 @@
 {
   "id": "tape-reels",
   "name": "Tape reels",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Plays the track from tape on Now playing: two reels turn while the tape goes from one to the other.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/tape-reels",
-  "jsmusicdb": "^4.15",
+  "jsmusicdb": "^4.15 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["playback:read"],

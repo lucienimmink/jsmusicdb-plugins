@@ -69,3 +69,35 @@ The request comes from the browser, so the URL must accept cross-origin
 requests from your JSMusicDB: answer the `OPTIONS` preflight with
 `Access-Control-Allow-Origin` and `Access-Control-Allow-Headers:
 Content-Type`. A failed request is logged in the console and not tried again.
+
+## Track ids
+
+Since JSMusicDB 5, which reads the collection in format 2 (scanner.py 3), a
+track's `id` is 16 hex characters, such as `"3f9a0c21d4e87b65"`. Before, it
+was about 69 characters of base64. After the upgrade a receiver sees a new id
+for every track, also for one it got before.
+
+To match ids you kept from before, convert the old one: the new id is the
+first 16 hex characters of the SHA-1 of the base64-decoded old id.
+
+```js
+import { createHash } from 'node:crypto';
+
+const newId = oldId =>
+  createHash('sha1')
+    .update(Buffer.from(oldId, 'base64'))
+    .digest('hex')
+    .slice(0, 16);
+```
+
+```python
+import base64, hashlib
+
+def new_id(old_id: str) -> str:
+    return hashlib.sha1(base64.b64decode(old_id)).hexdigest()[:16]
+```
+
+A retag still changes a track's id, as it always did. The track also carries
+whatever else the plugin API gives it; since JSMusicDB 5 that includes
+`artists` (the names of its artists, in order) and, when known, `trackMbid`
+(the MusicBrainz release track id).

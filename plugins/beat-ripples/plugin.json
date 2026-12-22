@@ -1,11 +1,11 @@
 {
   "id": "beat-ripples",
   "name": "Beat ripples",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Sends a ring out from behind the art on Now playing with every beat of the bass.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/beat-ripples",
-  "jsmusicdb": "^4.15",
+  "jsmusicdb": "^4.15 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["playback:read"],

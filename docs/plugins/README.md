@@ -7,6 +7,15 @@ is described in the [plugin plan](../PLUGINS-PLAN.md), and how to write a
 plugin in [PLUGINS.md](../PLUGINS.md), with working examples in
 [`examples/plugins/`](../../examples/plugins/).
 
+Track ids changed format in JSMusicDB 5, which reads the collection in format
+2 (scanner.py 3): they are 16 hex characters, where they were about 69
+characters of base64. The app still finds a track by an id from before, in
+`host.library.track` and when it plays tracks by id, and gives it back with
+the new id, so data a plugin saved keeps working. Anything outside the app
+that kept an id sees a new one; the
+[webhook scrobbler](../../plugins/webhook-scrobbler/README.md#track-ids) shows
+how to convert one.
+
 | Plugin                                    | What it does                                                                           | Status                           |
 | ----------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------- |
 | [Manual scrobbling](manual-scrobbling.md) | Saves Last.fm scrobbles on the device and sends them when you choose.                  | Removed from the app after 4.5.1 |

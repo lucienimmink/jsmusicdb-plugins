@@ -114,7 +114,9 @@ server rejects a zip with anything else.
 - `version`: a semantic version. Uploading a higher version updates the
   plugin.
 - `jsmusicdb`: the plugin API versions the plugin works with. JSMusicDB skips
-  a plugin whose range does not include its own API version and says why.
+  a plugin whose range does not include its own API version and says why. A
+  caret range stops at the next major: `^4.7` does not include 5.0, so name
+  each major the plugin works with, such as `^4.7 || ^5.0`.
 - `entry`: the module JSMusicDB imports.
 - `icon` is optional: an `.svg` in the folder, shown next to the plugin's
   name.

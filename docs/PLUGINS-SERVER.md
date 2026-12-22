@@ -208,6 +208,8 @@ For the [lyrics](plugins/lyrics.md) plugin, once the spec has `POST
   same path checks as `POST /api/media`.
 - **Tags**: `USLT` and `SYLT` in MP3, `LYRICS` in FLAC and Ogg, `©lyr` in M4A.
   The scanner (scanner.py, with mutagen) already opens every file; it could
-  write a `hasLyrics` flag into `node-music.json` so the endpoint only reads
-  tags for tracks that have them, and the app can hide the lyrics button
-  without asking.
+  give each track a `hasLyrics` field in collection format 2
+  (`node-music.v2.json`, scanner.py 3) so the endpoint only reads tags for
+  tracks that have them, and the app can hide the lyrics button without
+  asking. That is a new field in the scanner's format, so it needs a change
+  in scanner.py too.

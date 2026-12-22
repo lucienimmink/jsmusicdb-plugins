@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { afterEach, describe, it, mock } from 'node:test';
 import { activate } from '../plugins/starter/index.js';
-import { fakeHost } from './fake-host.mjs';
+import { fakeHost, formatOneId, trackId } from './fake-host.mjs';
 
 const manifest = JSON.parse(
   await readFile(new URL('../plugins/starter/plugin.json', import.meta.url)),
@@ -117,6 +117,43 @@ describe('starter', () => {
     assert.deepEqual(asked, [['Band', 'One']]);
     assert.deepEqual(remembered(host), ['a', 'c', 'b', 'old']);
     assert.deepEqual(host.calls.notify, ['Remembered One']);
+  });
+});
+
+describe('starter: track ids from before collection format 2', () => {
+  const KEY = 'SomeoneAlbum11Songflac';
+  const now = trackId(KEY);
+  const old = formatOneId(KEY);
+  const inCollection = async id =>
+    id === now ? track(now, { title: 'Song' }) : undefined;
+
+  it('finds a track by its old id, as the app does', async () => {
+    const host = fakeHost({ track: inCollection });
+    assert.equal((await host.library.track(old))?.id, now);
+  });
+
+  it('saves the new id the next time it saves', async () => {
+    const host = await start({
+      tracks: [track(old, { title: 'Song' }), track('gone')],
+      track: inCollection,
+    });
+    await host.calls.nowPlayingActions.remember.run(track(now));
+    assert.deepEqual(remembered(host), [now, 'gone']);
+    await host.calls.nowPlayingActions.remember.run(track(trackId('other')));
+    assert.deepEqual(remembered(host), [trackId('other'), now, 'gone']);
+  });
+
+  it('forgets a track by the old id it listed', async () => {
+    const host = await start({
+      tracks: [track(old, { title: 'Song' }), track('b')],
+      track: inCollection,
+    });
+    const page = await open(host.calls.settingsPages.manage);
+    await until(() =>
+      assert.deepEqual(text(page, '.row-title'), ['Song', 'b']),
+    );
+    page.shadowRoot.querySelector('[aria-label="Forget Song"]').click();
+    await until(() => assert.deepEqual(remembered(host), ['b']));
   });
 });
 

@@ -1,3 +1,32 @@
+import { createHash } from 'node:crypto';
+
+/**
+ * The track id of a key string, as in JSMusicDB's collection format 2: the
+ * first 16 hex characters of its SHA-1. Tests give tracks such ids.
+ */
+export const trackId = key =>
+  createHash('sha1').update(key, 'utf8').digest('hex').slice(0, 16);
+
+/** The id the same track had in format 1: base64 of its key string. */
+export const formatOneId = key => Buffer.from(key, 'utf8').toString('base64');
+
+const FORMAT_2_ID = /^[0-9a-f]{16}$/;
+
+/**
+ * The format 2 id of a format 1 id, as MusicDBCore's `trackIdFromV1`;
+ * undefined for anything else.
+ */
+export const trackIdFromV1 = id => {
+  if (!id || FORMAT_2_ID.test(id) || !/^[A-Za-z0-9+/]+={0,2}$/.test(id)) {
+    return undefined;
+  }
+  if (id.length % 4) return undefined;
+  return createHash('sha1')
+    .update(Buffer.from(id, 'base64'))
+    .digest('hex')
+    .slice(0, 16);
+};
+
 /**
  * A stand-in for the JSMusicDB host, enough to test a plugin's logic in
  * Node without the app. Only what the tests use; see the real API in
@@ -119,7 +148,13 @@ export function fakeHost({
         calls.search.push(query);
         return search(query);
       },
-      track: async id => track(id),
+      // as the app: an id from before format 2 finds the track by its new id
+      track: async id => {
+        const found = await track(id);
+        if (found) return found;
+        const converted = trackIdFromV1(id);
+        return converted ? track(converted) : undefined;
+      },
     },
     player: {
       on: (type, listener, options) => {

@@ -100,8 +100,10 @@ the middle uses `scrollIntoView({ block: 'center' })` and CSS
 | `online`   | boolean | Look up lyrics online (LRCLIB)           | On      |
 | `autoShow` | boolean | Show lyrics when Now playing opens       | Off     |
 
-Found lyrics are kept in plugin storage by track id, so they work offline and
-are not fetched twice. A "not found" is kept for a week, then tried again.
+Found lyrics are kept in plugin storage by artist, title, album and length,
+not by track id, so they work offline and are not fetched twice, a dropped
+file shares them with the same track in the collection, and they survive the
+change of track ids in JSMusicDB 5. A "not found" is kept for a week, then tried again.
 
 ## The manifest
 

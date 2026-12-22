@@ -1,11 +1,11 @@
 {
   "id": "lyrics",
   "name": "Lyrics",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Shows the lyrics of the playing track, karaoke style when they are timed. While they show, it sends the artist, title, album and length to lrclib.net.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/lyrics",
-  "jsmusicdb": "^4.13",
+  "jsmusicdb": "^4.13 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["playback:read", "playback:control", "network:lrclib"],

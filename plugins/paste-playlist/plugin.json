@@ -1,11 +1,11 @@
 {
   "id": "paste-playlist",
   "name": "Paste a playlist",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Make a playlist of pasted text, such as a list from a website or a playlist file, with the tracks of your collection that it names.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/paste-playlist",
-  "jsmusicdb": "^4.16",
+  "jsmusicdb": "^4.16 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["library:read"],

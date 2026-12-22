@@ -47,7 +47,8 @@ The text stays until you choose _Clear_, also after a restart.
 - An M3U or M3U8 playlist, by its `#EXTINF` titles, or else by the artist
   folder and file name of each path. A PLS playlist, by its titles.
 - A line with only a title, when there is one track of that name.
-- The list of track ids that the app used to take: `[{ "id": "…" }]`.
+- The list of track ids that the app used to take: `[{ "id": "…" }]`. Ids
+  from before JSMusicDB 5, which changed their format, are still found.
 
 ## How it works
 

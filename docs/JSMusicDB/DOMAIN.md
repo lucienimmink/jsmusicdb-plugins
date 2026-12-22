@@ -13,8 +13,10 @@ are a reference, grouped by area.
 
 All the music on one node-mp3stream server, as JSMusicDB knows it. The server
 scans its music folder and publishes the result as one JSON file,
-`/data/node-music.json`. The app downloads that file after sign-in and builds
-the collection from it in memory. It is never edited from the app: to change
+`/data/node-music.v2.json` (format 2, written by scanner.py 3; node-mp3stream
+7.0.0 or later). The app downloads that file after sign-in and builds the
+collection from it in memory. A server too old to have it gets a page asking
+to update node-mp3stream. It is never edited from the app: to change
 it, change the files on the server and run a **rescan**.
 
 In code, the collection is the `MusicDB` object from `@addasoft/musicdbcore`,
@@ -33,23 +35,30 @@ release year.
 - An **artist** is an album artist (see below), with their albums.
 - An **album** has a name, a year, a file **type** and an **album gain**, and
   its tracks grouped by **disc**.
-- A **track** is one audio file, with a title, track artist, disc and track
-  number, duration, type and **track gain**.
+- A **track** is one audio file, or one part of it for a cue sheet, with a
+  title, **credit**, disc and track number, duration, type and **track
+  gain**. Its id is 16 hex characters; ids saved before format 2 (base64)
+  are converted where they are looked up.
 
 Pages follow the same tree: `/letter/:letter`, then
 `/letter/:letter/artist/:artist`, then `…/album/:album`.
 
 ### Album artist and track artist
 
-Every track has two artists:
+Albums and tracks have artists, and a **credit**: the artists as shown.
 
-- The **album artist** is who the album is filed under, for example "Various
-  Artists" for a compilation.
-- The **track artist** is who performs this one track.
+- The **album artists** are who the album is filed under (`album.artists`),
+  for example "Various Artists" for a compilation. An album of several album
+  artists ("A & B", its `album.credit`) is listed under each of them; its
+  pages and links use the first, `album.artist`.
+- The **track artists** perform one track (`track.artists`); `track.credit`
+  shows them, such as "A feat. B", and is the album's credit when the track
+  has none of its own.
 
-They are the same on most albums. When they differ, the artist is a
-**collection** (`artist.isCollection`) and its track rows show the track
-artist. Browsing, sorting and letters always use the album artist.
+Text shows the credit; links go to `album.artist`. When the artists of a
+track differ from the album's, the album is a **collection**
+(`album.isCollection`) and its track rows show the track credit. Browsing,
+sorting and letters always use the album artists.
 
 ### Playlist and current playlist
 
@@ -73,7 +82,7 @@ playback controls. The small card floating above the page is the
 To report a played track to Last.fm or ListenBrainz, so it shows up in the
 user's listening history there. A track counts as played after half its
 length or four minutes, whichever comes first. **Manual scrobbling**, which
-saved Last.fm scrobbles to send later, is set to come back as a
+saved Last.fm scrobbles to send later, is now a
 [plugin](plugins/manual-scrobbling.md).
 
 ### Accounts
@@ -82,10 +91,10 @@ JSMusicDB has three accounts, which the user sets up in this order during
 **sign-in**:
 
 1. **node-mp3stream** (required): the server with the music.
-2. **Last.fm** (optional): scrobbling, loved tracks, top tracks,
-   preference radio and listening history.
-3. **ListenBrainz** (optional): scrobbling, Weekly Jams and listening
-   history.
+2. **Last.fm** (optional): scrobbling, loved tracks, top tracks
+   and preference radio.
+3. **ListenBrainz** (optional): scrobbling, Weekly Jams and
+   recently listened tracks.
 
 The user can **skip** an optional account. **Linking** connects one,
 **unlinking** disconnects it (Preferences › Accounts), and **logout** signs out
@@ -96,7 +105,8 @@ app without a page reload.
 
 The cover image of an album, or the photo of an artist. JSMusicDB looks it up
 on the server first, then online, asking several providers at once and
-taking the first image. See
+taking the first image. When none has the cover of an album, it looks for the
+cover of any edition of it, by **release group**. See
 [Album art](#album-art-1).
 
 ### Accent colour
@@ -121,58 +131,59 @@ art, year, tracks, length, type and album gain. The code is in
 
 ## The system
 
-| Term                          | Meaning                                                                                                                                                                                                                                |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JSMusicDB**                 | This web app. It plays music, but stores none: the music stays on the server.                                                                                                                                                          |
-| **node-mp3stream**            | The server that JSMusicDB plays from. It runs at home on a computer or NAS, scans the music folder and streams the files. Its API is described by an OpenAPI spec in [`api-spec/`](../api-spec/).                                      |
-| **Server**                    | The address of the user's node-mp3stream, entered at sign-in.                                                                                                                                                                          |
-| **Stream**                    | The audio of one track, fetched from the server while it plays. Recovering from a **stalled** stream (no data for 15 seconds) is automatic, up to twice per track.                                                                     |
-| **Scan** / **rescan**         | The server reading the music folder and rebuilding the collection file. **Rescan** in Preferences › Library asks for one; **scan progress** shows as a progress ring in the header bar while it runs, with the details in its popover. |
-| **Last parsed**               | When the app last loaded the collection file, shown in Preferences › Library.                                                                                                                                                          |
-| **SSE**                       | Server-sent events: the live connection over which node-mp3stream announces scan progress and playback events. See [SSE.md](SSE.md).                                                                                                   |
-| **JWT** / **token**           | The access token node-mp3stream gives after sign-in, sent with every request. It is renewed with a refresh token; when renewal fails, the session has **expired** and the user signs in again.                                         |
-| **Last.fm**                   | An online service for listening history. JSMusicDB uses it for scrobbling, loved tracks, top tracks and artists, similar artists, listening history and album art.                                                                     |
-| **ListenBrainz**              | An open alternative to Last.fm. JSMusicDB uses it for scrobbling, Weekly Jams, recently listened tracks and listening history. It is linked with a user token.                                                                         |
-| **MusicBrainz ID** / **mbid** | The ID of an artist or album in the MusicBrainz database, read from the file tags. It makes album art lookups exact.                                                                                                                   |
+| Term                          | Meaning                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **JSMusicDB**                 | This web app. It plays music, but stores none: the music stays on the server.                                                                                                                                                                                                                                                              |
+| **node-mp3stream**            | The server that JSMusicDB plays from. It runs at home on a computer or NAS, scans the music folder and streams the files. Its API is described by an OpenAPI spec in [`api-spec/`](../api-spec/).                                                                                                                                          |
+| **Server**                    | The address of the user's node-mp3stream, entered at sign-in.                                                                                                                                                                                                                                                                              |
+| **Stream**                    | The audio of one track, fetched from the server while it plays. Recovering from a **stalled** stream (no data for 15 seconds) is automatic, up to twice per track.                                                                                                                                                                         |
+| **Scan** / **rescan**         | The server reading the music folder and rebuilding the collection file, then looking up missing MusicBrainz IDs. **Rescan** in Preferences › Library asks for one; **scan progress** shows as a progress ring in the header bar while it runs, with the details in its popover. Its status is `scanning`, then `looking-up`, then `ready`. |
+| **Lookup**                    | The scanner looking up missing MusicBrainz IDs for artists and albums (status `looking-up`), after each scan or on its own with **Look up MusicBrainz IDs** in Preferences › Library (`POST /lookup`). The collection is already written and usable while it runs; when it ends the file is rewritten and the app reloads it.              |
+| **Last parsed**               | When the app last loaded the collection file, shown in Preferences › Library.                                                                                                                                                                                                                                                              |
+| **SSE**                       | Server-sent events: the live connection over which node-mp3stream announces scan progress and playback events. See [SSE.md](SSE.md).                                                                                                                                                                                                       |
+| **JWT** / **token**           | The access token node-mp3stream gives after sign-in, sent with every request. It is renewed with a refresh token; when renewal fails, the session has **expired** and the user signs in again.                                                                                                                                             |
+| **Last.fm**                   | An online service for listening history. JSMusicDB uses it for scrobbling, loved tracks, top tracks and artists, similar artists and album art.                                                                                                                                                                                            |
+| **ListenBrainz**              | An open alternative to Last.fm. JSMusicDB uses it for scrobbling, Weekly Jams and recently listened tracks. It is linked with a user token.                                                                                                                                                                                                |
+| **MusicBrainz ID** / **mbid** | The ID of an artist or album in the MusicBrainz database, read from the file tags. It makes album art lookups exact. For an album it is the ID of the release: one edition of it.                                                                                                                                                          |
 
 ## The collection
 
-| Term                         | Meaning                                                                                                                                               |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Collection** / **library** | See [Collection](#collection).                                                                                                                        |
-| **Letter**                   | A group of artists by the first letter of their sort name. `#` holds names starting with a digit.                                                     |
-| **Artist**                   | An album artist and their albums.                                                                                                                     |
-| **Album artist**             | Who an album is filed under. See [Album artist and track artist](#album-artist-and-track-artist).                                                     |
-| **Track artist**             | Who performs one track.                                                                                                                               |
-| **Collection** (artist)      | An artist whose albums have tracks by other artists, such as a compilation. `artist.isCollection`. Not to be confused with the collection as a whole. |
-| **Sort name**                | The name used for sorting and letters: upper case, without a leading "The " or "A ". So "The Cure" sorts as "CURE", under C.                          |
-| **Escaped name**             | The sort name made safe for a URL. It is the key in routes and in `musicdb.artists`.                                                                  |
-| **Album**                    | A release by an artist, with its tracks.                                                                                                              |
-| **Disc**                     | One disc of a multi-disc album. Albums with more than one disc show a heading per disc.                                                               |
-| **Track**                    | One audio file.                                                                                                                                       |
-| **Year**                     | The release year of an album. The Albums view can group albums by it ("Group by year").                                                               |
-| **Type**                     | The file format, such as `mp3`, `flac` or `mp4`.                                                                                                      |
-| **HQ** / **hi-res**          | High-quality files (`flac` or `mp4`), marked with the HQ icon on the album page.                                                                      |
-| **Recently added**           | The albums most recently added to the collection, on the home page.                                                                                   |
+| Term                         | Meaning                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Collection** / **library** | See [Collection](#collection).                                                                                                                 |
+| **Letter**                   | A group of artists by the first letter of their sort name. `#` holds names starting with a digit.                                              |
+| **Artist**                   | An album artist and their albums.                                                                                                              |
+| **Album artist**             | Who an album is filed under. See [Album artist and track artist](#album-artist-and-track-artist).                                              |
+| **Track artist**             | Who performs one track.                                                                                                                        |
+| **Collection** (album)       | A compilation, or an album with tracks by other artists than its own. `album.isCollection`. Not to be confused with the collection as a whole. |
+| **Sort name**                | The name used for sorting and letters: upper case, without a leading "The " or "A ". So "The Cure" sorts as "CURE", under C.                   |
+| **Escaped name**             | The sort name made safe for a URL. It is the key in routes and in `musicdb.artists`.                                                           |
+| **Album**                    | A release by an artist, with its tracks.                                                                                                       |
+| **Disc**                     | One disc of a multi-disc album. Albums with more than one disc show a heading per disc.                                                        |
+| **Track**                    | One audio file.                                                                                                                                |
+| **Year**                     | The release year of an album. The Albums view can group albums by it ("Group by year").                                                        |
+| **Type**                     | The file format, such as `mp3`, `flac` or `mp4`.                                                                                               |
+| **HQ** / **hi-res**          | High-quality files (`flac` or `mp4`), marked with the HQ icon on the album page.                                                               |
+| **Recently added**           | The albums most recently added to the collection, on the home page.                                                                            |
 
 ## Playback
 
-| Term                            | Meaning                                                                                                                                                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Player**                      | The card floating above the page, and the `<lit-player>` element behind it, which owns the `<audio>` element. It is only there while something is playing (**active**); its close button stops playback and resets the saved **position**. |
-| **Now playing**                 | The playing track, and the full-screen `/playing` page.                                                                                                                                                                                    |
-| **Current track**               | The track the player is on, playing or paused.                                                                                                                                                                                             |
-| **Position**                    | How far into the current track playback is.                                                                                                                                                                                                |
-| **Shuffle**                     | Playing the current playlist in a random order. The order is saved with the playlist.                                                                                                                                                      |
-| **Loved**                       | A track marked as a favourite on Last.fm, with the heart on the now playing page.                                                                                                                                                          |
-| **ReplayGain**                  | Evening out loudness between tracks. For an album playlist the player uses the **album gain**, so the album keeps its own dynamics; otherwise each track's **track gain**. Untagged files are turned down by 11 dB.                        |
-| **Album gain** / **track gain** | The loudness correction, in dB, stored in the file tags for the whole album or one track.                                                                                                                                                  |
-| **Continuous playback**         | When the current playlist ends, starting a new one of the same type: the next album, more random tracks, more radio. Called `continues` in the settings.                                                                                   |
-| **Remember playlist**           | Saving the current playlist and position to resume after a restart. Called `playliststate` in the settings.                                                                                                                                |
-| **Follow the playing track**    | When the track changes to another album, showing that album. On the browse page this selects it and scrolls the artist, album and track to the middle of their columns; elsewhere it opens the album page. Called `followTrack`.           |
-| **Visualiser**                  | The moving graphic on the now playing page: a **spectrum analyzer**, or **classic** LEDs (`classicVis`).                                                                                                                                   |
-| **Media Session**               | The browser feature that puts the playing track on the lock screen and makes media keys work.                                                                                                                                              |
-| **Launch queue**                | Files or shortcuts the operating system opens with the installed app, handled in [`src/utils/launch-queue.ts`](../src/utils/launch-queue.ts).                                                                                              |
+| Term                            | Meaning                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Player**                      | The card floating above the page, and the `<lit-player>` element behind it, which owns the two `<audio>` elements: one plays, and the other loads the **next track** during the last 30 seconds, so it starts without a pause. It is only there while something is playing (**active**); its close button stops playback and resets the saved **position**. |
+| **Now playing**                 | The playing track, and the full-screen `/playing` page.                                                                                                                                                                                                                                                                                                     |
+| **Current track**               | The track the player is on, playing or paused.                                                                                                                                                                                                                                                                                                              |
+| **Position**                    | How far into the current track playback is.                                                                                                                                                                                                                                                                                                                 |
+| **Shuffle**                     | Playing the current playlist in a random order. The order is saved with the playlist.                                                                                                                                                                                                                                                                       |
+| **Loved**                       | A track marked as a favourite on Last.fm, with the heart on the now playing page.                                                                                                                                                                                                                                                                           |
+| **ReplayGain**                  | Evening out loudness between tracks. For an album playlist the player uses the **album gain**, so the album keeps its own dynamics; otherwise each track's **track gain**. Untagged files are turned down by 11 dB.                                                                                                                                         |
+| **Album gain** / **track gain** | The loudness correction, in dB, stored in the file tags for the whole album or one track.                                                                                                                                                                                                                                                                   |
+| **Continuous playback**         | When the current playlist ends, starting a new one of the same type: the next album, more random tracks, more radio. Called `continues` in the settings.                                                                                                                                                                                                    |
+| **Remember playlist**           | Saving the current playlist and position to resume after a restart. Called `playliststate` in the settings.                                                                                                                                                                                                                                                 |
+| **Follow the playing track**    | When the track changes to another album, showing that album. On the browse page this selects it and scrolls the artist, album and track to the middle of their columns; elsewhere it opens the album page. Called `followTrack`.                                                                                                                            |
+| **Visualiser**                  | The moving graphic on the now playing page, drawn by a plugin, such as a **spectrum analyser**, classic **LEDs**, a **spectrogram** or **VU meters**. Called **visualizer** in the code, the plugin API and Preferences. The `visualizer` setting has the chosen one as `<plugin>/<id>`.                                                                    |
+| **Media Session**               | The browser feature that puts the playing track on the lock screen and makes media keys work.                                                                                                                                                                                                                                                               |
+| **Launch queue**                | Audio and playlist files, or shortcuts, the operating system opens with the installed app, handled in [`src/utils/launch-queue.ts`](../src/utils/launch-queue.ts). Files become a **drop**.                                                                                                                                                                 |
 
 ## Playlists
 
@@ -189,23 +200,54 @@ playback** plays next.
 | `top`         | Most played tracks by _user_ | The user's most played tracks on Last.fm.                                                      | The most played tracks again.                       |
 | `weekly-jams` | Weekly jams on ListenBrainz  | The ListenBrainz playlist made for the user each week.                                         | This week's Weekly Jams.                            |
 | `pasted`      | the name given               | A list of tracks pasted as JSON on the Playlists page.                                         | None: there is nothing to continue with.            |
+| `dropped`     | the album, folder or title   | Audio files dropped on the window, opened from the menu, or opened with the installed app.     | None: there is nothing to continue with.            |
 
 **Playlist size** (`playlistSize`) is how many tracks generated playlists
 get, between 10 and 250.
 
+Making a playlist can take a while, as it asks Last.fm or ListenBrainz for
+tracks. Choosing another one on the Playlists page, or leaving the page,
+cancels it. One made for continuous playback is never cancelled that way.
+
+## Dropped files
+
+Playing audio files from the user's own computer, without uploading them.
+The code is in [`src/utils/drop/`](../src/utils/drop/); the plan is
+[DROP-PLAN.md](DROP-PLAN.md).
+
+| Term                      | Meaning                                                                                                                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Drop**                  | Files or folders dragged onto the window, or chosen with _Open Files…_ or _Open Folder…_ in the main menu, or opened with the installed app. A drop replaces the current playlist, unless nothing in it plays.                                    |
+| **Dropped playlist**      | The current playlist a drop makes: type `dropped`. It stays in memory with its files; what is saved holds only file handles (Chromium), so tracks without one cannot be resumed after a restart.                                                  |
+| **Dropped file**          | An audio file of a drop. It plays from the user's computer, even when the collection has the same track.                                                                                                                                          |
+| **Local track**           | A dropped file as a track (`LocalTrack`): it has the shape of a collection track, plus `local` with the file, where each detail came from (tag, cue sheet, path, collection or lookup) and the collection track it matches, if any.               |
+| **Stand-in album**        | The album and artist of a local track that is not in the collection. It has no letter, so it has no page, and nothing links to it.                                                                                                                |
+| **In the collection**     | A dropped file that matches a collection track: same artist, album and place on it, or same artist and title, within two seconds of its length. It shows the collection's details; its label offers _Use collection file_ or _Keep dropped file_. |
+| **In-folder art**         | An image in the folder of a dropped file: _cover_, _folder_, _front_, _album_ or _albumart\*_, else the largest. It comes before the picture in the tags.                                                                                         |
+| **Playlist file**         | A dropped `.m3u`, `.m3u8` or `.cue`. Its entries are found in the drop first, then in the collection.                                                                                                                                             |
+| **Cue sheet**             | A `.cue` file, or one embedded in a FLAC: it splits one audio file into tracks.                                                                                                                                                                   |
+| **Segment**               | The part of a file a cue sheet track plays, from its `INDEX 01` to the next track's. Its position, length and scrobble are the track's own; the next track of the same file plays on without a gap.                                               |
+| **Hidden track**          | Audio before track 1 of a cue sheet that is longer than two seconds: track 0.                                                                                                                                                                     |
+| **Upload**                | Dropped files the collection doesn't have, sent to the server and saved in the music folder. Only for accounts with the upload right. Files the server has already, by SHA-256, are not sent.                                                     |
+| **Replace in collection** | A dropped file that takes the place of its collection copy: same folder and name, with the collection's details. The old file is kept for 30 days.                                                                                                |
+| **Naming scheme**         | Where the server saves an uploaded file: a foobar2000 title formatting pattern for tracks, and one for an album in one file with a cue sheet.                                                                                                     |
+
 ## Listening history
 
-| Term                  | Meaning                                                                                                                                                                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Scrobble**          | See [Scrobble](#scrobble).                                                                                                                                                                                                                                                            |
-| **Recently listened** | The last tracks the user played, from Last.fm or ListenBrainz, on the home page.                                                                                                                                                                                                      |
-| **Listening history** | The page (`/history/<period>`) with what the user played over a **period**, from the scrobbles Last.fm or ListenBrainz keep: the app keeps none of its own. Its code is in [`src/utils/history/`](../src/utils/history/) and [`src/components/history/`](../src/components/history/). |
-| **Period**            | Week, month, year or all time. Last.fm counts back from today (the last 7, 30 or 365 days); ListenBrainz uses its own weekly, monthly and yearly statistics, which it works out once a day.                                                                                           |
-| **Source**            | Where the listening history comes from: Last.fm or ListenBrainz. With both linked, the user picks one; the two are never added up, as they usually hold the same scrobbles.                                                                                                           |
-| **Timeline**          | Scrobbles per day (a week or a month), per month (a year) or per year (all time), as bars.                                                                                                                                                                                            |
-| **Listening clock**   | Scrobbles per weekday and hour, in the user's time zone. From Last.fm only for a week or a month, to keep the calls few.                                                                                                                                                              |
-| **This week**         | A panel on the home page, a setting: this week's top artist and album and the number of scrobbles.                                                                                                                                                                                    |
-| **New releases**      | Albums from an RSS **feed** the user sets in Preferences › Library, on the home page. Releases by artists in the collection link to them; "(Lossless)" in the feed marks them as hi-res.                                                                                              |
+Except for scrobbles, recently listened and new releases, these are terms of
+the [Listening history plugin](plugins/history.md).
+
+| Term                  | Meaning                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scrobble**          | See [Scrobble](#scrobble).                                                                                                                                                                  |
+| **Recently listened** | The last tracks the user played, from Last.fm or ListenBrainz, on the home page.                                                                                                            |
+| **Listening history** | The plugin's page (`/plugins/history/<period>`) with what the user played over a **period**, from the scrobbles Last.fm or ListenBrainz keep: it keeps none of its own.                     |
+| **Period**            | Week, month, year or all time. Last.fm counts back from today (the last 7, 30 or 365 days); ListenBrainz uses its own weekly, monthly and yearly statistics, which it works out once a day. |
+| **Source**            | Where the listening history comes from: Last.fm or ListenBrainz. With both linked, the user picks one; the two are never added up, as they usually hold the same scrobbles.                 |
+| **Timeline**          | Scrobbles per day (a week or a month), per month (a year) or per year (all time), as bars.                                                                                                  |
+| **Listening clock**   | Scrobbles per weekday and hour, in the user's time zone. From Last.fm only for a week or a month, to keep the calls few.                                                                    |
+| **This week**         | The plugin's panel on the home page: this week's top artist and album and the number of scrobbles.                                                                                          |
+| **New releases**      | Albums from an RSS **feed** the user sets in Preferences › Library, on the home page. Releases by artists in the collection link to them; "(Lossless)" in the feed marks them as hi-res.    |
 
 ## Accounts and sign-in
 
@@ -242,12 +284,13 @@ get, between 10 and 250.
 
 ## Album art
 
-| Term                      | Meaning                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Album art**             | The cover of an album. The server (by mbid) first; when it has none, Deezer, Last.fm and Cover Art Archive (by mbid) at once. |
-| **Artist art**            | The photo of an artist. The server (by mbid) first; when it has none, fanart.tv (by mbid) and Deezer at once.                 |
-| **Provider**              | One online source of art, in [`src/components/album-art/provider/`](../src/components/album-art/provider/).                   |
-| **Dynamic accent colour** | Taking the accent colour from album art. Called `dynamicTheme` in the settings.                                               |
+| Term                      | Meaning                                                                                                                                                                                                                                                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Album art**             | The cover of an album. The server (by mbid, or by the album's key in the collection when it has none) first; when it has none, Deezer, Last.fm and Cover Art Archive (by mbid) at once; when those have none either, Cover Art Archive and fanart.tv by release group. |
+| **Release group**         | What MusicBrainz calls an album whatever its edition: all its releases together. Looked up on MusicBrainz from the mbid of the album.                                                                                                                                  |
+| **Artist art**            | The photo of an artist. The server (by mbid) first; when it has none, fanart.tv (by mbid) and Deezer at once.                                                                                                                                                          |
+| **Provider**              | One online source of art, in [`src/components/album-art/provider/`](../src/components/album-art/provider/).                                                                                                                                                            |
+| **Dynamic accent colour** | Taking the accent colour from album art. Called `dynamicTheme` in the settings.                                                                                                                                                                                        |
 
 ## Code
 

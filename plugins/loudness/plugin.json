@@ -1,11 +1,11 @@
 {
   "id": "loudness",
   "name": "Loudness",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Now playing button that turns a loudness curve on and off: more bass and treble for listening quietly. An example of the equalizer API.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/loudness",
-  "jsmusicdb": "^4.9",
+  "jsmusicdb": "^4.9 || ^5.0",
   "entry": "index.js",
   "permissions": ["equalizer:write"],
   "contributes": {

@@ -76,6 +76,11 @@ button does not show in an app without a Last.fm key.
   overlay or a dialog, or the element's own while it is on the page.
 - Storage has no events, so the store tells the parts that show the tracks
   when they change.
+- The store keeps whole tracks, and track ids change when JSMusicDB moves to
+  collection format 2 (JSMusicDB 5): from about 69 characters of base64 to 16
+  hex characters. The app still finds a track by its old id, in
+  `host.library.track` and `host.player.playTracks`, and gives it back with
+  its new id. The store saves those new ids the next time it saves.
 - The overlay reads `host.player.currentTime()` each time it draws, and draws
   on `progress` and on `seek`, which also comes while the music is paused.
 - Everything is drawn with the app's classes from `host.styles`, so it follows

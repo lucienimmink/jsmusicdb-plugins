@@ -1,11 +1,11 @@
 {
   "id": "webhook-scrobbler",
   "name": "Webhook scrobbler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sends every scrobble, and optionally every track that starts, to a URL of your own as JSON.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/webhook-scrobbler",
-  "jsmusicdb": "^4.7",
+  "jsmusicdb": "^4.7 || ^5.0",
   "entry": "index.js",
   "permissions": ["playback:read", "network:any"],
   "contributes": {

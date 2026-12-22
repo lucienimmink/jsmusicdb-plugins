@@ -21,14 +21,14 @@ lives now.
   `utils/node-mp3stream.ts`, `routes.ts`) use the exported singleton, which is
   the same instance the root provides.
 
-| Service             | Owns                                                              |
-| ------------------- | ----------------------------------------------------------------- |
-| `PlayerService`     | Playback commands and playback state notifications                |
-| `SettingsService`   | Persisting settings and announcing setting changes                |
-| `NavigationService` | Routing, search and dialog requests, scroll lock, page title      |
-| `LibraryService`    | Collection refreshes, library scan progress, SSE connection state |
-| `SessionService`    | Account changes: sign-in, skip, unlink and sign-out               |
-| `PluginService`     | The server's plugins, their state and what running plugins add    |
+| Service             | Owns                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `PlayerService`     | Playback commands and playback state notifications                                                      |
+| `SettingsService`   | Persisting settings and announcing setting changes                                                      |
+| `NavigationService` | Routing, search and dialog requests, scroll lock, page title                                            |
+| `LibraryService`    | Collection refreshes, library scan progress and status (`scanning`, `looking-up`), SSE connection state |
+| `SessionService`    | Account changes: sign-in, skip, unlink and sign-out                                                     |
+| `PluginService`     | The server's plugins, their state and what running plugins add                                          |
 
 The `<lit-player>` element owns the `<audio>` element. It attaches itself to
 `PlayerService` as the `PlayerController` while it is connected, so commands
@@ -93,14 +93,15 @@ mapped to a dialog by `dialogForRoute()`, and the app opens it directly.
 
 ## DOM events
 
-Two requests travel as DOM events (`bubbles`, `composed`) instead of through a
-service, because the components that send them are deep in shadow roots and
-need no service of their own:
+Three requests and notices travel as DOM events (`bubbles`, `composed`)
+instead of through a service, because the components that send them are deep
+in shadow roots and need no service of their own:
 
-| Event             | Class                | Sent by                                        | Handled by                             |
-| ----------------- | -------------------- | ---------------------------------------------- | -------------------------------------- |
-| `open-track-info` | `OpenTrackInfoEvent` | track rows (Properties in the track menu)      | app → `track-info-modal.open(track)`   |
-| `show-toast`      | `ToastEvent`         | track rows (Start artist radio), anything else | `app-toast`, which listens on `window` |
+| Event             | Class                | Sent by                                                              | Handled by                                       |
+| ----------------- | -------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
+| `open-track-info` | `OpenTrackInfoEvent` | track rows (Properties in the track menu)                            | app → `track-info-modal.open(track)`             |
+| `show-toast`      | `ToastEvent`         | track rows (Start artist radio, Calculate ReplayGain), anything else | `app-toast`, which listens on `window`           |
+| `replaygain`      | `ReplayGainEvent`    | whatever started _Calculate ReplayGain_, once it ends                | the album page and browse view, to show the gain |
 
 A `ToastEvent` carries its message and, optionally, `pending`: a promise for
 the message to show when the work is done, and `failure`, shown when the
@@ -114,6 +115,12 @@ promise fails.
 - `scan-progress`/`scan-finished` and `active-change` fire on every call, not
   only on state transitions. That matches the old bus. For example, the app
   refreshes the collection on every completed scan the header reports.
+- `scan-progress` carries the status, `scanning` or `looking-up`
+  (`library.scanStatus` keeps the latest). When it goes from `scanning` to
+  `looking-up`, `scan-written` fires once: the scan wrote the collection, and
+  the app reloads it while the MusicBrainz lookup runs on. `scan-finished`
+  reloads it again, as the lookup rewrote the file. Plugins still get
+  `scan-progress` and `scan-finished` without data.
 - The app ignores setting changes whose `source` is itself, as it did with the
   bus `target` check, so its resolved-theme notification does not loop.
 - Changes from the migration (bug fixes):

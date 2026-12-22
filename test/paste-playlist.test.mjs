@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { activate } from '../plugins/paste-playlist/index.js';
 import { find, loose } from '../plugins/paste-playlist/find.js';
 import { parse } from '../plugins/paste-playlist/parse.js';
-import { fakeHost } from './fake-host.mjs';
+import { fakeHost, formatOneId, trackId } from './fake-host.mjs';
 
 /** The first reading of each line, as `Artist / Title`. */
 const firsts = text =>
@@ -168,6 +168,20 @@ describe('finding pasted tracks', () => {
     assert.deepEqual(
       results.map(({ found }) => found?.id),
       ['a', undefined],
+    );
+  });
+  it('finds a track by the id it had before collection format 2', async () => {
+    const now = trackId('AA11Aflac');
+    const host = fakeHost({
+      track: async id => (id === now ? track(now, 'A', 'A') : undefined),
+    });
+    const results = await find(
+      host.library,
+      parse(JSON.stringify([{ id: formatOneId('AA11Aflac') }, now])),
+    );
+    assert.deepEqual(
+      results.map(({ found }) => found?.id),
+      [now, now],
     );
   });
 });

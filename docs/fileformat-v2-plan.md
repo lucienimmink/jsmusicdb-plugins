@@ -1,8 +1,34 @@
 # Plan: the plugins on format 2
 
-Status: not started. Part of the move to format 2 described in scanner.py's
-`fileformat-plan.md`. Comes after JSMusicDB's next major, which reads
-format 2 (see JSMusicDB's `docs/fileformat-v2-plan.md`).
+Status: done, with JSMusicDB 5.0.0. Part of the move to format 2 described in
+scanner.py's `fileformat-plan.md`.
+
+Done:
+
+- starter 1.5.0: `store.js` saves the converted ID the next time it saves,
+  and forgets a track by the old ID it listed.
+- `test/fake-host.mjs`: `trackId`, `formatOneId` and `trackIdFromV1`, and
+  `library.track` finds a track by a format 1 ID. Tests for starter,
+  paste-playlist and webhook-scrobbler.
+- Every manifest takes `|| ^5.0`: a caret range stops at the next major, so
+  JSMusicDB 5 skipped every plugin. Each plugin has a new version for it.
+  The API change in 5.0 only adds things, so no plugin needed more.
+- The copied JSMusicDB docs (`docs/JSMusicDB/`) are refreshed from 5.0.0.
+- Documentation: the webhook-scrobbler README (with the conversion), the
+  starter and paste-playlist READMEs, the README (ranges over majors),
+  `docs/plugins/README.md`, `docs/plugins/lyrics.md` and
+  `docs/PLUGINS-SERVER.md`.
+
+Not done:
+
+- `trackMbid` to Last.fm and ListenBrainz from manual-scrobbling: in 5.0.0
+  `host.lastfm.scrobble` and `host.listenbrainz.submit` pass only artist,
+  track, album, time and duration on, so it needs a change in the host
+  first. history only reads
+  statistics and sends nothing. No plugin reads the new fields, so no
+  minimum API version went up. webhook-scrobbler sends the whole track, so
+  it sends `trackMbid` and `artists` without a change.
+- The `hasLyrics` field needs a change in scanner.py first.
 
 ## Why
 
@@ -20,15 +46,15 @@ of the change passes them by. Two things do reach them:
 
 ## Per plugin
 
-| Plugin | Uses | Change |
-| --- | --- | --- |
-| starter | Stores track IDs (`store.js`), lists tracks by `artist` | None needed: `library.track` converts old IDs. Optional: write back the converted ID when `store.js` next saves. Test with a format 1 ID in the store. |
-| paste-playlist | Takes lists of IDs (`find.js`, `library.track(id)`) | None needed. Test that a pasted format 1 ID is found. |
-| webhook-scrobbler | Sends the track `id` to a webhook | Receivers see new IDs after the upgrade. Document it in `docs/plugins/webhook-scrobbler.md`, with the conversion: `sha1(base64decode(oldId)).slice(0, 16)` in hex. Optional: send `trackMbid` when there is one. |
-| manual-scrobbling, history | Names and album MBIDs, not track IDs | Optional: send the release track ID to Last.fm/ListenBrainz when the track has `trackMbid`. |
-| lyrics | Caches by name and length, not by ID (`cache.js`) | None. |
-| biography | Artist names and MBIDs | None. The artist MBID is now there for more artists, as the scanner looks them up. |
-| Visualizers (aurora, beat-ripples, loudness, note-wheel, oscilloscope, ridgelines, spectrum-analyser, tape-reels, vu-meters) | Audio only | None. |
+| Plugin                                                                                                                       | Uses                                                    | Change                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| starter                                                                                                                      | Stores track IDs (`store.js`), lists tracks by `artist` | None needed: `library.track` converts old IDs. Optional: write back the converted ID when `store.js` next saves. Test with a format 1 ID in the store.                                                           |
+| paste-playlist                                                                                                               | Takes lists of IDs (`find.js`, `library.track(id)`)     | None needed. Test that a pasted format 1 ID is found.                                                                                                                                                            |
+| webhook-scrobbler                                                                                                            | Sends the track `id` to a webhook                       | Receivers see new IDs after the upgrade. Document it in `docs/plugins/webhook-scrobbler.md`, with the conversion: `sha1(base64decode(oldId)).slice(0, 16)` in hex. Optional: send `trackMbid` when there is one. |
+| manual-scrobbling, history                                                                                                   | Names and album MBIDs, not track IDs                    | Optional: send the release track ID to Last.fm/ListenBrainz when the track has `trackMbid`.                                                                                                                      |
+| lyrics                                                                                                                       | Caches by name and length, not by ID (`cache.js`)       | None.                                                                                                                                                                                                            |
+| biography                                                                                                                    | Artist names and MBIDs                                  | None. The artist MBID is now there for more artists, as the scanner looks them up.                                                                                                                               |
+| Visualizers (aurora, beat-ripples, loudness, note-wheel, oscilloscope, ridgelines, spectrum-analyser, tape-reels, vu-meters) | Audio only                                              | None.                                                                                                                                                                                                            |
 
 ## Documentation
 

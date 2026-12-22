@@ -1,11 +1,11 @@
 {
   "id": "history",
   "name": "Listening history",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "What you listened to over a week, a month, a year or all time, from Last.fm or ListenBrainz.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/history",
-  "jsmusicdb": "^4.11",
+  "jsmusicdb": "^4.11 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": [
