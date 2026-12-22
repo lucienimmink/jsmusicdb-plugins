@@ -4,8 +4,9 @@
  * of the plugin's zip.
  */
 
-// Made-up lyrics, as LRCLIB would give them for any track: a line every four
-// seconds from 0:36, so the screenshots, at 1:00, mark the seventh.
+// Made-up lyrics, as LRCLIB would give them for any track: a line every two
+// seconds from 0:48, so the screenshots, at 1:00, mark the seventh, and the
+// animation from there goes on to the next line four times.
 const LINES = [
   'Paper boats on the kitchen floor',
   'Every one with a name',
@@ -25,7 +26,7 @@ const LINES = [
 const stamp = seconds =>
   `[${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}.00]`;
 const syncedLyrics = LINES.map(
-  (line, i) => `${stamp(36 + 4 * i)} ${line}`,
+  (line, i) => `${stamp(48 + 2 * i)} ${line}`,
 ).join('\n');
 
 // Shows or hides the lyrics, which the app remembers on the device: on for
@@ -50,6 +51,7 @@ export default {
       name: 'lyrics',
       route: '/playing',
       settle: 3000,
+      animation: { duration: 8500 },
     },
   ],
 };

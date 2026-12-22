@@ -18,8 +18,8 @@ music that is tuned a quarter tone off lights up the wrong notes.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/note-wheel-light.webp" width="480" alt="Now playing with a wheel of the twelve notes, half on either side of the album art, the notes that sound lit up, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/note-wheel-dark.webp" width="480" alt="Now playing with a wheel of the twelve notes, half on either side of the album art, the notes that sound lit up, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/note-wheel-light-animated.webp" width="480" alt="Now playing with a wheel of the twelve notes, half on either side of the album art, the notes that sound lit up, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/note-wheel-dark-animated.webp" width="480" alt="Now playing with a wheel of the twelve notes, half on either side of the album art, the notes that sound lit up, in dark mode" /></td>
   </tr>
 </table>
 

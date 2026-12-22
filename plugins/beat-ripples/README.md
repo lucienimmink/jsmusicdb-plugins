@@ -16,8 +16,8 @@ show few rings, or rings in odd places.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/beat-ripples-light.webp" width="480" alt="Now playing with rings going out from the sides of the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/beat-ripples-dark.webp" width="480" alt="Now playing with rings going out from the sides of the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/beat-ripples-light-animated.webp" width="480" alt="Now playing with rings going out from the sides of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/beat-ripples-dark-animated.webp" width="480" alt="Now playing with rings going out from the sides of the album art, in dark mode" /></td>
   </tr>
 </table>
 

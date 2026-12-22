@@ -19,8 +19,8 @@ It follows the track's time, not its sound.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/tape-reels-light.webp" width="480" alt="Now playing with a tape reel on either side of the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/tape-reels-dark.webp" width="480" alt="Now playing with a tape reel on either side of the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/tape-reels-light-animated.webp" width="480" alt="Now playing with a tape reel on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/tape-reels-dark-animated.webp" width="480" alt="Now playing with a tape reel on either side of the album art, in dark mode" /></td>
   </tr>
 </table>
 

@@ -9,6 +9,9 @@
  * - The animation frames can be held back and handed out one by one at a
  *   steady 60 a second, while that clock moves on with them: a visualizer
  *   then draws the same frames, from the same sound, every time.
+ * - While the frames of an animation are handed out, the track's time moves on
+ *   with them, for what turns with it, such as tape reels; the track itself
+ *   stands still.
  * - Audio runs at 48 kHz, whatever the sound card's rate, so the frequencies
  *   fall in the same places on every computer.
  *
@@ -51,6 +54,8 @@ export function replayable() {
   const cancelFrame = window.cancelAnimationFrame.bind(window);
   let held = false;
   let now = START_MS;
+  /** Seconds the track has moved on in the frames of an animation. */
+  let played = 0;
   let nextId = 1;
   const waiting = new Map();
 
@@ -69,12 +74,17 @@ export function replayable() {
     hold() {
       held = true;
       now = START_MS;
+      played = 0;
       waiting.clear();
     },
-    /** Hands out `frames` frames, one after the other. */
-    async step(frames) {
+    /**
+     * Hands out `frames` frames, one after the other; with `playing`, the
+     * track's time moves on with them.
+     */
+    async step(frames, playing = false) {
       for (let frame = 0; frame < frames; frame++) {
         now += FRAME_MS;
+        if (playing) played += FRAME_MS / 1000;
         const due = [...waiting.values()];
         waiting.clear();
         for (const callback of due) callback(now);
@@ -85,11 +95,24 @@ export function replayable() {
     /** Lets the browser hand out frames again. */
     release() {
       held = false;
+      played = 0;
       const due = [...waiting.values()];
       waiting.clear();
       for (const callback of due) requestFrame(callback);
     },
   };
+
+  // the time media elements give: their own, plus what the animation played
+  const mediaTime = Object.getOwnPropertyDescriptor(
+    HTMLMediaElement.prototype,
+    'currentTime',
+  );
+  Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {
+    ...mediaTime,
+    get() {
+      return mediaTime.get.call(this) + played;
+    },
+  });
 
   /** Seconds into the song: where the clock is, or a moment that stays. */
   const songTime = () => (held ? (now - START_MS) / 1000 : 0.1);

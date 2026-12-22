@@ -17,13 +17,13 @@ Both take 300 ms to follow a change, as a VU meter should.
   </tr>
   <tr>
     <th>Modern</th>
-    <td align="center"><img src="../../docs/screenshots/vu-meters-light.webp" width="480" alt="Now playing with a modern VU meter on either side of the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/vu-meters-dark.webp" width="480" alt="Now playing with a modern VU meter on either side of the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-light-animated.webp" width="480" alt="Now playing with a modern VU meter on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-dark-animated.webp" width="480" alt="Now playing with a modern VU meter on either side of the album art, in dark mode" /></td>
   </tr>
   <tr>
     <th>Classic</th>
-    <td align="center"><img src="../../docs/screenshots/vu-meters-classic-light.webp" width="480" alt="Now playing with an analogue VU meter with a needle on either side of the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/vu-meters-classic-dark.webp" width="480" alt="Now playing with an analogue VU meter with a needle on either side of the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-classic-light-animated.webp" width="480" alt="Now playing with an analogue VU meter with a needle on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/vu-meters-classic-dark-animated.webp" width="480" alt="Now playing with an analogue VU meter with a needle on either side of the album art, in dark mode" /></td>
   </tr>
 </table>
 

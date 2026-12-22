@@ -15,8 +15,8 @@ With large album art the middle of the line is behind it.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/oscilloscope-light.webp" width="480" alt="Now playing with the waveform of the music as a glowing line behind the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/oscilloscope-dark.webp" width="480" alt="Now playing with the waveform of the music as a glowing line behind the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/oscilloscope-light-animated.webp" width="480" alt="Now playing with the waveform of the music as a glowing line behind the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/oscilloscope-dark-animated.webp" width="480" alt="Now playing with the waveform of the music as a glowing line behind the album art, in dark mode" /></td>
   </tr>
 </table>
 

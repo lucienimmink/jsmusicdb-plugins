@@ -27,7 +27,12 @@
  * plugin storage, is kept.
  *
  * The images go to docs/screenshots/{name}-{light|dark}[-xs].webp: 1920×1040
- * and, with -xs, 540×789, below the app's 576px breakpoint.
+ * and, with -xs, 540×789, below the app's 576px breakpoint. A shot with an
+ * animation also gives {name}-{light|dark}[-xs]-animated.webp, at half that
+ * size, of what happens after the still: for a visualizer, the next frames of
+ * the made-up song, the same every time; for any other page, what it shows in
+ * real time once the track plays on, which can differ a little from run to
+ * run. Those need ffmpeg; --no-animations takes only the stills.
  *
  * A plugin's screenshots.mjs exports, as default:
  *
@@ -50,6 +55,8 @@
  *       settle,                  // ms to wait before taking it (1500); for
  *                                // a visualizer, ms of the song it draws
  *                                // (3000)
+ *       animation: { duration }, // an animated WebP too, of `duration`
+ *                                // ms; for a visualizer 4000, or null
  *       prepare: async context => {}, // after the page opened
  *       cleanup: async context => {}, // after it was taken
  *     }],
@@ -59,14 +66,15 @@
  * sleep, log }. click(name) clicks the visible button, link or row with
  * that label, title or text, through shadow roots.
  */
+import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import {
   allowedExtensions,
   pluginFolders,
@@ -89,6 +97,8 @@ const { values: options, positionals } = parseArgs({
     artist: { type: 'string', default: 'Ayreon' },
     track: { type: 'string', default: 'Star of Sirrah' },
     chrome: { type: 'string', default: process.env.CHROME_PATH },
+    animations: { type: 'boolean', default: true },
+    ffmpeg: { type: 'string', default: process.env.FFMPEG_PATH ?? 'ffmpeg' },
   },
 });
 
@@ -134,6 +144,10 @@ const THEMES = ['light', 'dark'];
 
 /** A shot with its defaults filled in. */
 const shotOf = (plugin, shot) => {
+  const filled = withDefaults(plugin, shot);
+  return options.animations ? filled : { ...filled, animation: undefined };
+};
+const withDefaults = (plugin, shot) => {
   if (!shot.visualizer) {
     return { sizes: ['wide', 'narrow'], ...shot };
   }
@@ -141,6 +155,7 @@ const shotOf = (plugin, shot) => {
     route: '/playing',
     sizes: ['wide'],
     settle: 3000,
+    animation: { duration: 4000 },
     ...shot,
     settings: {
       visual: true,
@@ -184,6 +199,19 @@ const executablePath = [
   '/usr/bin/chromium',
 ].find(file => file && existsSync(file));
 if (!executablePath) fail('Chrome not found: pass --chrome <path>');
+
+const run = promisify(execFile);
+const animates = plugin =>
+  plugin.shots.some(shot => shotOf(plugin, shot).animation);
+if (plugins.some(animates)) {
+  try {
+    await run(options.ffmpeg, ['-version']);
+  } catch {
+    fail(
+      'ffmpeg not found, for the animations: pass --ffmpeg <path>, or --no-animations',
+    );
+  }
+}
 
 try {
   await fetch(options.url);
@@ -679,9 +707,103 @@ const takeShot = async (shot, theme, size, routes) => {
   await mkdir(options.output, { recursive: true });
   const file = path.join(options.output, `${name}.webp`);
   await page.screenshot({ path: file, type: 'webp', quality: 85 });
+  if (shot.animation) {
+    const { duration } = shot.animation;
+    const animated = path.join(options.output, `${name}-animated.webp`);
+    const sequence = frames
+      ? await steppedFrames(duration)
+      : (await release(), await realTimeFrames(duration));
+    await encodeAnimation(sequence, animated, viewport.width / 2);
+  }
   await release();
   if (frames) await page.evaluate(() => window.screenshotClock.release());
   await shot.cleanup?.(context);
+};
+
+// --- animations ----------------------------------------------------------------------
+
+const ANIMATION_FPS = 20;
+
+/**
+ * The visualizer's next frames, after the still: a picture every few frames
+ * of the held clock, so they come out the same every time. A list of
+ * { data, duration }: PNG bytes, and seconds.
+ */
+const steppedFrames = async duration => {
+  const step = Math.round(1000 / ANIMATION_FPS / FRAME_MS);
+  const count = Math.round(duration / 1000 / (step * (FRAME_MS / 1000)));
+  const pictures = [];
+  for (let i = 0; i < count; i++) {
+    await page.evaluate(step => window.screenshotClock.step(step, true), step);
+    pictures.push({
+      data: Buffer.from(await page.screenshot({ type: 'png' })),
+      duration: (step * FRAME_MS) / 1000,
+    });
+  }
+  return pictures;
+};
+
+/**
+ * What the page shows for `duration` ms with the track playing on: Chrome's
+ * screencast, which sends a frame whenever the picture changes. The lyrics'
+ * clock was set while the track stood still, so a seek sets it again.
+ */
+const realTimeFrames = async duration => {
+  const session = await page.createCDPSession();
+  const received = [];
+  session.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    received.push({
+      data: Buffer.from(data, 'base64'),
+      at: metadata.timestamp,
+    });
+    session.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await page.evaluate(() =>
+    window.playerAudio()?.dispatchEvent(new Event('seeked')),
+  );
+  await session.send('Page.startScreencast', { format: 'png' });
+  const start = Date.now() / 1000;
+  await sleep(duration);
+  await session.send('Page.stopScreencast');
+  await session.detach();
+  const end = start + duration / 1000;
+  return received
+    .filter(({ at }) => at < end)
+    .map(({ data, at }, i, list) => ({
+      data,
+      duration: Math.max(0, (list[i + 1]?.at ?? end) - Math.max(at, start)),
+    }))
+    .filter(({ duration }) => duration > 0);
+};
+
+/** Makes `file`, a looping animated WebP `width` pixels wide, of PNG frames. */
+const encodeAnimation = async (frames, file, width) => {
+  if (!frames.length) throw new Error(`No frames for ${file}`);
+  const folder = await mkdtemp(path.join(tmpdir(), 'jsmusicdb-animation-'));
+  try {
+    const list = [];
+    for (const [i, { data, duration }] of frames.entries()) {
+      const frame = `${String(i).padStart(5, '0')}.png`;
+      await writeFile(path.join(folder, frame), data);
+      list.push(`file '${frame}'`, `duration ${duration.toFixed(4)}`);
+    }
+    // the concat demuxer leaves out the last duration without the file again
+    list.push(list.at(-2));
+    await writeFile(path.join(folder, 'frames.txt'), list.join('\n'));
+    await run(
+      options.ffmpeg,
+      [
+        ...['-v', 'error', '-y', '-f', 'concat', '-i', 'frames.txt'],
+        ...['-vf', `fps=${ANIMATION_FPS},scale=${width}:-1:flags=lanczos`],
+        ...['-c:v', 'libwebp_anim', '-quality', '80'],
+        ...['-compression_level', '6'],
+        ...['-loop', '0', file],
+      ],
+      { cwd: folder },
+    );
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
 };
 
 /** Waits until every image shows, also those that fade in once loaded. */

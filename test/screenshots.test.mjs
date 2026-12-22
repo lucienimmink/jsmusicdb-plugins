@@ -14,14 +14,25 @@ import {
 
 const SIZES = { wide: '', narrow: '-xs' };
 
-/** The images a plugin's screenshots.mjs makes, as scripts/screenshots.mjs names them. */
+/**
+ * The images a plugin's screenshots.mjs makes, as scripts/screenshots.mjs
+ * names them: each still, and its animation when it has one, which the
+ * README shows in its place. A visualizer has one unless it says null.
+ */
 const imagesOf = ({ shots }) =>
-  shots.flatMap(shot =>
-    (shot.sizes ?? (shot.visualizer ? ['wide'] : ['wide', 'narrow'])).flatMap(
-      size =>
-        ['light', 'dark'].map(theme => `${shot.name}-${theme}${SIZES[size]}`),
-    ),
-  );
+  shots.flatMap(shot => {
+    const animated = shot.visualizer
+      ? shot.animation !== null
+      : !!shot.animation;
+    return (
+      shot.sizes ?? (shot.visualizer ? ['wide'] : ['wide', 'narrow'])
+    ).flatMap(size =>
+      ['light', 'dark'].map(theme => {
+        const still = `${shot.name}-${theme}${SIZES[size]}`;
+        return { still, shown: animated ? `${still}-animated` : still };
+      }),
+    );
+  });
 
 for (const folder of await pluginFolders()) {
   describe(`${folder}'s screenshots`, () => {
@@ -61,8 +72,8 @@ for (const folder of await pluginFolders()) {
         ...readme.matchAll(/docs\/screenshots\/([a-z0-9-]+)\.webp/g),
       ].map(([, name]) => name);
       const made = imagesOf(await load());
-      assert.deepEqual(new Set(shown), new Set(made));
-      for (const name of made) {
+      assert.deepEqual(new Set(shown), new Set(made.map(({ shown }) => shown)));
+      for (const name of new Set(made.flatMap(Object.values))) {
         assert.ok(
           existsSync(path.join(root, 'docs', 'screenshots', `${name}.webp`)),
           `docs/screenshots/${name}.webp: run pnpm screenshots ${folder}`,

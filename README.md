@@ -240,7 +240,12 @@ The run uses a copy of that profile, so nothing it changes is kept.
 
 The images go to `docs/screenshots/`: `{name}-light.webp` and
 `{name}-dark.webp` at 1920×1040, and with `-xs` at 540×789, the phone
-layout. A plugin's `screenshots.mjs` says which to take, where and how:
+layout. A shot with an `animation`, which every visualizer has, also gives
+`{name}-light-animated.webp` and `{name}-dark-animated.webp` at half that
+size, to show how it moves; those need [ffmpeg](https://ffmpeg.org), and
+`--no-animations` leaves them out. A visualizer's animation is the same in
+every run; a page's, such as the lyrics, is recorded in real time.
+A plugin's `screenshots.mjs` says which to take, where and how:
 
 ```js
 export default {
@@ -249,6 +254,8 @@ export default {
     { name: 'aurora', visualizer: 'aurora' },
     // a page, wide and narrow
     { name: 'history', route: '/plugins/history/month' },
+    // a page, and eight seconds of it as the track plays on
+    { name: 'lyrics', route: '/playing', animation: { duration: 8000 } },
   ],
 };
 ```

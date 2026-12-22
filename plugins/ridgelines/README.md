@@ -16,8 +16,8 @@ It stands still while the music is paused.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/ridgelines-light.webp" width="480" alt="Now playing with the last seconds of the music as rows of lines, one behind the other, on either side of the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/ridgelines-dark.webp" width="480" alt="Now playing with the last seconds of the music as rows of lines, one behind the other, on either side of the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/ridgelines-light-animated.webp" width="480" alt="Now playing with the last seconds of the music as rows of lines, one behind the other, on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/ridgelines-dark-animated.webp" width="480" alt="Now playing with the last seconds of the music as rows of lines, one behind the other, on either side of the album art, in dark mode" /></td>
   </tr>
 </table>
 

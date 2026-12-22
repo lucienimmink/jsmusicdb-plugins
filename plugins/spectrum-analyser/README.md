@@ -22,18 +22,18 @@ second and then fall.
   </tr>
   <tr>
     <th>Spectrum</th>
-    <td align="center"><img src="../../docs/screenshots/spectrum-light.webp" width="480" alt="Now playing with the spectrum as bars in the accent colour above small album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/spectrum-dark.webp" width="480" alt="Now playing with the spectrum as bars in the accent colour above small album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrum-light-animated.webp" width="480" alt="Now playing with the spectrum as bars in the accent colour above small album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrum-dark-animated.webp" width="480" alt="Now playing with the spectrum as bars in the accent colour above small album art, in dark mode" /></td>
   </tr>
   <tr>
     <th>Classic LEDs</th>
-    <td align="center"><img src="../../docs/screenshots/spectrum-leds-light.webp" width="480" alt="Now playing with the spectrum as green, yellow and red LEDs behind the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/spectrum-leds-dark.webp" width="480" alt="Now playing with the spectrum as green, yellow and red LEDs behind the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrum-leds-light-animated.webp" width="480" alt="Now playing with the spectrum as green, yellow and red LEDs behind the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrum-leds-dark-animated.webp" width="480" alt="Now playing with the spectrum as green, yellow and red LEDs behind the album art, in dark mode" /></td>
   </tr>
   <tr>
     <th>Stereo spectrogram</th>
-    <td align="center"><img src="../../docs/screenshots/spectrogram-light.webp" width="480" alt="Now playing with the last seconds of the left and the right channel streaming out from the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/spectrogram-dark.webp" width="480" alt="Now playing with the last seconds of the left and the right channel streaming out from the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrogram-light-animated.webp" width="480" alt="Now playing with the last seconds of the left and the right channel streaming out from the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/spectrogram-dark-animated.webp" width="480" alt="Now playing with the last seconds of the left and the right channel streaming out from the album art, in dark mode" /></td>
   </tr>
 </table>
 

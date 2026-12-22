@@ -15,8 +15,8 @@ It is a background to look at, not a meter: it follows the music slowly.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/aurora-light.webp" width="480" alt="Now playing with curtains of northern light in green and blue on either side of the album art, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/aurora-dark.webp" width="480" alt="Now playing with curtains of northern light in green and blue on either side of the album art, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/aurora-light-animated.webp" width="480" alt="Now playing with curtains of northern light in green and blue on either side of the album art, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/aurora-dark-animated.webp" width="480" alt="Now playing with curtains of northern light in green and blue on either side of the album art, in dark mode" /></td>
   </tr>
 </table>
 

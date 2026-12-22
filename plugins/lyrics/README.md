@@ -13,13 +13,13 @@ Needs JSMusicDB 4.13, the first that draws the panel around an overlay.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/lyrics-light.webp" width="480" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/lyrics-dark.webp" width="480" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/lyrics-light-animated.webp" width="480" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/lyrics-dark-animated.webp" width="480" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked, in dark mode" /></td>
   </tr>
   <tr>
     <th>Mobile</th>
-    <td align="center"><img src="../../docs/screenshots/lyrics-light-xs.webp" width="200" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked on a phone, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/lyrics-dark-xs.webp" width="200" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked on a phone, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/lyrics-light-xs-animated.webp" width="200" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/lyrics-dark-xs-animated.webp" width="200" alt="Lyrics over the blurred album art of Now playing, with the line being sung marked on a phone, in dark mode" /></td>
   </tr>
 </table>
 
