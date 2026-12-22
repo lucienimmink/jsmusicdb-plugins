@@ -75,7 +75,7 @@ both.
   "name": "Manual scrobbling",
   "version": "1.0.0",
   "description": "Save Last.fm scrobbles and ListenBrainz listens on this device and send them when you choose.",
-  "jsmusicdb": "^4.7",
+  "jsmusicdb": "^4.7 || ^5.0",
   "entry": "index.js",
   "permissions": ["playback:read", "lastfm:scrobble", "listenbrainz:submit"],
   "contributes": {

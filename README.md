@@ -93,7 +93,7 @@ server rejects a zip with anything else.
   "version": "1.0.0",
   "description": "The smallest plugin: it shows up in Preferences › Plugins with one switch, and does nothing else.",
   "author": "Jane Doe",
-  "jsmusicdb": "^4.7",
+  "jsmusicdb": "^4.7 || ^5.0",
   "entry": "index.js",
   "contributes": {
     "settings": [

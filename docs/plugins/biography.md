@@ -142,7 +142,7 @@ text, and there is no button for what was never fetched.
   "name": "Biography",
   "version": "1.0.0",
   "description": "A button on the artist and album pages that opens their biography, from Last.fm and Wikipedia.",
-  "jsmusicdb": "^4.6",
+  "jsmusicdb": "^4.7 || ^5.0",
   "entry": "index.js",
   "icon": "info.svg",
   "permissions": [

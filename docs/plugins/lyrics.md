@@ -113,7 +113,7 @@ change of track ids in JSMusicDB 5. A "not found" is kept for a week, then tried
   "name": "Lyrics",
   "version": "1.0.0",
   "description": "Shows the lyrics of the playing track, karaoke style when they are timed. Looks up lyrics on lrclib.net.",
-  "jsmusicdb": "^4.6",
+  "jsmusicdb": "^4.13 || ^5.0",
   "entry": "index.js",
   "permissions": [
     "playback:read",

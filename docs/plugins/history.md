@@ -111,7 +111,7 @@ this week's top artist and number of scrobbles. It opens the page.
   "name": "Listening history",
   "version": "1.0.0",
   "description": "What you listened to last week, last month or last year.",
-  "jsmusicdb": "^4.6",
+  "jsmusicdb": "^4.11 || ^5.0",
   "entry": "index.js",
   "permissions": [
     "accounts:read",
