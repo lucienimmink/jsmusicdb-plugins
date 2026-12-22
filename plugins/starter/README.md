@@ -31,22 +31,17 @@ Needs JSMusicDB 4.12 or newer.
 
 ## What it adds
 
-| Part                  | Where in the app                                           | In the code                                                                       |
-| --------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| A page                | The header's _Plugins_ view, `/plugins/starter/remembered` | [page.js](page.js): `host.pages.define`, with the order in its address            |
-| A home panel          | The home page, _Remembered with Starter_                   | [panel.js](panel.js): `host.homePanels`, with a link and a setting that hides it  |
-| A Now playing button  | A star on Now playing                                      | [index.js](index.js): `host.nowPlayingActions.define`                             |
-| A Now playing overlay | _Track details_, over the art                              | [overlay.js](overlay.js): `host.nowPlayingOverlays.define`, `host.player`         |
-| An artist button      | _Similar artists_ on the artist page                       | [similar.js](similar.js): `host.artistActions.define`                             |
-| A dialog              | Opened by _Similar artists_                                | [similar.js](similar.js): `host.dialog.open`, `host.lastfm`, `host.library.match` |
-| An album button       | A star on the album page                                   | [index.js](index.js): `host.albumActions.define`, `host.library.tracks`           |
-| Settings              | Preferences › Plugins › Starter                            | `contributes.settings`, `host.settings`                                           |
-| A settings page       | _Remembered tracks_, under the settings                    | [manage.js](manage.js): `host.settingsPages`                                      |
-| Storage               | On this device                                             | [store.js](store.js): `host.storage`                                              |
-| The app's elements    | Album art in the lists, a spinner while loading            | `<album-art>`, `<loading-indicator>`                                              |
-
-_Similar artists_ sends the artist's name to Last.fm, through the app. The
-button does not show in an app without a Last.fm key.
+| Part                  | Where in the app                                           | In the code                                                                      |
+| --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A page                | The header's _Plugins_ view, `/plugins/starter/remembered` | [page.js](page.js): `host.pages.define`, with the order in its address           |
+| A home panel          | The home page, _Remembered with Starter_                   | [panel.js](panel.js): `host.homePanels`, with a link and a setting that hides it |
+| A Now playing button  | A star on Now playing                                      | [index.js](index.js): `host.nowPlayingActions.define`                            |
+| A Now playing overlay | _Track details_, over the art                              | [overlay.js](overlay.js): `host.nowPlayingOverlays.define`, `host.player`        |
+| An album button       | A star on the album page                                   | [index.js](index.js): `host.albumActions.define`, `host.library.tracks`          |
+| Settings              | Preferences › Plugins › Starter                            | `contributes.settings`, `host.settings`                                          |
+| A settings page       | _Remembered tracks_, under the settings                    | [manage.js](manage.js): `host.settingsPages`                                     |
+| Storage               | On this device                                             | [store.js](store.js): `host.storage`                                             |
+| The app's elements    | Album art in the lists, a spinner while loading            | `<album-art>`, `<loading-indicator>`                                             |
 
 ## How to use it
 
@@ -73,7 +68,7 @@ button does not show in an app without a Last.fm key.
   plugin that is turned off and on again gets a new host, but the element is
   defined only once.
 - Whatever listens passes a `signal`: the one the app gives a panel, an
-  overlay or a dialog, or the element's own while it is on the page.
+  overlay, or the element's own while it is on the page.
 - Storage has no events, so the store tells the parts that show the tracks
   when they change.
 - The store keeps whole tracks, and track ids change when JSMusicDB moves to
@@ -85,7 +80,7 @@ button does not show in an app without a Last.fm key.
   on `progress` and on `seek`, which also comes while the music is paused.
 - Everything is drawn with the app's classes from `host.styles`, so it follows
   light, dark and the accent colour without colours of its own. A home panel,
-  an overlay and a dialog have the classes of buttons and boxed lists already;
+  an overlay has the classes of buttons and boxed lists already;
   a page adopts what it uses in `static styles`.
 - Everything the host hands out is a copy, so the remembered tracks can be
   stored as they are.
@@ -99,4 +94,6 @@ have a plugin of their own to look at:
 - holding back and sending scrobbles:
   [manual-scrobbling](../manual-scrobbling/);
 - statistics from a linked account: [history](../history/);
+- an artist button, a dialog and Last.fm:
+  [similar-artists](../similar-artists/);
 - MusicBrainz and outside HTML: [biography](../biography/).

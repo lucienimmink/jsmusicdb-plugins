@@ -5,14 +5,12 @@
  * - page.js: the page at /plugins/starter/remembered;
  * - panel.js: the panel on the home page;
  * - overlay.js: the overlay on Now playing;
- * - similar.js: the dialog of the button on the artist page;
  * - manage.js: the page in Preferences › Plugins › Starter.
  * Everything defined here is listed under `contributes` in plugin.json.
  */
 import { elementName } from './element.js';
 import { drawDetails } from './overlay.js';
 import { drawPanel } from './panel.js';
-import { openSimilar } from './similar.js';
 import { createStore } from './store.js';
 
 export function activate(host) {
@@ -46,12 +44,6 @@ export function activate(host) {
   host.nowPlayingOverlays.define('details', (container, signal) =>
     drawDetails(host, container, signal),
   );
-
-  host.artistActions.define('similar', {
-    // no button in an app without a Last.fm key
-    available: () => host.lastfm.available,
-    run: artist => openSimilar(host, artist),
-  });
 
   host.albumActions.define('remember', {
     async run(album) {

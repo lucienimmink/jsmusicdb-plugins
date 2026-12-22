@@ -1,0 +1,17 @@
+{
+  "id": "similar-artists",
+  "name": "Similar artists",
+  "version": "1.0.0",
+  "description": "A button on the artist page that lists similar artists according to Last.fm, as far as they are in your collection.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/similar-artists",
+  "jsmusicdb": "^4.12 || ^5.0",
+  "entry": "index.js",
+  "icon": "similar.svg",
+  "permissions": ["library:read", "lastfm:read"],
+  "contributes": {
+    "artistActions": [
+      { "id": "similar", "title": "Similar artists", "icon": "similar.svg" }
+    ]
+  }
+}

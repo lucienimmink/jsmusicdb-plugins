@@ -1,19 +1,14 @@
 {
   "id": "starter",
   "name": "Starter",
-  "version": "1.5.0",
-  "description": "An example of the parts of a plugin: a page, a home panel, buttons and an overlay on Now playing, artist and album buttons, a dialog, settings and storage.",
+  "version": "1.6.0",
+  "description": "An example of the parts of a plugin: a page, a home panel, buttons and an overlay on Now playing, an album button, settings and storage.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/starter",
   "jsmusicdb": "^4.12 || ^5.0",
   "entry": "index.js",
   "icon": "icon.svg",
-  "permissions": [
-    "library:read",
-    "playback:read",
-    "playback:control",
-    "lastfm:read"
-  ],
+  "permissions": ["library:read", "playback:read", "playback:control"],
   "contributes": {
     "pages": [
       {
@@ -28,9 +23,6 @@
     ],
     "nowPlayingOverlays": [
       { "id": "details", "title": "Track details", "icon": "details.svg" }
-    ],
-    "artistActions": [
-      { "id": "similar", "title": "Similar artists", "icon": "similar.svg" }
     ],
     "albumActions": [
       { "id": "remember", "title": "Remember this album", "icon": "icon.svg" }
