@@ -203,9 +203,9 @@ One array per extension point, each item with an `id` or a `path`, a `title`
 and an optional `icon`:
 
 - `pages`: `{ path, title, icon? }`. `path` starts with `/`.
-- `homePanels`, `nowPlayingActions`, `nowPlayingOverlays`, `artistActions`,
-  `albumActions`, `trackActions`, `settingsPages`, `playlistSources`:
-  `{ id, title, icon? }`.
+- `homePanels`, `nowPlayingActions`, `nowPlayingOverlays`,
+  `nowPlayingVisualizers`, `artistActions`, `albumActions`, `trackActions`,
+  `settingsPages`, `playlistSources`: `{ id, title, icon? }`.
 - `settings`: an array of `PluginSetting`.
 
 Unknown extension points are rejected. Adding one later is a minor spec
