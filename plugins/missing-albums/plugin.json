@@ -1,0 +1,50 @@
+{
+  "id": "missing-albums",
+  "name": "Missing albums",
+  "version": "1.0.0",
+  "description": "A button on the artist page that lists the artist's albums that are not in your collection, according to MusicBrainz.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/missing-albums",
+  "jsmusicdb": "^4.11 || ^5.0",
+  "entry": "index.js",
+  "icon": "missing.svg",
+  "permissions": ["library:read", "musicbrainz:read"],
+  "contributes": {
+    "artistActions": [
+      { "id": "missing", "title": "Missing albums", "icon": "missing.svg" }
+    ],
+    "settings": [
+      {
+        "key": "ep",
+        "type": "boolean",
+        "title": "EPs",
+        "default": false
+      },
+      {
+        "key": "single",
+        "type": "boolean",
+        "title": "Singles",
+        "default": false
+      },
+      {
+        "key": "live",
+        "type": "boolean",
+        "title": "Live albums",
+        "default": false
+      },
+      {
+        "key": "compilation",
+        "type": "boolean",
+        "title": "Compilations",
+        "default": false
+      },
+      {
+        "key": "other",
+        "type": "boolean",
+        "title": "Everything else",
+        "subtitle": "Such as remixes, demos, mixtapes, interviews and broadcasts",
+        "default": false
+      }
+    ]
+  }
+}
