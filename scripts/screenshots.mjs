@@ -27,7 +27,7 @@
  * plugin storage, is kept.
  *
  * The images go to docs/screenshots/{name}-{light|dark}[-xs].webp: 1920×1040
- * and, with -xs, 540×789, below the app's 576px breakpoint. A shot with an
+ * and, with -xs, 824×1830 (412×915 at twice the pixels), below the app's 576px breakpoint. A shot with an
  * animation also gives {name}-{light|dark}[-xs]-animated.webp, at half that
  * size, of what happens after the still: for a visualizer, the next frames of
  * the made-up song, the same every time; for any other page, what it shows in
@@ -98,6 +98,8 @@ const { values: options, positionals } = parseArgs({
     track: { type: 'string', default: 'Star of Sirrah' },
     chrome: { type: 'string', default: process.env.CHROME_PATH },
     animations: { type: 'boolean', default: true },
+    // wide or narrow, to take only the screenshots of that size
+    size: { type: 'string' },
     ffmpeg: { type: 'string', default: process.env.FFMPEG_PATH ?? 'ffmpeg' },
   },
 });
@@ -137,14 +139,19 @@ for (const folder of positionals) {
 if (!plugins.length) fail(`No plugin has a ${SCREENSHOTS}`);
 
 const VIEWPORTS = {
-  wide: { width: 1920, height: 1040, suffix: '' },
-  narrow: { width: 540, height: 789, suffix: '-xs' },
+  wide: { width: 1920, height: 1040, deviceScaleFactor: 1, suffix: '' },
+  // 20:9 and twice the pixels, as phones have: 824×1830 in the end
+  narrow: { width: 412, height: 915, deviceScaleFactor: 2, suffix: '-xs' },
 };
 const THEMES = ['light', 'dark'];
 
-/** A shot with its defaults filled in. */
+if (options.size && !VIEWPORTS[options.size]) fail('--size is wide or narrow');
+const isWantedSize = size => !options.size || size === options.size;
+
+/** A shot with its defaults filled in, and only the sizes asked for. */
 const shotOf = (plugin, shot) => {
-  const filled = withDefaults(plugin, shot);
+  const all = withDefaults(plugin, shot);
+  const filled = { ...all, sizes: all.sizes.filter(isWantedSize) };
   return options.animations ? filled : { ...filled, animation: undefined };
 };
 const withDefaults = (plugin, shot) => {
@@ -659,12 +666,37 @@ const total = plugins.reduce(
 );
 let count = 0;
 
+/** Until a plugin's page shows something: it loads a module of its own. */
+const pluginPageShown = route =>
+  page
+    .waitForFunction(
+      () => {
+        const find = root => {
+          for (const element of root.querySelectorAll('*')) {
+            if (element.localName === 'plugin-page') return element;
+            const found = element.shadowRoot && find(element.shadowRoot);
+            if (found) return found;
+          }
+        };
+        const shown = find(document)?.shadowRoot?.firstElementChild;
+        return shown?.shadowRoot?.textContent.trim() && shown.offsetHeight > 0;
+      },
+      { timeout: 15000 },
+    )
+    .catch(() => {
+      throw new Error(`The plugin's page ${route} stays empty`);
+    });
+
 const takeShot = async (shot, theme, size, routes) => {
   const viewport = VIEWPORTS[size];
   const name = `${shot.name}-${theme}${viewport.suffix}`;
   const route = routes[shot.route] ?? shot.route;
   log(`[${++count}/${total}] ${name}: ${route}`);
-  await page.setViewport({ width: viewport.width, height: viewport.height });
+  await page.setViewport({
+    width: viewport.width,
+    height: viewport.height,
+    deviceScaleFactor: viewport.deviceScaleFactor,
+  });
   await closeOverlays();
   await setSetting('theme', theme);
   // the same layout every time, unless the shot asks for another
@@ -690,6 +722,7 @@ const takeShot = async (shot, theme, size, routes) => {
   // via home, so the page renders afresh
   if (route !== '/') await navigate('/', { settle: false });
   await navigate(route);
+  if (route.startsWith('/plugins/')) await pluginPageShown(route);
   const context = { ...helpers, theme, size, routes };
   await shot.prepare?.(context);
   if (frames) {

@@ -111,8 +111,25 @@ const RELEASES = [
 
 const ARTIST = '7bbfd77c-1102-4831-9ba8-246fb67460b3';
 
+// The release group of an album in the collection that has another title on
+// MusicBrainz, by the release in its tags.
+const OWNED = {
+  // Into the Electric Castle
+  '76c30764-8617-4264-b598-3a28c8b093fa':
+    '7964d6a1-c568-3620-ba36-5d3626da55f4',
+};
+
 export default {
+  // MusicBrainz is never asked, as it doesn't always answer: it doesn't know
+  // any other album
+  mocks: [{ url: ['musicbrainz.org/ws/2', '/release/'], status: 404 }],
   storage: {
+    ...Object.fromEntries(
+      Object.entries(OWNED).map(([release, group]) => [
+        `release:${release}`,
+        group,
+      ]),
+    ),
     [`artist:${ARTIST}`]: {
       // the mocks' "now", or later: never too old
       at: Date.now(),

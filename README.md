@@ -232,6 +232,7 @@ is in the plugin's `screenshots.mjs`, and `pnpm screenshots` takes them:
 ```sh
 pnpm screenshots                 # every plugin
 pnpm screenshots aurora lyrics   # some of them
+pnpm screenshots --size narrow   # only the phone layout (or wide)
 ```
 
 They are taken in JSMusicDB's dev server, in the same way as JSMusicDB's own
@@ -243,7 +244,7 @@ checkout, so the screenshots show your code, not what the server has.
 The run uses a copy of that profile, so nothing it changes is kept.
 
 The images go to `docs/screenshots/`: `{name}-light.webp` and
-`{name}-dark.webp` at 1920×1040, and with `-xs` at 540×789, the phone
+`{name}-dark.webp` at 1920×1040, and with `-xs` at 824×1830, the phone
 layout. A shot with an `animation`, which every visualizer has, also gives
 `{name}-light-animated.webp` and `{name}-dark-animated.webp` at half that
 size, to show how it moves; those need [ffmpeg](https://ffmpeg.org), and
