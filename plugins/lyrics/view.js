@@ -15,7 +15,7 @@ export const BY_HAND = 5000;
  * How long, in ms, the lines take from one to the next: the scroll, and the
  * size and fade in the CSS, which gets it as --move.
  */
-export const MOVE = 600;
+export const MOVE = 200;
 
 /** Eases in and out, as the CSS's `ease-in-out` does, near enough. */
 const ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);

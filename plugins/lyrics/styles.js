@@ -47,8 +47,8 @@ export const viewStyles = css => css`
     opacity: 0.4;
     scale: var(--far, 0.75);
     transition:
-      opacity var(--move, 0.6s) ease-in-out,
-      scale var(--move, 0.6s) ease-in-out;
+      opacity var(--move, 0.2s) ease-in-out,
+      scale var(--move, 0.2s) ease-in-out;
     &:has(~ [aria-current]) {
       opacity: 0.25;
     }
