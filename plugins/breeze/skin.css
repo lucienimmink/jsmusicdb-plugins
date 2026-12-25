@@ -1,0 +1,51 @@
+/*
+ * After KDE Plasma (Breeze): cool greys, a header bar that stands apart from
+ * the window, white views with a thin frame around them, and hardly a shadow.
+ * The accent is the album art's, or Breeze blue: a deeper one in light mode,
+ * where Breeze's own is too light to read as text.
+ */
+:root {
+  --primary: var(--dynamic-primary, light-dark(#19638f, #3daee9));
+
+  /* the window, its header and a view */
+  --background: light-dark(#eff0f1, #202326);
+  --background2: light-dark(#e3e5e7, #292c30);
+  --background3: light-dark(#ffffff, #141618);
+  --headerbar-bg: light-dark(#dee0e2, #292c30);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(#232629, #fcfcfc);
+  --border-colour: light-dark(rgb(35 38 41 / 20%), rgb(252 252 252 / 20%));
+  --dim-opacity: 0.7;
+
+  /* what the pointer is on takes the accent, as in Breeze */
+  --hover-bg: color-mix(in srgb, var(--primary) 14%, transparent);
+  --active-bg: color-mix(in srgb, var(--primary) 28%, transparent);
+  --button-bg: light-dark(rgb(35 38 41 / 8%), rgb(252 252 252 / 9%));
+  --button-hover-bg: color-mix(in srgb, var(--primary) 22%, transparent);
+  --button-active-bg: color-mix(in srgb, var(--primary) 30%, transparent);
+  --focus-ring: var(--primary);
+
+  /* a frame */
+  --card-shadow: 0 0 0 1px var(--border-colour);
+  --dialog-shadow:
+    0 0 0 1px var(--border-colour),
+    0 8px 32px light-dark(rgb(0 0 0 / 25%), rgb(0 0 0 / 50%));
+  --headerbar-shade: var(--border-colour);
+  --headerbar-soft-shade: transparent;
+
+  /* solid panels, and the window behind a dialog loses its colour, as in KWin */
+  --frosted-glass: 0;
+  --backdrop-greyscale: 1;
+  --album-header-art: 0;
+
+  --radius-small: 5px;
+  --radius-medium: 5px;
+  --radius-large: 5px;
+
+  --font: 'Noto Sans', system-ui, sans-serif;
+
+  --error-bg: light-dark(#bf2b3a, #c93a4a);
+  --error-color: light-dark(#b02433, #ff8f9a);
+}

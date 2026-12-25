@@ -1,0 +1,58 @@
+/*
+ * After Windows 11 (Fluent 2): neutral layers with a thin outline around
+ * them, small corners, and a background with a breath of the accent, as Mica
+ * takes some of the wallpaper. The accent is the album art's, or Windows' blue.
+ */
+:root {
+  --primary: var(--dynamic-primary, light-dark(#005fb8, #60cdff));
+
+  /* Mica, a layer and a card */
+  --background: color-mix(
+    in oklab,
+    var(--primary) 3%,
+    light-dark(#f3f3f3, #202020)
+  );
+  --background2: light-dark(#ebebeb, #2c2c2c);
+  --background3: light-dark(#fbfbfb, #2b2b2b);
+  --headerbar-bg: var(--background);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(rgb(0 0 0 / 90%), #ffffff);
+  --border-colour: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%));
+  --dim-opacity: 0.68;
+
+  /* subtle fills */
+  --hover-bg: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%));
+  --active-bg: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 10%));
+  --button-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 7%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 5%));
+  /* two lines in Windows: the text's own colour, not the accent's */
+  --focus-ring: light-dark(rgb(0 0 0 / 89%), #ffffff);
+
+  /* an outline, and hardly a shadow */
+  --card-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 20%)),
+    0 1px 2px light-dark(rgb(0 0 0 / 4%), transparent);
+  --dialog-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 14%), rgb(117 117 117 / 40%)),
+    0 16px 32px light-dark(rgb(0 0 0 / 19%), rgb(0 0 0 / 37%));
+  --headerbar-shade: light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+  --headerbar-soft-shade: transparent;
+
+  /* acrylic, and the art as a hero */
+  --frosted-glass: 1;
+  --backdrop-greyscale: 0;
+  --album-header-art: 1;
+
+  --radius-small: 4px;
+  --radius-medium: 6px;
+  --radius-large: 8px;
+
+  --font:
+    'Segoe UI Variable Text', 'Segoe UI', 'Selawik', system-ui, sans-serif;
+
+  --error-bg: #c42b1c;
+  --error-color: light-dark(#c42b1c, #ff99a4);
+}

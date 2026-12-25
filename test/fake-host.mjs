@@ -93,6 +93,7 @@ export function fakeHost({
     nowPlayingActions: {},
     nowPlayingOverlays: {},
     nowPlayingVisualizers: {},
+    skins: {},
     playlistSources: {},
     search: [],
     artistActions: {},
@@ -184,6 +185,7 @@ export function fakeHost({
     nowPlayingOverlays: {
       define: (id, render) => void (calls.nowPlayingOverlays[id] = render),
     },
+    skins: { define: (id, skin) => void (calls.skins[id] = skin) },
     nowPlayingVisualizers: {
       define: (id, render) => void (calls.nowPlayingVisualizers[id] = render),
     },

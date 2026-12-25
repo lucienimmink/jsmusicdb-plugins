@@ -1,0 +1,292 @@
+/* The column browser's divider (styles/browse.ts). It does not inherit, so
+   dragging it does not restyle every row in the columns. Registered here, as
+   @property has no effect in a shadow root. */
+@property --split {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 33;
+}
+
+/*
+ * The theme. Every colour that differs between light and dark is a
+ * light-dark() pair, so the colour scheme alone picks the theme: the system's
+ * by default, or the one chosen in Preferences (data-theme on the root).
+ */
+:root {
+  color-scheme: light dark;
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* the accent: libadwaita blue, or the album art's colour, kept light
+     enough on dark and dark enough on light for text on it */
+  --primary: var(--dynamic-primary, light-dark(#1a5fb4, #78aeed));
+  --dynamic-primary: light-dark(
+    oklch(from var(--dynamic-accent) min(l, 0.46) min(c, 0.2) h),
+    oklch(from var(--dynamic-accent) max(l, 0.78) min(c, 0.2) h)
+  );
+  --primary-hover: light-dark(var(--darken), var(--lighten));
+
+  --progress: light-dark(var(--lighten), var(--darken));
+  --progress-background: light-dark(rgb(0 0 6 / 15%), rgb(255 255 255 / 15%));
+  --letter-background-hover: light-dark(var(--darken), var(--lighten));
+  --letter-background-active: light-dark(var(--darken30), var(--lighten30));
+
+  --background: light-dark(#fafafb, #222226);
+  --background2: light-dark(#ebebed, #2e2e32);
+  --background3: light-dark(#ffffff, #36363a);
+  /* libadwaita's bar colours: header and bottom bars, and the sidebars */
+  --headerbar-bg: light-dark(#ffffff, #2e2e32);
+  --headerbar-shade: light-dark(rgb(0 0 6 / 12%), rgb(0 0 6 / 36%));
+  --headerbar-soft-shade: light-dark(rgb(0 0 6 / 5%), rgb(0 0 6 / 20%));
+  --sidebar-bg: light-dark(#ebebed, #2e2e32);
+  --secondary-sidebar-bg: light-dark(#f3f3f5, #28282c);
+  --sidebar-shade: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 25%));
+  --text-color: light-dark(rgb(0 0 6 / 80%), #ffffff);
+  --border-colour: light-dark(rgb(0 0 6 / 15%), rgb(255 255 255 / 15%));
+  /* the dashed line where a list has more to scroll to (undershoot.ts) */
+  --undershoot-color: light-dark(rgb(0 0 6 / 40%), rgb(255 255 255 / 40%));
+
+  --card-shadow:
+    0 0 0 1px light-dark(rgb(0 0 6 / 3%), rgb(0 0 6 / 9%)),
+    0 1px 3px 1px light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 18%)),
+    0 2px 6px 2px light-dark(rgb(0 0 6 / 3%), rgb(0 0 6 / 9%));
+  --dialog-shadow:
+    0 1px 3px 1px light-dark(rgb(0 0 6 / 9%), rgb(0 0 6 / 36%)),
+    0 2px 14px 5px light-dark(rgb(0 0 6 / 15%), rgb(0 0 6 / 40%));
+
+  --error-bg: light-dark(#e01b24, #c01c28);
+  --error-color: light-dark(#c30000, #ff938c);
+  --loved-track-color: light-dark(
+    oklab(from #e01b24 min(l, 0.5) a b),
+    oklab(from #c01c28 max(l, 0.85) a b)
+  );
+}
+
+:root {
+  --radius-small: 6px;
+  --radius-medium: 9px;
+  --radius-large: 12px;
+  /* apart, so that a skin can shape them on their own */
+  --radius-button: var(--radius-small);
+  --radius-dialog: var(--radius-large);
+
+  --font:
+    'Adwaita Sans', Cantarell, system-ui, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+
+  /* libadwaita-style state layers, mixed from the element's own text colour */
+  --hover-bg: color-mix(in srgb, currentColor 7%, transparent);
+  --active-bg: color-mix(in srgb, currentColor 16%, transparent);
+  --button-bg: color-mix(in srgb, currentColor 10%, transparent);
+  --button-hover-bg: color-mix(in srgb, currentColor 15%, transparent);
+  --button-active-bg: color-mix(in srgb, currentColor 30%, transparent);
+  /* Adwaita's focus ring: the accent at half strength */
+  --focus-ring: color-mix(in srgb, var(--primary) 50%, transparent);
+  /* Adwaita's .dim-label */
+  --dim-opacity: 0.55;
+  /* Adwaita's header bar */
+  --headerbar-height: 47px;
+
+  /* every colour change animates the same way; append to a transition list */
+  --colour-transition:
+    color 0.2s linear, background-color 0.2s linear, border-color 0.2s linear,
+    outline-color 0.2s linear, fill 0.2s linear, stroke 0.2s linear;
+
+  /* everything that moves or fades takes this long; what slides also starts
+     quickly and settles slowly */
+  --motion: 0.2s;
+  --slide-easing: cubic-bezier(0.2, 0, 0, 1);
+
+  --primary-seethrough: rgb(from var(--primary) r g b / 90%);
+  --primary-subtle: color-mix(in srgb, var(--primary) 10%, var(--background2));
+  --darken: oklch(from var(--primary) calc(l - 0.1) c h);
+  --lighten: oklch(from var(--primary) calc(l + 0.1) c h);
+  --darken30: oklch(from var(--primary) calc(l - 0.3) c h);
+  --lighten30: oklch(from var(--primary) calc(l + 0.3) c h);
+
+  --background-seethrough: rgb(from var(--background) r g b / 90%);
+  --background2-seethrough: rgb(
+    from var(--background2) r g b / calc(100% - 10% * var(--frosted-glass))
+  );
+  --sidebar-bg-seethrough: rgb(from var(--sidebar-bg) r g b / 90%);
+  /* a raised top bar: the shade line under it, and a soft shadow */
+  --headerbar-raised-shadow:
+    0 1px var(--headerbar-shade), 0 2px 4px var(--headerbar-soft-shade);
+  --background2-extreme-seethrough: rgb(from var(--background2) r g b / 75%);
+  --background-floating-text: rgb(from var(--background2) r g b / 25%);
+  --background-album-art: var(--background);
+  /* the disc or people drawn when an album or artist has no art */
+  --default-art-color: light-dark(#65646a, #b9b8bf);
+
+  --letter-color: contrast-color(var(--primary));
+
+  /* What a skin says yes (1) or no (0) to: glass that shows what is behind it,
+     a page in greys behind a dialog, and the art behind an album's header. */
+  --frosted-glass: 1;
+  --backdrop-greyscale: 0;
+  --album-header-art: 1;
+
+  --panel-info-filter: blur(calc(15px * var(--frosted-glass)))
+    saturate(calc(1 + var(--frosted-glass)));
+  --panel-info-opacity: 0.6;
+  --panel-info-background: linear-gradient(
+    to top,
+    light-dark(
+      rgb(
+        from var(--background2) r g b / calc(100% - 25% * var(--frosted-glass))
+      ),
+      rgb(
+        from var(--background2) r g b / calc(100% - 45% * var(--frosted-glass))
+      )
+    ),
+    light-dark(
+      rgb(
+        from var(--background2) r g b / calc(100% - 35% * var(--frosted-glass))
+      ),
+      rgb(
+        from var(--background2) r g b / calc(100% - 55% * var(--frosted-glass))
+      )
+    )
+  );
+
+  /* Behind a dialog: the same glass, or a shade of black without it. In greys,
+     the glass has no colour of its own either. */
+  --dialog-backdrop-filter: var(--panel-info-filter)
+    grayscale(var(--backdrop-greyscale));
+  --dialog-backdrop-tint: oklch(
+    from var(--background2) calc(l * var(--frosted-glass))
+      calc(c * var(--frosted-glass) * (1 - var(--backdrop-greyscale))) h
+  );
+  --dialog-backdrop-background: linear-gradient(
+    to top in srgb,
+    light-dark(
+      rgb(
+        from var(--dialog-backdrop-tint) r g b /
+          calc(40% + 35% * var(--frosted-glass))
+      ),
+      rgb(
+        from var(--dialog-backdrop-tint) r g b /
+          calc(50% + 5% * var(--frosted-glass))
+      )
+    ),
+    light-dark(
+      rgb(
+        from var(--dialog-backdrop-tint) r g b /
+          calc(40% + 25% * var(--frosted-glass))
+      ),
+      rgb(
+        from var(--dialog-backdrop-tint) r g b /
+          calc(50% - 5% * var(--frosted-glass))
+      )
+    )
+  );
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--text-color);
+  font-family:
+    var(--font), 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  font-variant-ligatures: normal;
+  font-size: 1rem;
+  line-height: 1.3;
+
+  scrollbar-color: var(--progress) var(--background);
+  scrollbar-width: thin;
+}
+
+html {
+  overflow-x: hidden;
+  overflow-y: scroll;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* locked under a dialog, and on Now playing */
+  &.noscroll,
+  &:has(lit-musicdb[playing]) {
+    overflow-y: hidden;
+  }
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+::selection {
+  background-color: var(--primary);
+  color: var(--letter-color);
+}
+
+.loader {
+  background: var(--background);
+  color: var(--text-color);
+  z-index: 101;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.progress-bar {
+  height: 6px;
+  display: block;
+  transition: width 0.2s linear;
+  position: relative;
+  background: transparent;
+  width: 180px;
+}
+
+.progress-circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  animation: progress-bar-animation 3s infinite;
+  background-color: var(--primary);
+
+  &:nth-child(2) {
+    animation-delay: 200ms;
+  }
+  &:nth-child(3) {
+    animation-delay: 400ms;
+  }
+  &:nth-child(4) {
+    animation-delay: 600ms;
+  }
+  &:nth-child(5) {
+    animation-delay: 800ms;
+  }
+}
+
+@keyframes progress-bar-animation {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: ease-in;
+    opacity: 0;
+  }
+  30% {
+    transform: translate(60px, 0);
+    animation-timing-function: linear;
+    opacity: 1;
+  }
+  70% {
+    transform: translate(120px, 0);
+    animation-timing-function: ease-out;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(180px, 0);
+    opacity: 0;
+  }
+}

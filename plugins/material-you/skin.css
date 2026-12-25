@@ -1,0 +1,72 @@
+/*
+ * Material You: every surface takes a little of one colour, the seed. That is
+ * the album art's colour (--dynamic-accent, with "Dynamic accent colour" on),
+ * or else Material's own purple. The lightness of each surface is that of
+ * Material 3's tones, so text keeps its contrast whatever the art is.
+ */
+:root {
+  --seed: var(--dynamic-accent, #6750a4);
+
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.46) min(c, 0.16) h),
+    oklch(from var(--seed) max(l, 0.82) min(c, 0.11) h)
+  );
+
+  /* surface, surface container and surface container low */
+  --background: light-dark(
+    oklch(from var(--seed) 0.985 min(c, 0.008) h),
+    oklch(from var(--seed) 0.185 min(c, 0.012) h)
+  );
+  --background2: light-dark(
+    oklch(from var(--seed) 0.94 min(c, 0.022) h),
+    oklch(from var(--seed) 0.27 min(c, 0.02) h)
+  );
+  --background3: light-dark(
+    oklch(from var(--seed) 0.96 min(c, 0.016) h),
+    oklch(from var(--seed) 0.235 min(c, 0.016) h)
+  );
+  --headerbar-bg: var(--background2);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background3);
+
+  /* on surface, and outline variant */
+  --text-color: light-dark(
+    oklch(from var(--seed) 0.22 min(c, 0.015) h),
+    oklch(from var(--seed) 0.92 min(c, 0.01) h)
+  );
+  --border-colour: light-dark(
+    oklch(from var(--seed) 0.85 min(c, 0.02) h),
+    oklch(from var(--seed) 0.38 min(c, 0.02) h)
+  );
+  --dim-opacity: 0.72;
+
+  /* tonal buttons, and the pill of the chosen tab */
+  --button-bg: color-mix(in srgb, var(--primary) 16%, transparent);
+  --button-hover-bg: color-mix(in srgb, var(--primary) 21%, transparent);
+  --button-active-bg: color-mix(in srgb, var(--primary) 26%, transparent);
+  --hover-bg: color-mix(in srgb, var(--primary) 9%, transparent);
+  --active-bg: color-mix(in srgb, var(--primary) 22%, transparent);
+  --focus-ring: color-mix(in srgb, var(--primary) 85%, transparent);
+
+  /* surfaces differ in tone, not by a shadow or a line */
+  --card-shadow: 0 0 transparent;
+  --headerbar-shade: transparent;
+  --headerbar-soft-shade: transparent;
+  --sidebar-shade: transparent;
+
+  /* no blur: a scrim behind dialogs, and a header in the tone of the seed */
+  --frosted-glass: 0;
+  --backdrop-greyscale: 0;
+  --album-header-art: 0;
+
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 16px;
+  --radius-button: 1.25rem;
+  --radius-dialog: 28px;
+
+  --font: 'Google Sans', 'Roboto Flex', Roboto, system-ui, sans-serif;
+
+  --error-bg: light-dark(#ba1a1a, #93000a);
+  --error-color: light-dark(#ba1a1a, #ffb4ab);
+}

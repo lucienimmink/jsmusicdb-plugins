@@ -16,6 +16,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "pnpm run validate && pnpm run test && pnpm run format:check",
+    "check-skin": "node scripts/skins.mjs",
     "dev": "node scripts/dev.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

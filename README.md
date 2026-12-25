@@ -24,13 +24,17 @@ under Preferences › Plugins. The link to one plugin stays the same:
 
 | Plugin                                          | What it shows you                                                                                                                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [aqua](plugins/aqua/)                           | A skin after macOS: only CSS, with light and dark in one stylesheet                                                                                                            |
 | [aurora](plugins/aurora/)                       | A visualizer on Now playing: a small canvas that CSS makes large, with colours made from the accent colour                                                                     |
 | [beat-ripples](plugins/beat-ripples/)           | A visualizer on Now playing that finds the beat in the bass, and comes to rest by itself                                                                                       |
 | [biography](plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                                     |
+| [breeze](plugins/breeze/)                       | A skin after KDE Plasma, with cool greys and thin frames                                                                                                                       |
+| [fluent](plugins/fluent/)                       | A skin after Windows 11, with a background that takes a little of the accent colour                                                                                            |
 | [history](plugins/history/)                     | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
 | [loudness](plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
 | [lyrics](plugins/lyrics/)                       | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element                                                   |
 | [manual-scrobbling](plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
+| [material-you](plugins/material-you/)           | A skin after Google's Material You: every surface is made from the colour of the album art, in CSS                                                                             |
 | [missing-albums](plugins/missing-albums/)       | An artist page button that opens a dialog, MusicBrainz through the host, comparing a discography with the collection, a cache in storage, settings, tests                      |
 | [note-wheel](plugins/note-wheel/)               | A visualizer on Now playing, in SVG and CSS, that finds the notes in the frequencies of the music                                                                              |
 | [oscilloscope](plugins/oscilloscope/)           | A visualizer on Now playing, drawn on a canvas from the samples of the music                                                                                                   |
@@ -292,6 +296,23 @@ To test elements as well, [test/dom.mjs](test/dom.mjs) gives the fake host
 the real Lit and a DOM; see
 [test/history-page.test.mjs](test/history-page.test.mjs). Try the
 plugin in the app as well, with `pnpm dev`.
+
+## Checking a skin
+
+A skin must stay readable, whoever makes it. `pnpm check`, and so CI and a
+release, checks every plugin that adds one: it may only set custom properties
+in one `:root` rule, without addresses of other servers, and must meet WCAG 2.2
+AA in light and dark. Text, dimmed text and the accent need a contrast of 4.5,
+the focus ring 3, also with the accents that album art gives.
+
+```sh
+pnpm check-skin path/to/skin.css
+```
+
+It needs Chrome or Chromium (`CHROME_PATH` says which), as a browser works out
+the colours; see [scripts/skins.mjs](scripts/skins.mjs). It puts the skin over
+`test/jsmusicdb-base.css`, a copy of JSMusicDB's `src/styles/base.css`. A test
+says so when the copy is behind a JSMusicDB checkout next to this repository.
 
 ## Releasing
 

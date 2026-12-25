@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import {
+  pluginFiles,
+  pluginFolders,
+  pluginsDir,
+  readManifest,
+  root,
+} from '../scripts/plugins.mjs';
+import { BASE, ruleProblems, skinProblems } from '../scripts/skins.mjs';
+import { fakeHost } from './fake-host.mjs';
+
+/** Whether any of a plugin's scripts adds a skin. */
+const hasSkins = async folder => {
+  for (const file of await pluginFiles(folder)) {
+    if (!file.endsWith('.js')) continue;
+    const code = await readFile(path.join(pluginsDir, folder, file), 'utf8');
+    if (/\bskins\b/.test(code)) return true;
+  }
+  return false;
+};
+
+// every plugin with a skin, so a new one is checked without being listed here
+for (const folder of await pluginFolders()) {
+  if (!(await hasSkins(folder))) continue;
+  describe(`${folder}'s skins`, { concurrency: true }, async () => {
+    const { entry } = await readManifest(folder);
+    const file = path.join(pluginsDir, folder, entry);
+    const { activate } = await import(pathToFileURL(file).href);
+    const host = fakeHost();
+    await activate(host);
+    const skins = Object.entries(host.calls.skins);
+
+    it('are there once it is on', () => assert.ok(skins.length));
+    for (const [id, { title, stylesheet }] of skins) {
+      it(`${id} only sets custom properties, and stays readable`, async () => {
+        assert.ok(title, 'a title');
+        const css = path.join(pluginsDir, folder, stylesheet);
+        assert.deepEqual(await skinProblems(await readFile(css, 'utf8')), []);
+      });
+    }
+  });
+}
+
+describe('the check of a skin', { concurrency: true }, () => {
+  it('takes one :root rule with custom properties', () => {
+    assert.deepEqual(
+      ruleProblems('/* a */ :root { --primary: red; --frosted-glass: 0; }'),
+      [],
+    );
+    for (const css of [
+      'body { display: none; }',
+      ':root { --primary: red; } a { color: red; }',
+      '@import "https://example.com/a.css"; :root { --primary: red; }',
+      ':root { color: red; }',
+      ':root { --primary: red !important; }',
+      ':root { --card-shadow: url(https://example.com/a.png); }',
+      ':root { --motion: 2s; }',
+      ':root { --frosted-glass: 0.5; }',
+    ]) {
+      assert.ok(ruleProblems(css).length, css);
+    }
+  });
+
+  it('finds text that is hard to read, in the theme that has it', async () => {
+    const problems = await skinProblems(
+      ':root { --dim-opacity: 0.8; --focus-ring: var(--text-color); --text-color: light-dark(#999, #fff); }',
+    );
+    assert.ok(problems.some(p => p.startsWith('light: --text-color on')));
+    assert.ok(!problems.some(p => p.startsWith('dark: --text-color on')));
+  });
+
+  it('finds an accent that only some album art gives', async () => {
+    const problems = await skinProblems(
+      ':root { --dim-opacity: 0.8; --focus-ring: var(--text-color); --primary: var(--dynamic-accent, light-dark(#00f, #aaf)); }',
+    );
+    assert.ok(problems.some(p => /--primary on .*\(accent /.test(p)));
+  });
+
+  it('wants surfaces that hide what is under them', async () => {
+    const problems = await skinProblems(':root { --background: #fff8; }');
+    assert.match(problems.join(), /see-through/);
+  });
+
+  const app = path.join(root, '..', 'JSMusicDB', 'src', 'styles', 'base.css');
+  it(
+    'goes over the styles the app has now',
+    { skip: !existsSync(app) && 'no JSMusicDB checkout next to this one' },
+    async () => {
+      assert.equal(
+        await readFile(BASE, 'utf8'),
+        await readFile(app, 'utf8'),
+        `copy ${app} to ${BASE}`,
+      );
+    },
+  );
+});

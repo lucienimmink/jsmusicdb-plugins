@@ -1,0 +1,58 @@
+/*
+ * After macOS: grouped white panels on a light grey window, hairlines rather
+ * than outlines, soft shadows for what floats, and capsules for controls. The
+ * accent is the album art's, or the blue of macOS.
+ */
+:root {
+  --primary: var(--dynamic-primary, light-dark(#0064d2, #5eb0ff));
+
+  /* window, sidebar and grouped content */
+  --background: light-dark(#f5f5f7, #1e1e1e);
+  --background2: light-dark(#e8e8ed, #2d2d2f);
+  --background3: light-dark(#ffffff, #2a2a2c);
+  --headerbar-bg: light-dark(#fbfbfd, #29292b);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: light-dark(#f0f0f3, #252527);
+
+  --text-color: light-dark(#1d1d1f, #f5f5f7);
+  --border-colour: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 11%));
+  --dim-opacity: 0.65;
+
+  --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 7%));
+  --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 15%));
+  --button-bg: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 11%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 9%), rgb(255 255 255 / 15%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 20%));
+
+  --card-shadow:
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%)),
+    0 1px 2px rgb(0 0 0 / 4%);
+  --dialog-shadow:
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 18%), rgb(255 255 255 / 16%)),
+    0 20px 50px light-dark(rgb(0 0 0 / 22%), rgb(0 0 0 / 50%));
+  --headerbar-shade: light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 45%));
+  --headerbar-soft-shade: transparent;
+
+  /* vibrancy, and the art shows through */
+  --frosted-glass: 1;
+  --backdrop-greyscale: 0;
+  --album-header-art: 1;
+
+  /* glass: more blur and more colour through it */
+  --panel-info-filter: blur(30px) saturate(1.8);
+
+  --focus-ring: color-mix(in srgb, var(--primary) 80%, transparent);
+
+  --radius-small: 6px;
+  --radius-medium: 10px;
+  --radius-large: 14px;
+  --radius-button: 1.25rem;
+  --radius-dialog: 20px;
+
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter,
+    system-ui, sans-serif;
+
+  --error-bg: light-dark(#d70015, #c9252d);
+  --error-color: light-dark(#c80014, #ff6961);
+}

@@ -705,6 +705,7 @@ const takeShot = async (shot, theme, size, routes) => {
     letterBar: false,
     smallArt: false,
     visual: false,
+    skin: '',
     ...shot.settings,
   })) {
     await setSetting(setting, value);
