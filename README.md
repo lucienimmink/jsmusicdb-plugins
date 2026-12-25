@@ -14,6 +14,12 @@ The full plugin API is described in
 in the JSMusicDB repository. This README is the hands-on part: how to make a
 plugin in this repository, try it and ship it.
 
+## Download
+
+[Get the zips](https://github.com/lucienimmink/jsmusicdb-plugins/releases/latest) of the newest versions, and upload them in JSMusicDB,
+under Preferences › Plugins. The link to one plugin stays the same:
+`https://github.com/lucienimmink/jsmusicdb-plugins/releases/latest/download/{id}.zip`.
+
 ## The plugins
 
 | Plugin                                          | What it shows you                                                                                                                                                              |
@@ -63,6 +69,7 @@ In a clone made without it, run `git submodule update --init` first.
 | `pnpm check`            | `validate` and a Prettier check: what CI runs                         |
 | `pnpm format`           | Formats everything with Prettier                                      |
 | `pnpm schema`           | Writes `schema/plugin.schema.json` for your editor, from `api-spec/`  |
+| `pnpm release`          | Publishes new versions on GitHub; the release workflow runs it        |
 | `pnpm screenshots [id]` | Takes the screenshots in the plugins' READMEs, in a running JSMusicDB |
 
 Without an `id`, `validate`, `build` and `screenshots` work on every plugin.
@@ -292,17 +299,16 @@ Every push and pull request runs [CI](.github/workflows/ci.yml): it
 validates, checks formatting, builds every plugin and keeps the zips as a
 workflow artifact.
 
-To publish a version, bump `version` in its `plugin.json`, merge, and push a
-tag named `{id}@{version}`:
+To publish a version, bump `version` in its `plugin.json` and push to `main`.
+The [release workflow](.github/workflows/release.yml) finds the versions that
+have no release yet ([scripts/release.mjs](scripts/release.mjs)). For each it:
 
-```sh
-git tag starter@1.4.0
-git push origin starter@1.4.0
-```
+- makes a release named `{id}@{version}`, with the zip,
+- replaces `{id}.zip` in the [downloads](https://github.com/lucienimmink/jsmusicdb-plugins/releases/latest), which always have the newest
+  version of every plugin.
 
-The [release workflow](.github/workflows/release.yml) checks the tag
-against `plugin.json`, builds that one plugin and attaches its zip to a
-GitHub release.
+A change without a new version is not published. `pnpm release --dry-run` says
+what is new; it needs the [GitHub CLI](https://cli.github.com).
 
 ## The API spec
 
