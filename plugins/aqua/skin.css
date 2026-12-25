@@ -37,7 +37,6 @@
   --frosted-glass: 1;
   --backdrop-greyscale: 0;
   --album-header-art: 1;
-  --title-gradient: 0;
 
   /* glass: more blur and more colour through it */
   --panel-info-filter: blur(30px) saturate(1.8);

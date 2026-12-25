@@ -1,6 +1,6 @@
 # Mint-Y
 
-A skin for JSMusicDB after Cinnamon on Linux Mint: cool greys and a green accent. The accent is that of the album art, or the theme's own without it.
+A skin for JSMusicDB after Cinnamon on Linux Mint: cool greys and an aqua accent. The accent is that of the album art, or the theme's own without it.
 
 <table>
   <tr>
