@@ -1,8 +1,9 @@
 const FLUENT = { key: 'fluent/fluent', name: 'Fluent' };
 const AQUA = { key: 'aqua/aqua', name: 'Aqua' };
 const MATERIAL_YOU = { key: 'material-you/material-you', name: 'Material You' };
-/** By desktop, as in the setting; GNOME has JSMusicDB's own look. */
+/** By desktop, as in the setting. */
 const LINUX = {
+  GNOME: { key: 'adwaita/adwaita', name: 'Adwaita' },
   Ubuntu: { key: 'yaru/yaru', name: 'Yaru' },
   'KDE Plasma': { key: 'breeze/breeze', name: 'Breeze' },
   Cinnamon: { key: 'mint-y/mint-y', name: 'Mint-Y' },

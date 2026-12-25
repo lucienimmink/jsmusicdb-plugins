@@ -24,6 +24,7 @@ under Preferences › Plugins. The link to one plugin stays the same:
 
 | Plugin                                          | What it shows you                                                                                                                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [adwaita](plugins/adwaita/)                     | A skin after GNOME's libadwaita, with solid surfaces, round corners and a blue accent                                                                                          |
 | [aqua](plugins/aqua/)                           | A skin after macOS: only CSS, with light and dark in one stylesheet                                                                                                            |
 | [aurora](plugins/aurora/)                       | A visualizer on Now playing: a small canvas that CSS makes large, with colours made from the accent colour                                                                     |
 | [beat-ripples](plugins/beat-ripples/)           | A visualizer on Now playing that finds the beat in the bass, and comes to rest by itself                                                                                       |

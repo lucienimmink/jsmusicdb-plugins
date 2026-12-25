@@ -1,0 +1,11 @@
+{
+  "id": "adwaita",
+  "name": "Adwaita",
+  "version": "1.0.0",
+  "description": "A skin after GNOME's libadwaita: solid surfaces, round corners and a blue accent. Choose it in Preferences › Appearance.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/adwaita",
+  "jsmusicdb": "^5.6",
+  "entry": "index.js",
+  "icon": "icon.svg"
+}

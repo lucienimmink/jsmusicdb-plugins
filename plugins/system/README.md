@@ -22,7 +22,7 @@ own: it chooses one of the other skins.
 | macOS, iOS, iPadOS | [Aqua](../aqua/)                      |
 | Android, ChromeOS  | [Material You](../material-you/)      |
 | Linux              | By desktop: see [Settings](#settings) |
-| Anything else      | _Adwaita_                             |
+| Anything else      | _Default_, the app's own look         |
 
 Install the skins for the systems you use as well, and turn them on. When the
 one for your system is missing, JSMusicDB says so in a toast and has its own
@@ -36,13 +36,13 @@ JSMusicDB 5.7 or later.
 **Linux desktop**: a browser does not say which one you have. Only shown on
 Linux.
 
-| Desktop         | Skin                          |
-| --------------- | ----------------------------- |
-| GNOME (default) | _Adwaita_, the app's own look |
-| Ubuntu          | [Yaru](../yaru/)              |
-| KDE Plasma      | [Breeze](../breeze/)          |
-| Cinnamon        | [Mint-Y](../mint-y/)          |
-| Xfce            | [Greybird](../greybird/)      |
-| MATE            | [Menta](../menta/)            |
-| Pantheon        | [elementary](../elementary/)  |
-| COSMIC          | [COSMIC](../cosmic/)          |
+| Desktop         | Skin                         |
+| --------------- | ---------------------------- |
+| GNOME (default) | [Adwaita](../adwaita/)       |
+| Ubuntu          | [Yaru](../yaru/)             |
+| KDE Plasma      | [Breeze](../breeze/)         |
+| Cinnamon        | [Mint-Y](../mint-y/)         |
+| Xfce            | [Greybird](../greybird/)     |
+| MATE            | [Menta](../menta/)           |
+| Pantheon        | [elementary](../elementary/) |
+| COSMIC          | [COSMIC](../cosmic/)         |

@@ -28,16 +28,15 @@ describe('system', () => {
     assert.equal(systemOf(undefined), 'other');
   });
 
-  it('has the own look on GNOME and Breeze on KDE', () => {
-    assert.equal(skinFor('linux', 'GNOME'), null);
+  it('has Adwaita on GNOME and Breeze on KDE', () => {
+    assert.equal(skinFor('linux', 'GNOME').key, 'adwaita/adwaita');
     assert.equal(skinFor('linux', 'KDE Plasma').key, 'breeze/breeze');
     assert.equal(skinFor('other'), null);
   });
 
   it('only names skins that this repository has', async () => {
     const { contributes } = await readManifest('system');
-    const [gnome, ...desktops] = contributes.settings[0].options;
-    assert.equal(skinFor('linux', gnome), null);
+    const desktops = contributes.settings[0].options;
     for (const uses of [
       ...['windows', 'apple', 'android', 'chromeos'].map(name => skinFor(name)),
       ...desktops.map(desktop => skinFor('linux', desktop)),

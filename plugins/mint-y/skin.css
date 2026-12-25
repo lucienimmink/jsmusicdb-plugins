@@ -1,8 +1,8 @@
 /*
- * Linux Mint's look on Cinnamon, which is close to Adwaita: mostly other
- * colours. The shapes, the shadows and the frosted glass stay the app's own.
- * The accent is the album art's or Mint's green, made dark or light enough to
- * read on these surfaces.
+ * Linux Mint's look on Cinnamon, which is close to the app's own look: mostly
+ * other colours. The shapes, the shadows, the frosted glass and the gradient
+ * in an album's title stay the app's own. The accent is the album art's or
+ * Mint's green, made dark or light enough to read on these surfaces.
  */
 :root {
   --seed: var(--dynamic-accent, #35a854);
@@ -28,6 +28,8 @@
   --button-hover-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
   --button-active-bg: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 17%));
   --focus-ring: var(--primary);
+
+  --title-gradient: 1;
 
   --error-bg: #b3202c;
   --error-color: light-dark(#b3202c, #ff9490);

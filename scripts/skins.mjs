@@ -27,7 +27,7 @@ const APPS_OWN =
   /^--(dynamic-accent|dynamic-primary|motion|slide-easing|colour-transition|split)$/;
 
 /** What a skin says yes or no to. */
-const SWITCHES = /^--(frosted-glass|backdrop-greyscale|album-header-art)$/;
+const SWITCHES = /^--(frosted-glass|backdrop-greyscale|album-header-art|title-gradient)$/;
 
 /** What is wrong with the way a skin is written. */
 export function ruleProblems(css) {

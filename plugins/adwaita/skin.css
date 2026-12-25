@@ -1,0 +1,31 @@
+/*
+ * GNOME's look, with the values of libadwaita's own stylesheet. JSMusicDB's
+ * look started there and shares its greys; this one leaves out what it added,
+ * the frosted glass and the art behind an album's header, and has the corners
+ * of libadwaita. The accent is the album art's or GNOME's blue, in the
+ * shade that libadwaita gives an accent for text, on light a little darker.
+ */
+:root {
+  --seed: var(--dynamic-accent, #3584e4);
+  --primary: light-dark(
+    oklab(from var(--seed) min(l, 0.47) a b),
+    oklab(from var(--seed) max(l, 0.85) a b)
+  );
+
+  --frosted-glass: 0;
+  --album-header-art: 0;
+  --title-gradient: 0;
+
+  --radius-button: 9px;
+  --radius-dialog: 15px;
+
+  /* stronger than libadwaita's, to stay readable */
+  --dim-opacity: 0.75;
+  --focus-ring: var(--primary);
+
+  --error-bg: light-dark(#e01b24, #c01c28);
+  --error-color: light-dark(
+    oklab(from #e01b24 min(l, 0.5) a b),
+    oklab(from #c01c28 max(l, 0.85) a b)
+  );
+}
