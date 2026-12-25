@@ -1,0 +1,54 @@
+/*
+ * elementary OS' look on Pantheon: bright surfaces under a silver title bar,
+ * and shadows rather than lines.
+ * The accent is the album art's or the theme's own, made dark or light enough
+ * to read on these surfaces.
+ */
+:root {
+  --seed: var(--dynamic-accent, #3689e6);
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.44) min(c, 0.18) h),
+    oklch(from var(--seed) max(l, 0.82) min(c, 0.16) h)
+  );
+
+  --background: light-dark(#fafafa, #333333);
+  --background2: light-dark(#f0f0f0, #303030);
+  --background3: light-dark(#ffffff, #393939);
+  --headerbar-bg: light-dark(#dfdfdf, #252525);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(#333333, #ffffff);
+  --border-colour: light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 45%));
+  --dim-opacity: 0.8;
+
+  --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
+  --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-bg: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 17%));
+  --focus-ring: var(--primary);
+
+  --card-shadow:
+    0 1px 3px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 42%)),
+    0 1px 2px light-dark(rgb(0 0 0 / 24%), rgb(0 0 0 / 44%));
+  --dialog-shadow:
+    0 0 0 1px var(--border-colour),
+    0 10px 32px light-dark(rgb(0 0 0 / 25%), rgb(0 0 0 / 50%));
+  --headerbar-shade: var(--border-colour);
+  --headerbar-soft-shade: transparent;
+
+  --frosted-glass: 0;
+  --backdrop-greyscale: 0;
+  --album-header-art: 1;
+
+  --radius-small: 4px;
+  --radius-medium: 6px;
+  --radius-large: 9px;
+  --radius-button: 4px;
+
+  --font: Inter, system-ui, sans-serif;
+
+  --error-bg: #b3202c;
+  --error-color: light-dark(#a10705, #ff9a91);
+}

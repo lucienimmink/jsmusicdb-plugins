@@ -26,7 +26,11 @@ for (const folder of await pluginFolders()) {
     const skins = Object.entries(host.calls.skins);
 
     it('are there once it is on', () => assert.ok(skins.length));
-    for (const [id, { title, stylesheet }] of skins) {
+    for (const [id, { title, stylesheet, uses }] of skins) {
+      if (uses !== undefined) {
+        it(`${id} uses another skin`, () => assert.ok(title, 'a title'));
+        continue;
+      }
       it(`${id} only sets custom properties, and stays readable`, async () => {
         assert.ok(title, 'a title');
         const css = path.join(pluginsDir, folder, stylesheet);

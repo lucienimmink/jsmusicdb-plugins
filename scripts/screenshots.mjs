@@ -706,6 +706,7 @@ const takeShot = async (shot, theme, size, routes) => {
     smallArt: false,
     visual: false,
     skin: '',
+    dynamicTheme: true,
     ...shot.settings,
   })) {
     await setSetting(setting, value);

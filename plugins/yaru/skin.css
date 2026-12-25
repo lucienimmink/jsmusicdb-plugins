@@ -1,0 +1,48 @@
+/*
+ * Ubuntu's look on GNOME: light, flat surfaces and a dark theme in neutral
+ * greys.
+ * The accent is the album art's or Ubuntu's orange, made dark or light enough
+ * to read on these surfaces.
+ */
+:root {
+  --primary: var(--dynamic-primary, light-dark(#b5400f, #f98e66));
+
+  --background: light-dark(#fafafa, #2c2c2c);
+  --background2: light-dark(#ebebeb, #363636);
+  --background3: light-dark(#ffffff, #272727);
+  --headerbar-bg: light-dark(#ffffff, #252525);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(#3d3d3d, #f7f7f7);
+  --border-colour: light-dark(#cccccc, #131313);
+  --dim-opacity: 0.75;
+
+  --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
+  --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-bg: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 17%));
+  --focus-ring: var(--primary);
+
+  --card-shadow: 0 0 0 1px var(--border-colour);
+  --dialog-shadow:
+    0 0 0 1px var(--border-colour),
+    0 10px 32px light-dark(rgb(0 0 0 / 25%), rgb(0 0 0 / 50%));
+  --headerbar-shade: var(--border-colour);
+  --headerbar-soft-shade: transparent;
+
+  --frosted-glass: 0;
+  --backdrop-greyscale: 0;
+  --album-header-art: 1;
+
+  --radius-small: 6px;
+  --radius-medium: 9px;
+  --radius-large: 12px;
+  --radius-button: 6px;
+
+  --font: 'Ubuntu Sans', Ubuntu, system-ui, sans-serif;
+
+  --error-bg: #b3202c;
+  --error-color: light-dark(#b8112b, #ff8a94);
+}

@@ -1,0 +1,52 @@
+/*
+ * System76's COSMIC: one calm grey per theme, containers a shade lighter,
+ * round shapes and teal.
+ * The accent is the album art's or the theme's own, made dark or light enough
+ * to read on these surfaces.
+ */
+:root {
+  --seed: var(--dynamic-accent, #63d0df);
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.4) min(c, 0.18) h),
+    oklch(from var(--seed) max(l, 0.8) min(c, 0.16) h)
+  );
+
+  --background: light-dark(#d7d7d7, #1b1b1b);
+  --background2: light-dark(#dedede, #222222);
+  --background3: light-dark(#e4e4e4, #262626);
+  --headerbar-bg: light-dark(#d7d7d7, #1b1b1b);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(#161616, #dedede);
+  --border-colour: light-dark(#bebebe, #484848);
+  --dim-opacity: 0.8;
+
+  --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
+  --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-bg: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 17%));
+  --focus-ring: var(--primary);
+
+  --card-shadow: 0 0 transparent;
+  --dialog-shadow:
+    0 0 0 1px var(--border-colour),
+    0 10px 32px light-dark(rgb(0 0 0 / 25%), rgb(0 0 0 / 50%));
+  --headerbar-shade: var(--border-colour);
+  --headerbar-soft-shade: transparent;
+
+  --frosted-glass: 0;
+  --backdrop-greyscale: 0;
+  --album-header-art: 1;
+
+  --radius-small: 8px;
+  --radius-medium: 8px;
+  --radius-large: 16px;
+  --radius-button: 1.25rem;
+
+  --font: 'Open Sans', system-ui, sans-serif;
+
+  --error-bg: #b3202c;
+  --error-color: light-dark(#78292e, #fda1a0);
+}

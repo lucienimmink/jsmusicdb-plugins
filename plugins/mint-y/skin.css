@@ -1,0 +1,34 @@
+/*
+ * Linux Mint's look on Cinnamon, which is close to Adwaita: mostly other
+ * colours. The shapes, the shadows and the frosted glass stay the app's own.
+ * The accent is the album art's or Mint's green, made dark or light enough to
+ * read on these surfaces.
+ */
+:root {
+  --seed: var(--dynamic-accent, #35a854);
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.45) min(c, 0.18) h),
+    oklch(from var(--seed) max(l, 0.8) min(c, 0.16) h)
+  );
+
+  --background: light-dark(#f8f8f9, #2e2e33);
+  --background2: light-dark(#ebebed, #222226);
+  --background3: light-dark(#ffffff, #333339);
+  --headerbar-bg: light-dark(#ebebed, #222226);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(#303030, #dadada);
+  --border-colour: light-dark(#cacacf, #1f1f23);
+  --dim-opacity: 0.75;
+
+  --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
+  --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-bg: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 17%));
+  --focus-ring: var(--primary);
+
+  --error-bg: #b3202c;
+  --error-color: light-dark(#b3202c, #ff9490);
+}

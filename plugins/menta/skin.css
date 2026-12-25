@@ -1,0 +1,52 @@
+/*
+ * MATE's own look: grey windows, lighter views and a soft green. Menta has no
+ * dark theme, so the dark colours are made to go with it.
+ * The accent is the album art's or the theme's own, made dark or light enough
+ * to read on these surfaces.
+ */
+:root {
+  --seed: var(--dynamic-accent, #accd8a);
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.39) min(c, 0.18) h),
+    oklch(from var(--seed) max(l, 0.84) min(c, 0.16) h)
+  );
+
+  --background: light-dark(#d4d4d4, #3a3a3a);
+  --background2: light-dark(#cacaca, #323232);
+  --background3: light-dark(#f7f7f7, #2c2c2c);
+  --headerbar-bg: light-dark(#d4d4d4, #323232);
+  --sidebar-bg: var(--background2);
+  --secondary-sidebar-bg: var(--background);
+
+  --text-color: light-dark(#2c2c2c, #eeeeee);
+  --border-colour: light-dark(#aeaeae, #1e1e1e);
+  --dim-opacity: 0.88;
+
+  --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
+  --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-bg: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%));
+  --button-hover-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --button-active-bg: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 17%));
+  --focus-ring: var(--primary);
+
+  --card-shadow: 0 0 0 1px var(--border-colour);
+  --dialog-shadow:
+    0 0 0 1px var(--border-colour),
+    0 10px 32px light-dark(rgb(0 0 0 / 25%), rgb(0 0 0 / 50%));
+  --headerbar-shade: var(--border-colour);
+  --headerbar-soft-shade: transparent;
+
+  --frosted-glass: 0;
+  --backdrop-greyscale: 0;
+  --album-header-art: 0;
+
+  --radius-small: 3px;
+  --radius-medium: 4px;
+  --radius-large: 4px;
+  --radius-button: 3px;
+
+  --font: Cantarell, 'Noto Sans', system-ui, sans-serif;
+
+  --error-bg: #b3202c;
+  --error-color: light-dark(#8f0000, #ffa8a0);
+}

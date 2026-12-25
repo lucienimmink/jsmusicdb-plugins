@@ -1,0 +1,11 @@
+{
+  "id": "cosmic",
+  "name": "COSMIC",
+  "version": "1.0.0",
+  "description": "A skin after COSMIC on Pop!_OS: calm greys, round shapes and a teal accent. Choose it in Preferences › Appearance.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/cosmic",
+  "jsmusicdb": "^5.6",
+  "entry": "index.js",
+  "icon": "icon.svg"
+}
