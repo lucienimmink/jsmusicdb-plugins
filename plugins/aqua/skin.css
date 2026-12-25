@@ -57,8 +57,8 @@
   --tooltip-color: var(--text-color);
 
   --font:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter,
-    system-ui, sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', Inter,
+    'Helvetica Neue', system-ui, sans-serif;
 
   --error-bg: light-dark(#d70015, #c9252d);
   --error-color: light-dark(#c80014, #ff6961);

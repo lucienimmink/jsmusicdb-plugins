@@ -31,4 +31,6 @@
 
   --error-bg: #b3202c;
   --error-color: light-dark(#b3202c, #ff9490);
+
+  --font: Ubuntu, 'Ubuntu Sans', 'Noto Sans', system-ui, sans-serif;
 }

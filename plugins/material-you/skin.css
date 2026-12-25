@@ -103,7 +103,9 @@
   --tooltip-bg: var(--toast-bg);
   --tooltip-color: var(--toast-color);
 
-  --font: 'Google Sans', 'Roboto Flex', Roboto, system-ui, sans-serif;
+  --font:
+    'Google Sans Flex', 'Google Sans', 'Roboto Flex', Roboto, system-ui,
+    sans-serif;
 
   --error-bg: light-dark(#ba1a1a, #93000a);
   --error-color: light-dark(#ba1a1a, #ffb4ab);

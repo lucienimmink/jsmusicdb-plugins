@@ -1,7 +1,7 @@
 {
   "id": "aqua",
   "name": "Aqua",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A skin after macOS: the system font, white panels on grey, soft shadows and pill-shaped buttons. Choose it in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/aqua",

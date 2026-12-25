@@ -52,7 +52,7 @@
   --strong-weight: 600;
   --button-border: var(--border-colour);
 
-  --font: Inter, system-ui, sans-serif;
+  --font: Inter, 'Open Sans', system-ui, sans-serif;
 
   --error-bg: #b3202c;
   --error-color: light-dark(#a10705, #ff9a91);

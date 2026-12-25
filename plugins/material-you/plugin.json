@@ -1,7 +1,7 @@
 {
   "id": "material-you",
   "name": "Material You",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A skin after Google's Material You: surfaces tinted with the colour of the album art, round buttons and large corners. Choose it in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/material-you",

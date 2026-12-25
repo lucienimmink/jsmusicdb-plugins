@@ -71,7 +71,8 @@
   --tooltip-color: var(--text-color);
 
   --font:
-    'Segoe UI Variable Text', 'Segoe UI', 'Selawik', system-ui, sans-serif;
+    'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', Selawik,
+    system-ui, sans-serif;
 
   --error-bg: #c42b1c;
   --error-color: light-dark(#c42b1c, #ff99a4);
