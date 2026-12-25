@@ -67,7 +67,7 @@ In a clone made without it, run `git submodule update --init` first.
 | Command                 | What it does                                                          |
 | ----------------------- | --------------------------------------------------------------------- |
 | `pnpm validate [id]`    | Checks plugins the way the server does on upload, and a little more   |
-| `pnpm build [id]`       | Writes `dist/{id}-{version}.zip`, ready to upload                     |
+| `pnpm build [id]`       | Writes `dist/{type}/{id}-{version}.zip`, ready to upload              |
 | `pnpm dev <id>`         | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load   |
 | `pnpm test`             | Runs the plugins' tests in [test/](test/)                             |
 | `pnpm check`            | `validate` and a Prettier check: what CI runs                         |
@@ -77,6 +77,9 @@ In a clone made without it, run `git submodule update --init` first.
 | `pnpm screenshots [id]` | Takes the screenshots in the plugins' READMEs, in a running JSMusicDB |
 
 Without an `id`, `validate`, `build` and `screenshots` work on every plugin.
+
+`build` groups the zips by type: `dist/skins/`, `dist/visualizers/` and
+`dist/other/`. It works out the type from what the plugin adds.
 
 ## Your first plugin, step by step
 
@@ -205,7 +208,7 @@ element.
 pnpm build my-plugin
 ```
 
-writes `dist/my-plugin-1.0.0.zip`. A plugin manager on the server uploads
+writes `dist/other/my-plugin-1.0.0.zip`. A plugin manager on the server uploads
 it in Preferences › Plugins. A new plugin starts turned off, so turn it on
 there for everyone.
 

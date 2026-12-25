@@ -18,7 +18,7 @@ import { copyFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { pluginFolders, readManifest, root } from './plugins.mjs';
+import { pluginFolders, readManifest, root, zipPath } from './plugins.mjs';
 
 const DOWNLOADS = 'downloads';
 const dryRun = process.argv.includes('--dry-run');
@@ -75,7 +75,7 @@ if (!releases.has(DOWNLOADS)) {
 const folder = await mkdtemp(path.join(tmpdir(), 'plugins-'));
 try {
   for (const { id, name, version, description, tag } of fresh) {
-    const zip = path.join(root, 'dist', `${id}-${version}.zip`);
+    const zip = await zipPath(id);
     const newest = path.join(folder, `${id}.zip`);
     await copyFile(zip, newest);
     await gh('release', 'upload', DOWNLOADS, newest, '--clobber');

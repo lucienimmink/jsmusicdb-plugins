@@ -63,3 +63,27 @@ export async function pluginFiles(folder) {
     )
     .sort();
 }
+
+/** Whether any of a plugin's scripts adds a skin: plugin.json does not say. */
+export async function addsSkin(folder) {
+  for (const file of await pluginFiles(folder)) {
+    if (!file.endsWith('.js')) continue;
+    const code = await readFile(path.join(pluginsDir, folder, file), 'utf8');
+    if (/\bskins\b/.test(code)) return true;
+  }
+  return false;
+}
+
+/** What type of plugin it is, which is also its folder in dist/. */
+export async function pluginType(folder) {
+  const { contributes } = await readManifest(folder);
+  if (contributes?.nowPlayingVisualizers?.length) return 'visualizers';
+  return (await addsSkin(folder)) ? 'skins' : 'other';
+}
+
+/** Where `pnpm build` writes a plugin's zip. */
+export async function zipPath(folder) {
+  const { id, version } = await readManifest(folder);
+  const type = await pluginType(folder);
+  return path.join(root, 'dist', type, `${id}-${version}.zip`);
+}

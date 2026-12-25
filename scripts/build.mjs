@@ -4,9 +4,9 @@
  *   pnpm build               every plugin
  *   pnpm build starter       one plugin
  *
- * writes dist/{id}-{version}.zip with plugin.json at the root of the zip,
- * without the files that are for this repository only, such as
- * screenshots.mjs.
+ * writes dist/{type}/{id}-{version}.zip, where the type is skins, visualizers
+ * or other. plugin.json is at the root of the zip, and the files that are for
+ * this repository only, such as screenshots.mjs, are left out.
  * A full build empties dist/ first; building named plugins only removes
  * the older zips of those plugins.
  * Run `pnpm validate` first; CI does.
@@ -20,6 +20,7 @@ import {
   readManifest,
   repositoryFiles,
   root,
+  zipPath,
 } from './plugins.mjs';
 
 const names = process.argv.slice(2);
@@ -28,16 +29,18 @@ if (!names.length) await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
 for (const folder of await pluginFolders(names)) {
-  const { id, version } = await readManifest(folder);
+  const { id } = await readManifest(folder);
   if (names.length) {
-    for (const file of await readdir(dist)) {
-      const rest = file.slice(id.length + 1);
-      if (file.startsWith(`${id}-`) && /^\d.*\.zip$/.test(rest)) {
+    for (const file of await readdir(dist, { recursive: true })) {
+      const name = path.basename(file);
+      const rest = name.slice(id.length + 1);
+      if (name.startsWith(`${id}-`) && /^\d.*\.zip$/.test(rest)) {
         await rm(path.join(dist, file));
       }
     }
   }
-  const target = path.join(dist, `${id}-${version}.zip`);
+  const target = await zipPath(folder);
+  await mkdir(path.dirname(target), { recursive: true });
   await zip(path.join(pluginsDir, folder), target, {
     exclude: repositoryFiles,
   });

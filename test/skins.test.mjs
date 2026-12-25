@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import {
-  pluginFiles,
+  addsSkin,
   pluginFolders,
   pluginsDir,
   readManifest,
@@ -14,19 +14,9 @@ import {
 import { BASE, ruleProblems, skinProblems } from '../scripts/skins.mjs';
 import { fakeHost } from './fake-host.mjs';
 
-/** Whether any of a plugin's scripts adds a skin. */
-const hasSkins = async folder => {
-  for (const file of await pluginFiles(folder)) {
-    if (!file.endsWith('.js')) continue;
-    const code = await readFile(path.join(pluginsDir, folder, file), 'utf8');
-    if (/\bskins\b/.test(code)) return true;
-  }
-  return false;
-};
-
 // every plugin with a skin, so a new one is checked without being listed here
 for (const folder of await pluginFolders()) {
-  if (!(await hasSkins(folder))) continue;
+  if (!(await addsSkin(folder))) continue;
   describe(`${folder}'s skins`, { concurrency: true }, async () => {
     const { entry } = await readManifest(folder);
     const file = path.join(pluginsDir, folder, entry);
