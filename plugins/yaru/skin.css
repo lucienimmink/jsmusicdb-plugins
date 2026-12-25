@@ -41,6 +41,9 @@
   --radius-large: 12px;
   --radius-button: 6px;
 
+  --title-weight: 700;
+  --button-border: var(--border-colour);
+
   --font: 'Ubuntu Sans', Ubuntu, system-ui, sans-serif;
 
   --error-bg: #b3202c;

@@ -33,16 +33,16 @@ JSMusicDB 5.7 or later.
 
 ## Settings
 
-**Linux desktop**: a browser does not say which one you have. Only shown on
+**Skin on Linux**: a browser does not say which desktop you have. Only shown on
 Linux.
 
-| Desktop         | Skin                         |
-| --------------- | ---------------------------- |
-| GNOME (default) | [Adwaita](../adwaita/)       |
-| Ubuntu          | [Yaru](../yaru/)             |
-| KDE Plasma      | [Breeze](../breeze/)         |
-| Cinnamon        | [Mint-Y](../mint-y/)         |
-| Xfce            | [Greybird](../greybird/)     |
-| MATE            | [Menta](../menta/)           |
-| Pantheon        | [elementary](../elementary/) |
-| COSMIC          | [COSMIC](../cosmic/)         |
+| Skin                         | Desktop         |
+| ---------------------------- | --------------- |
+| [Adwaita](../adwaita/)       | GNOME (default) |
+| [Yaru](../yaru/)             | Ubuntu          |
+| [Breeze](../breeze/)         | KDE Plasma      |
+| [Mint-Y](../mint-y/)         | Cinnamon        |
+| [Greybird](../greybird/)     | Xfce            |
+| [Menta](../menta/)           | MATE            |
+| [elementary](../elementary/) | Pantheon        |
+| [COSMIC](../cosmic/)         | COSMIC          |

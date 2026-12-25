@@ -1,7 +1,7 @@
 {
   "id": "elementary",
   "name": "elementary",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A skin after Pantheon on elementary OS: bright surfaces, soft shadows and a blueberry accent. Choose it in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/elementary",

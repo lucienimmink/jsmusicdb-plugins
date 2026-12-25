@@ -64,6 +64,44 @@
   --radius-large: 16px;
   --radius-button: 1.25rem;
   --radius-dialog: 28px;
+  --radius-toast: 8px;
+
+  --title-weight: 500;
+  --strong-weight: 500;
+
+  /* secondary container */
+  --tab-selected-bg: light-dark(
+    oklch(from var(--seed) 0.89 min(c, 0.05) h),
+    oklch(from var(--seed) 0.4 min(c, 0.05) h)
+  );
+  --tab-selected-color: light-dark(
+    oklch(from var(--seed) 0.27 min(c, 0.05) h),
+    oklch(from var(--seed) 0.92 min(c, 0.04) h)
+  );
+
+  /* outlined while it is off */
+  --switch-track: light-dark(
+    oklch(from var(--seed) 0.91 min(c, 0.018) h),
+    oklch(from var(--seed) 0.33 min(c, 0.018) h)
+  );
+  --switch-thumb: light-dark(
+    oklch(from var(--seed) 0.55 min(c, 0.02) h),
+    oklch(from var(--seed) 0.68 min(c, 0.02) h)
+  );
+  --switch-border: var(--switch-thumb);
+  --switch-thumb-on: var(--letter-color);
+
+  /* inverse surface */
+  --toast-bg: light-dark(
+    oklch(from var(--seed) 0.31 min(c, 0.015) h),
+    oklch(from var(--seed) 0.92 min(c, 0.01) h)
+  );
+  --toast-color: light-dark(
+    oklch(from var(--seed) 0.96 min(c, 0.01) h),
+    oklch(from var(--seed) 0.31 min(c, 0.015) h)
+  );
+  --tooltip-bg: var(--toast-bg);
+  --tooltip-color: var(--toast-color);
 
   --font: 'Google Sans', 'Roboto Flex', Roboto, system-ui, sans-serif;
 

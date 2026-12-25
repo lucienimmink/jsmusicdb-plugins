@@ -1,7 +1,7 @@
 {
   "id": "system",
   "name": "System",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A skin that follows your system: Fluent on Windows, Aqua on a Mac or iPhone, Material You on Android. Needs those skins as well. Choose it in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/system",
@@ -13,19 +13,19 @@
       {
         "type": "choice",
         "key": "linux",
-        "title": "Linux desktop",
-        "subtitle": "The browser does not say which one you have",
+        "title": "Skin on Linux",
+        "subtitle": "The browser does not say which desktop you have",
         "options": [
-          "GNOME",
-          "Ubuntu",
-          "KDE Plasma",
-          "Cinnamon",
-          "Xfce",
-          "MATE",
-          "Pantheon",
+          "Adwaita (GNOME)",
+          "Yaru (Ubuntu)",
+          "Breeze (KDE Plasma)",
+          "Mint-Y (Cinnamon)",
+          "Greybird (Xfce)",
+          "Menta (MATE)",
+          "elementary (Pantheon)",
           "COSMIC"
         ],
-        "default": "GNOME"
+        "default": "Adwaita (GNOME)"
       }
     ]
   }

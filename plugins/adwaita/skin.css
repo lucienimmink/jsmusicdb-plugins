@@ -17,6 +17,7 @@
 
   --radius-button: 9px;
   --radius-dialog: 15px;
+  --radius-popover: 15px;
 
   /* stronger than libadwaita's, to stay readable */
   --dim-opacity: 0.75;

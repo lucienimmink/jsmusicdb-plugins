@@ -43,6 +43,16 @@
   --radius-small: 5px;
   --radius-medium: 5px;
   --radius-large: 5px;
+  --radius-toast: 5px;
+
+  --title-weight: 700;
+
+  /* a line around buttons, and notes in the colour of the window */
+  --button-border: var(--border-colour);
+  --toast-bg: light-dark(#eff0f1, #31363b);
+  --toast-color: var(--text-color);
+  --tooltip-bg: var(--toast-bg);
+  --tooltip-color: var(--text-color);
 
   --font: 'Noto Sans', system-ui, sans-serif;
 

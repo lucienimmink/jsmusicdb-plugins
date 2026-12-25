@@ -75,6 +75,30 @@ describe('the check of a skin', { concurrency: true }, () => {
     assert.ok(problems.some(p => /--primary on .*\(accent /.test(p)));
   });
 
+  it('measures the header bar, the tabs, the notes and a switch', async () => {
+    const problems = await skinProblems(`:root {
+      --headerbar-color: var(--headerbar-bg);
+      --tab-selected-color: var(--background);
+      --tab-selected-bg: var(--background);
+      --toast-color: #000;
+      --tooltip-color: #000;
+      --switch-thumb: var(--background3);
+      --switch-track: var(--background3);
+    }`);
+    for (const colour of [
+      '--headerbar-color',
+      '--tab-selected-color',
+      '--toast-color',
+      '--tooltip-color',
+      '--switch-thumb',
+    ]) {
+      assert.ok(
+        problems.some(problem => problem.includes(`${colour} on `)),
+        colour,
+      );
+    }
+  });
+
   it('wants surfaces that hide what is under them', async () => {
     const problems = await skinProblems(':root { --background: #fff8; }');
     assert.match(problems.join(), /see-through/);

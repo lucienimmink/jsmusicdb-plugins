@@ -1,7 +1,7 @@
 const FLUENT = { key: 'fluent/fluent', name: 'Fluent' };
 const AQUA = { key: 'aqua/aqua', name: 'Aqua' };
 const MATERIAL_YOU = { key: 'material-you/material-you', name: 'Material You' };
-/** By desktop, as in the setting. */
+/** By desktop. */
 const LINUX = {
   GNOME: { key: 'adwaita/adwaita', name: 'Adwaita' },
   Ubuntu: { key: 'yaru/yaru', name: 'Yaru' },
@@ -12,6 +12,12 @@ const LINUX = {
   Pantheon: { key: 'elementary/elementary', name: 'elementary' },
   COSMIC: { key: 'cosmic/cosmic', name: 'COSMIC' },
 };
+
+/** What the setting calls a desktop: its skin, by the name of the plugin. */
+export const optionOf = desktop =>
+  LINUX[desktop].name === desktop
+    ? desktop
+    : `${LINUX[desktop].name} (${desktop})`;
 
 /** The system the app runs on, as far as the browser says. */
 export function systemOf({ userAgent = '', userAgentData } = {}) {
@@ -25,7 +31,7 @@ export function systemOf({ userAgent = '', userAgentData } = {}) {
 }
 
 /** The skin for a system; null is JSMusicDB's own look. */
-export function skinFor(system, linuxDesktop) {
+export function skinFor(system, linuxOption) {
   switch (system) {
     case 'android':
     case 'chromeos':
@@ -35,7 +41,11 @@ export function skinFor(system, linuxDesktop) {
     case 'apple':
       return AQUA;
     case 'linux':
-      return LINUX[linuxDesktop] ?? null;
+      return (
+        Object.entries(LINUX).find(([desktop]) =>
+          [optionOf(desktop), desktop].includes(linuxOption),
+        )?.[1] ?? null
+      );
     default:
       return null;
   }
@@ -51,5 +61,10 @@ export function activate(host) {
     });
   define();
   host.settings.on('change', define);
+  // up to 1.1.0 the setting had only the desktop's name
+  const chosen = host.settings.get('linux');
+  if (chosen in LINUX && optionOf(chosen) !== chosen) {
+    void host.settings.set('linux', optionOf(chosen));
+  }
   host.settings.setHidden('linux', system !== 'linux');
 }

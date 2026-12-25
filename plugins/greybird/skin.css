@@ -44,6 +44,13 @@
   --radius-medium: 4px;
   --radius-large: 4px;
   --radius-button: 3px;
+  --radius-control: 3px;
+  --radius-toast: 4px;
+
+  /* lower bars, and lines around square controls */
+  --headerbar-height: 42px;
+  --title-weight: 700;
+  --button-border: var(--border-colour);
 
   --font: 'Noto Sans', system-ui, sans-serif;
 

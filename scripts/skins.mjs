@@ -165,6 +165,30 @@ function measure(base, css) {
           );
         }
       }
+      /** Text on a surface of its own, which may be see-through. */
+      const pair = (colour, fill, under, least = 4.5) => {
+        const filled = shown(`var(${fill})`, under);
+        note(
+          `${colour} on ${fill}`,
+          contrast(shown(`var(${colour})`, filled), filled),
+          least,
+        );
+      };
+      const page = shown('var(--background)');
+      pair('--toast-color', '--toast-bg', page);
+      pair('--tooltip-color', '--tooltip-bg', page);
+      pair('--tab-selected-color', '--tab-selected-bg', page);
+      // the app's own white on a light accent stays as it is
+      if (css.includes('--switch-thumb')) {
+        const card = shown('var(--background3)');
+        pair('--switch-thumb', '--switch-track', card, 3);
+        pair('--switch-thumb-on', '--primary', card, 3);
+      }
+      text.style.color = 'var(--headerbar-color)';
+      const bar = shown('var(--headerbar-bg)');
+      pair('--headerbar-color', '--headerbar-bg', page);
+      pair('--tab-selected-color', '--tab-selected-bg', bar);
+      text.style.color = 'var(--text-color)';
       const primary = shown('var(--primary)');
       note(
         '--letter-color on --primary',

@@ -48,6 +48,13 @@
   --radius-large: 14px;
   --radius-button: 1.25rem;
   --radius-dialog: 20px;
+  --radius-popover: 12px;
+
+  /* lighter headings, and tooltips in the colour of the window */
+  --title-weight: 700;
+  --strong-weight: 600;
+  --tooltip-bg: light-dark(#f0f0f2, #3a3a3c);
+  --tooltip-color: var(--text-color);
 
   --font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter,

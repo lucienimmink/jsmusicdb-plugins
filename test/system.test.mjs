@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { activate, skinFor, systemOf } from '../plugins/system/index.js';
+import {
+  activate,
+  optionOf,
+  skinFor,
+  systemOf,
+} from '../plugins/system/index.js';
 import { pluginsDir, readManifest } from '../scripts/plugins.mjs';
 import { fakeHost } from './fake-host.mjs';
 
@@ -29,8 +34,8 @@ describe('system', () => {
   });
 
   it('has Adwaita on GNOME and Breeze on KDE', () => {
-    assert.equal(skinFor('linux', 'GNOME').key, 'adwaita/adwaita');
-    assert.equal(skinFor('linux', 'KDE Plasma').key, 'breeze/breeze');
+    assert.equal(skinFor('linux', 'Adwaita (GNOME)').key, 'adwaita/adwaita');
+    assert.equal(skinFor('linux', 'Breeze (KDE Plasma)').key, 'breeze/breeze');
     assert.equal(skinFor('other'), null);
   });
 
@@ -51,10 +56,28 @@ describe('system', () => {
   });
 
   it('follows its setting', async () => {
-    const host = fakeHost({ settings: { linux: 'GNOME' } });
+    const host = fakeHost({ settings: { linux: 'Adwaita (GNOME)' } });
     activate(host);
     const before = host.calls.skins.system;
-    await host.settings.set('linux', 'KDE Plasma');
+    await host.settings.set('linux', 'Breeze (KDE Plasma)');
     assert.notEqual(host.calls.skins.system, before);
+  });
+
+  it('has its options by the name of the skin', async () => {
+    const { contributes } = await readManifest('system');
+    for (const option of contributes.settings[0].options) {
+      const { key } = skinFor('linux', option);
+      // as the plugin is called in the list in Preferences
+      const { name } = await readManifest(key.split('/')[0]);
+      assert.equal(option.split(' (')[0], name);
+    }
+  });
+
+  it('keeps a desktop chosen in an earlier version', async () => {
+    const host = fakeHost({ settings: { linux: 'KDE Plasma' } });
+    activate(host);
+    assert.equal(host.settings.get('linux'), optionOf('KDE Plasma'));
+    assert.equal(host.settings.get('linux'), 'Breeze (KDE Plasma)');
+    assert.equal(skinFor('linux', 'KDE Plasma').key, 'breeze/breeze');
   });
 });

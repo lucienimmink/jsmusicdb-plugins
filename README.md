@@ -314,7 +314,9 @@ A skin must stay readable, whoever makes it. `pnpm check`, and so CI and a
 release, checks every plugin that adds one: it may only set custom properties
 in one `:root` rule, without addresses of other servers, and must meet WCAG 2.2
 AA in light and dark. Text, dimmed text and the accent need a contrast of 4.5,
-the focus ring 3, also with the accents that album art gives.
+and so does the text of the header bar, the chosen tab, toasts and tooltips. The
+focus ring and a switch of its own need 3. That is also with the accents that
+album art gives.
 
 ```sh
 pnpm check-skin path/to/skin.css
