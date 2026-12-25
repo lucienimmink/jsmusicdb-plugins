@@ -5,8 +5,12 @@ export const viewStyles = css => css`
     /* the app draws the panel; this is for the focus ring in it */
     border-radius: inherit;
     container-type: size;
+    /* the app's frosted glass lets much of the art through: too much for the
+       dimmed lines, so this layer covers most of it */
+    background: color-mix(in srgb, var(--background2) 80%, transparent);
   }
   :host([data-message]) {
+    background: none;
     height: auto;
     container-type: normal;
   }
@@ -128,5 +132,16 @@ export const viewStyles = css => css`
     justify-content: center;
     gap: 0.5rem 1rem;
     margin: 0;
+  }
+  /* between two tracks the panel stays, and the text in it waits a moment for
+     an answer that is mostly there at once */
+  :host(:not([data-message])) .message {
+    height: 100%;
+    animation: appear 0.2s 0.6s both;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
 `;

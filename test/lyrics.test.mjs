@@ -308,6 +308,26 @@ describe('the overlay', () => {
     assert.equal(view.dataset.message, '');
   });
 
+  it('keeps the panel between the lyrics of two tracks', async () => {
+    let answer;
+    let asked = 0;
+    mock.method(globalThis, 'fetch', () =>
+      asked++
+        ? new Promise(resolve => (answer = resolve))
+        : Promise.resolve(Response.json({ plainLyrics: 'Line' })),
+    );
+    const { host, view } = await open();
+    assert.equal(view.dataset.message, 'loading');
+    await until(() => assert.deepEqual(text(view, '.plain'), ['Line']));
+    host.emitPlayer('track-change', { track: { ...track, title: 'Other' } });
+    await until(() => assert.match(message(view), /Looking for lyrics/));
+    await until(() => assert.ok(answer));
+    assert.equal(view.hasAttribute('data-message'), false);
+    answer(Response.json({ instrumental: true }));
+    await until(() => assert.equal(message(view), 'Instrumental'));
+    assert.equal(view.dataset.message, '');
+  });
+
   it('can try again, and keeps no failure', async () => {
     mock.method(console, 'warn', () => {});
     lrclib(new TypeError('offline'), { plainLyrics: 'Line' });

@@ -46,6 +46,8 @@ export function define(host) {
 
     constructor() {
       super();
+      /** Whether the panel is as large as the art, for lyrics. */
+      this._full = false;
       this._reset();
     }
 
@@ -201,10 +203,17 @@ export function define(host) {
 
     updated() {
       // without lyrics the app keeps its panel as small as the message
-      if (this._state === 'loading') this.dataset.message = 'loading';
-      else if (this._state !== 'found' || this._lyrics.instrumental) {
+      if (this._state === 'loading') {
+        // after another track's lyrics the panel stays as it is, with its
+        // background, so the art does not flash through in between
+        if (!this._full) this.dataset.message = 'loading';
+      } else if (this._state !== 'found' || this._lyrics.instrumental) {
+        this._full = false;
         this.dataset.message = '';
-      } else delete this.dataset.message;
+      } else {
+        this._full = true;
+        delete this.dataset.message;
+      }
       this._center();
     }
 
