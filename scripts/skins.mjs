@@ -22,12 +22,13 @@ import { root } from './plugins.mjs';
 /** A copy of JSMusicDB's src/styles/base.css, which a skin goes over. */
 export const BASE = path.join(root, 'test', 'jsmusicdb-base.css');
 
-/** What stays the app's: the accents of album art and the system, and its motion. */
+/** What stays the app's: the accents of album art and the system, and what it moves by hand. */
 const APPS_OWN =
-  /^--(dynamic-accent|dynamic-primary|system-accent|system-primary|motion|slide-easing|colour-transition|split)$/;
+  /^--(dynamic-accent|dynamic-primary|system-accent|system-primary|colour-transition|split)$/;
 
 /** What a skin says yes or no to. */
-const SWITCHES = /^--(frosted-glass|backdrop-greyscale|album-header-art)$/;
+const SWITCHES =
+  /^--(frosted-glass|backdrop-greyscale|album-header-art|sticky-headings|heading-glass)$/;
 
 /** What is wrong with the way a skin is written. */
 export function ruleProblems(css) {
@@ -47,7 +48,11 @@ export function ruleProblems(css) {
       problems.push(`${name} is 1 (yes) or 0 (no)`);
     }
     // it would tell another server who uses the skin
-    if (/url\(|image-set\(|src\(|\\/i.test(declaration)) {
+    // an icon is an image in the stylesheet itself, which fetches nothing
+    const code = /^--icon-[a-z-]+\s*:/.test(declaration)
+      ? declaration.replace(/url\("data:image\/svg\+xml,[^"]*"\)/, '')
+      : declaration;
+    if (/url\(|image-set\(|src\(|\\/i.test(code)) {
       problems.push(`${name}: no addresses or escapes`);
     }
   }
@@ -153,7 +158,42 @@ function measure(base, css) {
         on('var(--primary)', 4.5, '--primary');
         on('var(--error-color)', 4.5, '--error-color');
         on('var(--focus-ring)', 3, '--focus-ring');
+        // the chosen row, and what is dimmed in it
+        for (const [fill, colour, dimmed] of [
+          ['--selected-bg', '--selected-color', '--selected-dim-opacity'],
+          ['--selected-hover-bg', '--selected-color', '--selected-dim-opacity'],
+          [
+            '--selected-focus-bg',
+            '--selected-focus-color',
+            '--selected-focus-dim-opacity',
+          ],
+          [
+            '--selected-focus-hover-bg',
+            '--selected-focus-color',
+            '--selected-focus-dim-opacity',
+          ],
+        ]) {
+          const filled = shown(`var(${fill})`, under);
+          const chosen = shown(`var(${colour})`, filled);
+          note(
+            `${colour} on ${fill} over ${surface}`,
+            contrast(chosen, filled),
+            4.5,
+          );
+          const dim = chosen.map(
+            (value, i) =>
+              filled[i] +
+              (value - filled[i]) *
+                Number(getComputedStyle(probe).getPropertyValue(dimmed)),
+          );
+          note(
+            `dimmed text (${dimmed}) on ${fill} over ${surface}`,
+            contrast(dim, filled),
+            4.5,
+          );
+        }
         for (const fill of [
+          '--field-bg',
           '--hover-bg',
           '--active-bg',
           '--button-bg',
@@ -178,11 +218,17 @@ function measure(base, css) {
         );
       };
       const page = shown('var(--background)');
+      const menu = shown('var(--background3)');
+      pair('--menu-hover-color', '--menu-hover-bg', menu);
+      pair('--menu-hover-color', '--menu-active-bg', menu);
+      pair('--toggle-selected-color', '--toggle-selected-bg', page);
+      pair('--toggle-selected-color', '--toggle-selected-bg', menu);
       pair('--toast-color', '--toast-bg', page);
       pair('--tooltip-color', '--tooltip-bg', page);
       pair('--tab-selected-color', '--tab-selected-bg', page);
+      pair('--dialog-tab-selected-color', '--dialog-tab-selected-bg', page);
       // the app's own white on a light accent stays as it is
-      if (css.includes('--switch-thumb')) {
+      if (/--switch-(thumb(-on)?|track)\s*:/.test(css)) {
         const card = shown('var(--background3)');
         pair('--switch-thumb', '--switch-track', card, 3);
         pair('--switch-thumb-on', '--primary', card, 3);

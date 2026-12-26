@@ -22,6 +22,7 @@
     "dev": "node scripts/dev.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "icons": "node scripts/icons.mjs",
     "postinstall": "node scripts/schema.mjs --optional",
     "release": "node scripts/release.mjs",
     "schema": "node scripts/schema.mjs",

@@ -9,7 +9,7 @@ export default {
     {
       name: 'cosmic',
       route: 'album',
-      settings: { skin: 'cosmic/cosmic', dynamicTheme: false },
+      settings: { skin: 'cosmic/cosmic' },
     },
   ],
 };

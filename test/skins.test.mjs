@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { withIcons } from '../scripts/icons.mjs';
 import {
   addsSkin,
   pluginFolders,
@@ -53,7 +54,8 @@ describe('the check of a skin', { concurrency: true }, () => {
       ':root { color: red; }',
       ':root { --primary: red !important; }',
       ':root { --card-shadow: url(https://example.com/a.png); }',
-      ':root { --motion: 2s; }',
+      ':root { --dynamic-accent: red; }',
+      ':root { --icon-home: url(https://example.com/a.svg); }',
       ':root { --frosted-glass: 0.5; }',
     ]) {
       assert.ok(ruleProblems(css).length, css);
@@ -75,6 +77,26 @@ describe('the check of a skin', { concurrency: true }, () => {
     assert.ok(
       problems.some(p => /--primary on .*\(--dynamic-accent: /.test(p)),
     );
+  });
+
+  it('measures the chosen row, a menu and a field', async () => {
+    const problems = await skinProblems(`:root {
+      --selected-color: var(--selected-bg);
+      --menu-hover-color: var(--background3);
+      --toggle-selected-color: var(--background);
+      --field-bg: var(--text-color);
+    }`);
+    for (const colour of [
+      '--selected-color on',
+      '--menu-hover-color on',
+      '--toggle-selected-color on',
+      '--text-color on --field-bg',
+    ]) {
+      assert.ok(
+        problems.some(p => p.includes(colour)),
+        colour,
+      );
+    }
   });
 
   it('measures the header bar, the tabs, the notes and a switch', async () => {
@@ -118,4 +140,13 @@ describe('the check of a skin', { concurrency: true }, () => {
       );
     },
   );
+
+  it('has the icons of its folder in its stylesheet', async () => {
+    for (const folder of await pluginFolders()) {
+      const css = await withIcons(folder);
+      if (css === null) continue;
+      const file = path.join(pluginsDir, folder, 'skin.css');
+      assert.ok(css === (await readFile(file, 'utf8')), `pnpm icons ${folder}`);
+    }
+  });
 });

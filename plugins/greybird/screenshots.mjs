@@ -9,7 +9,7 @@ export default {
     {
       name: 'greybird',
       route: 'album',
-      settings: { skin: 'greybird/greybird', dynamicTheme: false },
+      settings: { skin: 'greybird/greybird' },
     },
   ],
 };

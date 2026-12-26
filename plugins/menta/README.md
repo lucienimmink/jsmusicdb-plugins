@@ -2,6 +2,8 @@
 
 A skin for JSMusicDB after MATE: plain greys, small corners and a soft green accent. The accent is that of the album art, or the theme's own without it.
 
+With JSMusicDB 5.13 the chosen row, the scroll bars, the loading indicator, the motion and the place of the menu follow the system too. The icons are the system's own, see [their licence](ICONS.md).
+
 <table>
   <tr>
     <th></th>

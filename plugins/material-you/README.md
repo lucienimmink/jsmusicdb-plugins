@@ -2,6 +2,8 @@
 
 A skin for JSMusicDB after Google's Material You. Every surface takes a little of the colour of the album art, or purple without it. Buttons are round and corners are large.
 
+With JSMusicDB 5.13 the chosen row, the scroll bars, the loading indicator, the motion and the place of the menu follow the system too. The icons are the system's own, see [their licence](ICONS.md). The pages are in a rail at the side on a wide window.
+
 <table>
   <tr>
     <th></th>

@@ -1,7 +1,7 @@
 {
   "id": "breeze",
   "name": "Breeze",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A skin after KDE Plasma: Noto Sans, thin frames, a darker header bar and Breeze blue. Choose it in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/breeze",

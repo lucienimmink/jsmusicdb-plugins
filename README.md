@@ -317,6 +317,14 @@ the real Lit and a DOM; see
 [test/history-page.test.mjs](test/history-page.test.mjs). Try the
 plugin in the app as well, with `pnpm dev`.
 
+## A skin's icons
+
+The icons of a skin are SVGs in `plugins/{skin}/icons/`, with the names of
+JSMusicDB's icons. `pnpm icons {skin}` puts them in its `skin.css`; the folder
+itself stays out of the zip. They come from the system's own icon set and keep
+its licence, which `ICONS.md` in the skin's folder names: not everything here is
+MIT.
+
 ## Checking a skin
 
 A skin must stay readable, whoever makes it. `pnpm check`, and so CI and a

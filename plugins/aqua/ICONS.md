@@ -1,0 +1,9 @@
+# The icons of this skin
+
+Framework7 Icons, by Vladimir Kharlampidi: <https://github.com/framework7io/framework7-icons>
+
+Licence: [MIT](https://github.com/framework7io/framework7-icons/blob/master/LICENSE), also for the icons in skin.css. The rest of this skin is MIT. They were made smaller with SVGO, and got the names JSMusicDB has for them.
+
+Apple's own SF Symbols are not here: their licence is for apps on Apple's systems, not for the web. These are drawn after them.
+
+The licence is in icons-license.txt.
