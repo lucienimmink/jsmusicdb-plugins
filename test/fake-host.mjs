@@ -67,6 +67,9 @@ export function fakeHost({
   styles = {},
   // what plays: a test changes it, then tells the plugin with emitPlayer()
   player = { state: 'stopped', time: 0, track: undefined },
+  // the volume where the music plays: a test changes it as `player`, then
+  // tells the plugin with emitVolume()
+  volume = { available: true, canMute: true, level: 1, muted: false },
   equalizer = {
     enabled: false,
     activePresetId: 'flat',
@@ -102,12 +105,19 @@ export function fakeHost({
     settingsPages: {},
     subtitles: {},
     seek: [],
+    volume: [],
     notify: [],
   };
   const controller = new AbortController();
   const events = new EventTarget();
   const changes = new EventTarget();
   const playback = new EventTarget();
+  const volumes = new EventTarget();
+  const changeVolume = change => {
+    calls.volume.push(change);
+    Object.assign(volume, change);
+    emit(volumes, 'change', { ...volume });
+  };
   const on =
     target =>
     (type, listener, { signal } = {}) =>
@@ -121,6 +131,10 @@ export function fakeHost({
     emit: (type, detail = {}) => emit(events, type, detail),
     /** Tells the plugin of a playback event, such as `seek`. */
     emitPlayer: (type, detail = {}) => emit(playback, type, detail),
+    /** Tells the plugin that the volume, or where it is for, changed. */
+    emitVolume: () => emit(volumes, 'change', { ...volume }),
+    /** The app stops the plugin. */
+    abort: () => controller.abort(),
     calls,
     stored,
     signal: controller.signal,
@@ -167,6 +181,9 @@ export function fakeHost({
       get state() {
         return player.state;
       },
+      get target() {
+        return player.target;
+      },
       currentTrack: () => player.track,
       currentTime: () => player.time,
       seek: seconds => void calls.seek.push(seconds),
@@ -184,6 +201,7 @@ export function fakeHost({
     },
     nowPlayingOverlays: {
       define: (id, render) => void (calls.nowPlayingOverlays[id] = render),
+      setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
     },
     skins: { define: (id, skin) => void (calls.skins[id] = skin) },
     nowPlayingVisualizers: {
@@ -244,6 +262,23 @@ export function fakeHost({
         calls.musicbrainz.push({ path, params });
         return musicbrainz(path, params);
       },
+    },
+    volume: {
+      get available() {
+        return volume.available;
+      },
+      get canMute() {
+        return volume.canMute;
+      },
+      get level() {
+        return volume.level;
+      },
+      get muted() {
+        return volume.muted;
+      },
+      setLevel: async level => changeVolume({ level }),
+      setMuted: async muted => changeVolume({ muted }),
+      on: on(volumes),
     },
     // the equalizer's settings as the app keeps them, without its limits
     equalizer: {
