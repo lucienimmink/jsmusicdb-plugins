@@ -1,6 +1,8 @@
 # Aqua
 
-A skin for JSMusicDB after macOS. The system font, white panels on light grey, soft shadows and pill-shaped buttons. The accent is that of the album art, or the blue of macOS without it.
+A skin for JSMusicDB after macOS. The system font, white panels on light grey, soft shadows and pill-shaped buttons. The accent is that of the album art.
+
+Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge with JSMusicDB installed as an app. Elsewhere it is the blue of macOS. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
 
 <table>
   <tr>

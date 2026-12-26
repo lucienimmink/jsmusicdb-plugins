@@ -1,6 +1,8 @@
 # Breeze
 
-A skin for JSMusicDB after KDE Plasma. Noto Sans, cool greys, a header bar that stands apart, and thin frames instead of shadows. The accent is that of the album art, or Breeze blue without it.
+A skin for JSMusicDB after KDE Plasma. Noto Sans, cool greys, a header bar that stands apart, and thin frames instead of shadows. The accent is that of the album art.
+
+Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge with JSMusicDB installed as an app. Elsewhere it is Breeze blue. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
 
 <table>
   <tr>

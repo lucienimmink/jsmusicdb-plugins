@@ -1,10 +1,13 @@
 /*
  * After macOS: grouped white panels on a light grey window, hairlines rather
  * than outlines, soft shadows for what floats, and capsules for controls. The
- * accent is the album art's, or the blue of macOS.
+ * accent is the album art's, the system's or the blue of macOS.
  */
 :root {
-  --primary: var(--dynamic-primary, light-dark(#0064d2, #5eb0ff));
+  --primary: var(
+    --dynamic-primary,
+    var(--system-primary, light-dark(#0064d2, #5eb0ff))
+  );
 
   /* window, sidebar and grouped content */
   --background: light-dark(#f5f5f7, #1e1e1e);

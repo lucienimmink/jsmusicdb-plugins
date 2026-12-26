@@ -1,10 +1,14 @@
 /*
  * After Windows 11 (Fluent 2): neutral layers with a thin outline around
  * them, small corners, and a background with a breath of the accent, as Mica
- * takes some of the wallpaper. The accent is the album art's, or Windows' blue.
+ * takes some of the wallpaper. The accent is the album art's, the
+ * system's or Windows' blue.
  */
 :root {
-  --primary: var(--dynamic-primary, light-dark(#005fb8, #60cdff));
+  --primary: var(
+    --dynamic-primary,
+    var(--system-primary, light-dark(#005fb8, #60cdff))
+  );
 
   /* Mica, a layer and a card */
   --background: color-mix(

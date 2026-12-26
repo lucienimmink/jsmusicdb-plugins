@@ -72,7 +72,9 @@ describe('the check of a skin', { concurrency: true }, () => {
     const problems = await skinProblems(
       ':root { --dim-opacity: 0.8; --focus-ring: var(--text-color); --primary: var(--dynamic-accent, light-dark(#00f, #aaf)); }',
     );
-    assert.ok(problems.some(p => /--primary on .*\(accent /.test(p)));
+    assert.ok(
+      problems.some(p => /--primary on .*\(--dynamic-accent: /.test(p)),
+    );
   });
 
   it('measures the header bar, the tabs, the notes and a switch', async () => {

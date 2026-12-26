@@ -1,6 +1,8 @@
 # Fluent
 
-A skin for JSMusicDB after Windows 11. Segoe, small corners, thin outlines, and a background that takes a little of the accent colour, as Mica does of the wallpaper.
+A skin for JSMusicDB after Windows 11. Segoe, small corners, thin outlines, and a background that takes a little of the accent colour, as Mica does of the wallpaper. The accent is that of the album art.
+
+Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge with JSMusicDB installed as an app. Elsewhere it is the blue of Windows. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
 
 <table>
   <tr>

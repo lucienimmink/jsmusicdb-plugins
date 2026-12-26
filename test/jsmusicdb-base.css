@@ -8,6 +8,27 @@
 }
 
 /*
+ * The accent colour of the system, only where the browser gives the real one:
+ * Firefox, and Chrome and Edge as an installed app. Safari and a tab in Chrome
+ * have the same blue for everyone. Not set otherwise, so that a skin falls back
+ * to a colour of its own.
+ */
+@supports (color: AccentColor) and (-moz-orient: inline) {
+  :root {
+    --system-accent: AccentColor;
+  }
+}
+@supports (color: AccentColor) and (not (font: -apple-system-body)) {
+  @media (display-mode: standalone),
+    (display-mode: window-controls-overlay),
+    (display-mode: minimal-ui) {
+    :root {
+      --system-accent: AccentColor;
+    }
+  }
+}
+
+/*
  * The theme. Every colour that differs between light and dark is a
  * light-dark() pair, so the colour scheme alone picks the theme: the system's
  * by default, or the one chosen in Preferences (data-theme on the root).
@@ -27,6 +48,11 @@
   --dynamic-primary: light-dark(
     oklch(from var(--dynamic-accent) min(l, 0.46) min(c, 0.2) h),
     oklch(from var(--dynamic-accent) max(l, 0.78) min(c, 0.2) h)
+  );
+  /* the system's accent, for skins: readable like the album art's */
+  --system-primary: light-dark(
+    oklch(from var(--system-accent) min(l, 0.46) min(c, 0.2) h),
+    oklch(from var(--system-accent) max(l, 0.78) min(c, 0.2) h)
   );
   --primary-hover: light-dark(var(--darken), var(--lighten));
 

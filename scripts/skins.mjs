@@ -8,7 +8,7 @@
  * The contrast is measured in Chrome (CHROME_PATH says which), as only a
  * browser works out light-dark(), color-mix() and the relative colours: in
  * light and dark, with the skin's own accent and with those that album art
- * can give. The limits are WCAG 2.2 AA's: 4.5 for text, 3 for the focus ring.
+ * and the system can give. The limits are WCAG 2.2 AA's: 4.5 for text, 3 for the focus ring.
  */
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -22,9 +22,9 @@ import { root } from './plugins.mjs';
 /** A copy of JSMusicDB's src/styles/base.css, which a skin goes over. */
 export const BASE = path.join(root, 'test', 'jsmusicdb-base.css');
 
-/** What stays the app's: the accent it takes from album art, and its motion. */
+/** What stays the app's: the accents of album art and the system, and its motion. */
 const APPS_OWN =
-  /^--(dynamic-accent|dynamic-primary|motion|slide-easing|colour-transition|split)$/;
+  /^--(dynamic-accent|dynamic-primary|system-accent|system-primary|motion|slide-easing|colour-transition|split)$/;
 
 /** What a skin says yes or no to. */
 const SWITCHES = /^--(frosted-glass|backdrop-greyscale|album-header-art)$/;
@@ -103,11 +103,16 @@ function measure(base, css) {
     return (light + 0.05) / (dark + 0.05);
   };
 
-  const accents = ['', 'rgb(0 0 0)', 'rgb(128 128 128)', 'rgb(255 255 255)'];
+  const colours = ['rgb(0 0 0)', 'rgb(128 128 128)', 'rgb(255 255 255)'];
   for (let hue = 0; hue < 360; hue += 30) {
     for (const tone of ['90% 50%', '60% 25%', '70% 80%']) {
-      accents.push(`hsl(${hue} ${tone})`);
+      colours.push(`hsl(${hue} ${tone})`);
     }
+  }
+
+  const accents = ['', ...colours.map(colour => `--dynamic-accent: ${colour}`)];
+  if (css.includes('--system-')) {
+    accents.push(...colours.map(colour => `--system-accent: ${colour}`));
   }
 
   const problems = [];
@@ -115,9 +120,7 @@ function measure(base, css) {
     document.documentElement.dataset.theme = theme;
     const worst = new Map();
     for (const accent of accents) {
-      accentSheet.replaceSync(
-        accent ? `:root { --dynamic-accent: ${accent}; }` : '',
-      );
+      accentSheet.replaceSync(`:root { ${accent} }`);
       const note = (what, ratio, least) => {
         if (ratio >= least || ratio >= (worst.get(what)?.ratio ?? 99)) return;
         worst.set(what, { ratio, least, accent });
@@ -204,7 +207,7 @@ function measure(base, css) {
     for (const [what, { ratio, least, accent }] of worst) {
       problems.push(
         `${theme}: ${what} is ${ratio.toFixed(2)}, must be ${least}` +
-          (accent ? ` (accent ${accent})` : ''),
+          (accent ? ` (${accent})` : ''),
       );
     }
   }

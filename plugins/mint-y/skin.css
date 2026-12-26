@@ -1,11 +1,11 @@
 /*
  * Linux Mint's look on Cinnamon, which is close to the app's own look: mostly
  * other colours. The shapes, the shadows and the frosted glass stay the app's
- * own. The accent is the album art's or Mint's Aqua, made dark or light enough
- * to read on these surfaces.
+ * own. The accent is the album art's, the system's or Mint's Aqua, made dark or
+ * light enough to read on these surfaces.
  */
 :root {
-  --seed: var(--dynamic-accent, #1f9ede);
+  --seed: var(--dynamic-accent, var(--system-accent, #1f9ede));
   --primary: light-dark(
     oklch(from var(--seed) min(l, 0.45) min(c, 0.18) h),
     oklch(from var(--seed) max(l, 0.8) min(c, 0.16) h)

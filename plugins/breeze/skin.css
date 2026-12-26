@@ -1,11 +1,14 @@
 /*
  * After KDE Plasma (Breeze): cool greys, a header bar that stands apart from
  * the window, white views with a thin frame around them, and hardly a shadow.
- * The accent is the album art's, or Breeze blue: a deeper one in light mode,
+ * The accent is the album art's, the system's or Breeze blue: a deeper one in light mode,
  * where Breeze's own is too light to read as text.
  */
 :root {
-  --primary: var(--dynamic-primary, light-dark(#19638f, #3daee9));
+  --primary: var(
+    --dynamic-primary,
+    var(--system-primary, light-dark(#19638f, #3daee9))
+  );
 
   /* the window, its header and a view */
   --background: light-dark(#eff0f1, #202326);
