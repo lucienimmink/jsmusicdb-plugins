@@ -148,6 +148,11 @@
 
   /* a navigation rail, and tabs with a line under the chosen one */
   --navigation: rail;
+
+  /* a small top app bar: title large, at the start */
+  --window-title-align: start;
+  --window-title-size: 1.375rem;
+  --window-title-weight: 400;
   --dialog-tab-radius: 0;
   --dialog-tab-selected-bg: transparent;
   --dialog-tab-selected-color: var(--primary);

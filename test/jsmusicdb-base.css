@@ -127,6 +127,13 @@
      dialog, start needs columns of auto 1fr auto too */
   --title-align: center;
   --dialog-header-columns: 1fr auto 1fr;
+  /* the page's title in the header bar, on phones and with the views at the
+     side: in the center, at the start, or there on wide windows only
+     (start-wide). And its artist: below it, beside it, or none. */
+  --window-title-align: center;
+  --window-title-size: 1rem;
+  --window-title-weight: var(--strong-weight);
+  --window-subtitle: below;
 
   --font:
     'Adwaita Sans', Cantarell, system-ui, 'Segoe UI', Roboto, Helvetica, Arial,

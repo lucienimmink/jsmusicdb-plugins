@@ -115,6 +115,9 @@
   /* the views along the side of the window */
   --navigation: sidebar;
 
+  /* the title beside the sidebar on a Mac, in the centre on an iPhone */
+  --window-title-align: start-wide;
+
   --font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', Inter,
     'Helvetica Neue', system-ui, sans-serif;

@@ -73,6 +73,10 @@
   --spinner-spokes-radius: 23px;
   --spinner-spokes-width: 9;
   --navigation: sidebar;
+  --window-title-align: start;
+  --window-title-size: 1.125rem;
+  --window-title-weight: 400;
+  --window-subtitle: none;
   --dialog-tab-selected-bg: var(--background3);
   --dialog-tab-line: var(--primary);
   --dialog-tab-line-size: 100% 3px;

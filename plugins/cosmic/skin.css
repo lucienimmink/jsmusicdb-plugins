@@ -80,6 +80,9 @@
   /* the views along the side of the window */
   --navigation: sidebar;
 
+  /* a title without a subtitle */
+  --window-subtitle: none;
+
   --font: 'Open Sans', system-ui, sans-serif;
 
   --error-bg: #b3202c;

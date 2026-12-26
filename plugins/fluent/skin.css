@@ -129,6 +129,12 @@
   /* the views along the side of the window */
   --navigation: sidebar;
 
+  /* the title at the start, with the subtitle after it */
+  --window-title-align: start;
+  --window-title-size: 0.875rem;
+  --window-title-weight: 400;
+  --window-subtitle: beside;
+
   --font:
     'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', Selawik,
     system-ui, sans-serif;
