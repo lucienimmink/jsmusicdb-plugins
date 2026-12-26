@@ -13,6 +13,9 @@ export class FakeMpv implements Mpv {
   list: { id: number; url: string; options: string }[] = [];
   /** Whether a file plays once it is loaded. */
   plays = true;
+  /** The audio output it has, if it has one. */
+  output: string | undefined = 'alsa';
+  version = 'mpv v0.41.0';
   #id = 0;
 
   async start(): Promise<void> {}
@@ -24,17 +27,17 @@ export class FakeMpv implements Mpv {
   ): Promise<unknown> {
     this.commands.push(args);
     if (args[0] === 'playlist-clear') this.list.splice(1);
+    if (args[1] === 'mpv-version') return this.version;
+    if (args[1] === 'current-ao') {
+      if (!this.output) throw new Error('mpv: property unavailable');
+      return this.output;
+    }
     if (args[0] !== 'loadfile') return null;
-    const [, url, mode, , options] = args as [
-      string,
-      string,
-      string,
-      number,
-      string,
-    ];
+    const [, url, mode] = args as [string, string, string];
+    const options = args.at(-1) as string;
     const entry = { id: ++this.#id, url, options };
     reply?.({ playlist_entry_id: entry.id });
-    if (mode === 'append') this.list.push(entry);
+    if (mode === 'append-play' && this.list.length) this.list.push(entry);
     else {
       this.list = [entry];
       this.emit({ event: 'start-file', playlist_entry_id: entry.id });

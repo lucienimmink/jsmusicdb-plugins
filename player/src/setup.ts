@@ -2,21 +2,23 @@ import os from 'node:os';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import {
+  type Config,
   configPath,
-  newClientId,
   readConfig,
   serverOrigin,
+  withOutput,
   writeConfig,
 } from './config.ts';
 import { listDevices } from './mpv.ts';
 import { signIn } from './server.ts';
 
-/** Asks for the server, the account, the device and the player's name. */
-export async function setup(): Promise<void> {
-  const devices = await listDevices();
-  if (!devices.length) throw new Error('mpv finds no audio device.');
-  const before = await readConfig();
+interface Prompt {
+  ask(question: string, fallback?: string): Promise<string>;
+  /** What is typed is not shown. */
+  askSecret(question: string): Promise<string>;
+}
 
+async function prompting(work: (prompt: Prompt) => Promise<void>) {
   let silent = false;
   const output = new Writable({
     write(chunk, _encoding, done) {
@@ -29,51 +31,112 @@ export async function setup(): Promise<void> {
     output,
     terminal: process.stdin.isTTY,
   });
-  const ask = async (question: string, fallback?: string) =>
-    (
-      await prompt.question(`${question}${fallback ? ` [${fallback}]` : ''}: `)
-    ).trim() ||
-    (fallback ?? '');
   try {
-    const server = serverOrigin(
-      await ask('Address of your node-mp3stream server', before?.server),
-    );
-    const account = await ask('Name of your account');
-    process.stdout.write('Password: ');
-    silent = true;
-    const password = await prompt.question('');
-    silent = false;
-    process.stdout.write('\n');
-    const tokens = await signIn(server, account, password);
-
-    console.log('\nAudio devices:');
-    devices.forEach(({ description }, i) =>
-      console.log(`  ${i + 1}. ${description}`),
-    );
-    const known = devices.findIndex(({ device }) => device === before?.device);
-    const chosen =
-      devices[
-        Number(
-          await ask(
-            'Number of the device',
-            known < 0 ? undefined : String(known + 1),
-          ),
-        ) - 1
-      ];
-    if (!chosen) throw new Error('There is no device with that number.');
-    const name = (
-      await ask('Name of this player', before?.name ?? os.hostname())
-    ).slice(0, 100);
-
-    await writeConfig({
-      server,
-      name,
-      device: chosen.device,
-      clientId: before?.clientId ?? newClientId(),
-      ...tokens,
+    await work({
+      ask: async (question, fallback = '') =>
+        (
+          await prompt.question(
+            `${question}${fallback ? ` [${fallback}]` : ''}: `,
+          )
+        ).trim() || fallback,
+      askSecret: async question => {
+        process.stdout.write(`${question}: `);
+        silent = true;
+        const secret = await prompt.question('');
+        silent = false;
+        process.stdout.write('\n');
+        return secret;
+      },
     });
-    console.log(`\nSaved in ${configPath()}`);
   } finally {
     prompt.close();
   }
 }
+
+async function choose<T>(
+  { ask }: Prompt,
+  title: string,
+  items: T[],
+  label: (item: T) => string,
+): Promise<T> {
+  console.log(`\n${title}:`);
+  items.forEach((item, i) => console.log(`  ${i + 1}. ${label(item)}`));
+  const chosen = items[Number(await ask('Number of the device')) - 1];
+  if (!chosen) throw new Error('There is no device with that number.');
+  return chosen;
+}
+
+/** Asks for a device and its name, and saves them. */
+async function addOutput(prompt: Prompt, config: Config): Promise<void> {
+  const devices = await listDevices();
+  if (!devices.length) throw new Error('mpv finds no audio device.');
+  const named = (device: string) =>
+    config.outputs.find(output => output.device === device)?.name;
+  const { device, description } = await choose(
+    prompt,
+    'Audio devices',
+    devices,
+    each => {
+      const name = named(each.device);
+      return each.description + (name ? ` (now ${name})` : '');
+    },
+  );
+  const name = (
+    await prompt.ask(
+      'Name of this player',
+      named(device) ??
+        (config.outputs.length ? description.split(',')[0] : os.hostname()),
+    )
+  ).slice(0, 100);
+  await save({ ...config, outputs: withOutput(config.outputs, name, device) });
+}
+
+async function save(config: Config): Promise<void> {
+  await writeConfig(config);
+  console.log(
+    `\nSaved in ${configPath()}. If the player runs, start it again.`,
+  );
+}
+
+async function existing(): Promise<Config> {
+  const config = await readConfig();
+  if (!config) throw new Error('Not set up yet: run the setup first.');
+  return config;
+}
+
+/** Asks for the server and the account, and for a device when there is none. */
+export const setup = () =>
+  prompting(async prompt => {
+    const before = await readConfig();
+    const server = serverOrigin(
+      await prompt.ask('Address of your node-mp3stream server', before?.server),
+    );
+    const account = await prompt.ask('Name of your account');
+    const password = await prompt.askSecret('Password');
+    const config = {
+      server,
+      ...(await signIn(server, account, password)),
+      outputs: before?.outputs ?? [],
+    };
+    if (config.outputs.length) await save(config);
+    else await addOutput(prompt, config);
+  });
+
+/** Another device, with the same sign-in. */
+export const add = () =>
+  prompting(async prompt => addOutput(prompt, await existing()));
+
+export const remove = () =>
+  prompting(async prompt => {
+    const config = await existing();
+    const gone = await choose(
+      prompt,
+      'Players',
+      config.outputs,
+      ({ name, device }) => `${name}, ${device}`,
+    );
+    await save({
+      ...config,
+      outputs: config.outputs.filter(output => output !== gone),
+    });
+  });

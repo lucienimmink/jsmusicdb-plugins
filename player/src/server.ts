@@ -1,5 +1,6 @@
 import { parseCollection, type Track } from './collection.ts';
-import type { Config } from './config.ts';
+import type { Account, Output } from './config.ts';
+import type { ReceiverServer } from './receiver.ts';
 import { readEvents, type ServerEvent } from './sse.ts';
 import { PlayerError, type Report } from './types.ts';
 
@@ -60,20 +61,20 @@ export class SignedOutError extends Error {
 }
 
 export class Server {
-  readonly #config: Config;
-  readonly #save: (config: Config) => Promise<void>;
+  readonly #account: Account;
+  readonly #save: (account: Account) => Promise<void>;
   #refreshing: Promise<void> | undefined;
 
-  constructor(config: Config, save: (config: Config) => Promise<void>) {
-    this.#config = config;
+  constructor(account: Account, save: (account: Account) => Promise<void>) {
+    this.#account = account;
     this.#save = save;
   }
 
   async #refresh(): Promise<void> {
-    const response = await fetch(`${this.#config.server}/refresh-token`, {
+    const response = await fetch(`${this.#account.server}/refresh-token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: this.#config.refreshToken }),
+      body: JSON.stringify({ refreshToken: this.#account.refreshToken }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (response.status === 400 || response.status === 401)
@@ -81,10 +82,10 @@ export class Server {
     if (!response.ok)
       throw new Error(`Unable to refresh the sign-in (${response.status}).`);
     const { jwt, refreshToken } = (await response.json()) as Tokens;
-    this.#config.jwt = jwt;
-    this.#config.refreshToken = refreshToken;
+    this.#account.jwt = jwt;
+    this.#account.refreshToken = refreshToken;
     // the old refresh token is spent: without the new one it is signed out
-    await this.#save(this.#config);
+    await this.#save(this.#account);
   }
 
   /** A call as this account, with a new token when the old one is over. */
@@ -97,27 +98,38 @@ export class Server {
       const headers = new Headers(init.headers);
       headers.set('Authorization', `Bearer ${jwt}`);
       if (init.body) headers.set('Content-Type', 'application/json');
-      return fetch(this.#config.server + path, { ...init, headers, signal });
+      return fetch(this.#account.server + path, { ...init, headers, signal });
     };
-    const { jwt } = this.#config;
+    const { jwt } = this.#account;
     const response = await call(jwt);
     if (response.status !== 401) return response;
     await response.body?.cancel();
-    if (this.#config.jwt === jwt) {
+    if (this.#account.jwt === jwt) {
       this.#refreshing ??= this.#refresh().finally(
         () => (this.#refreshing = undefined),
       );
       await this.#refreshing;
     }
-    return call(this.#config.jwt);
+    return call(this.#account.jwt);
+  }
+
+  /** The server as one device of this player sees it. */
+  output({ clientId, name }: Output): ReceiverServer {
+    return {
+      events: signal => this.#events(clientId, signal),
+      register: () => this.#register(clientId, name),
+      unregister: () => this.#unregister(clientId),
+      report: report => this.#report(clientId, report),
+    };
   }
 
   /** The events of the server, for as long as the connection holds. */
-  async *events(
+  async *#events(
+    clientId: string,
     signal: AbortSignal,
   ): AsyncGenerator<ServerEvent, void, undefined> {
     const response = await this.#fetch(
-      `/stream?clientId=${this.#config.clientId}`,
+      `/stream?clientId=${clientId}`,
       { headers: { Accept: 'text/event-stream' } },
       signal,
     );
@@ -138,31 +150,28 @@ export class Server {
   }
 
   /** Lets the account's devices play here; again every 20 seconds, to stay. */
-  async register(): Promise<void> {
-    const response = await this.#fetch(
-      `/api/playback/clients/${this.#config.clientId}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify({ name: this.#config.name, kind: 'computer' }),
-      },
-    );
+  async #register(clientId: string, name: string): Promise<void> {
+    const response = await this.#fetch(`/api/playback/clients/${clientId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ name, kind: 'computer' }),
+    });
     await this.#expect(
       response,
       'The server does not let this player be played on',
     );
   }
 
-  async unregister(): Promise<void> {
+  async #unregister(clientId: string): Promise<void> {
     await this.#fetch(
-      `/api/playback/clients/${this.#config.clientId}`,
+      `/api/playback/clients/${clientId}`,
       { method: 'DELETE' },
       AbortSignal.timeout(2000),
     );
   }
 
-  async report(report: Report): Promise<void> {
+  async #report(clientId: string, report: Report): Promise<void> {
     const response = await this.#fetch(
-      `/api/playback/clients/${this.#config.clientId}/reports`,
+      `/api/playback/clients/${clientId}/reports`,
       {
         method: 'POST',
         body: JSON.stringify(report),
@@ -196,6 +205,6 @@ export class Server {
     await this.#expect(response, 'The server gave no address for the file');
     const { url } = (await response.json()) as { url: string };
     // at the address that works for this player: only the path is the server's
-    return new URL(new URL(url).pathname, this.#config.server).href;
+    return new URL(new URL(url).pathname, this.#account.server).href;
   }
 }

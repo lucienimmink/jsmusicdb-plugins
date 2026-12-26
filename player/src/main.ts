@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-import { readConfig, writeConfig } from './config.ts';
+import { type Output, readConfig, saveTokens } from './config.ts';
 import { ServerLibrary } from './library.ts';
 import { listDevices, MpvProcess } from './mpv.ts';
 import { Player } from './player.ts';
 import { Receiver } from './receiver.ts';
 import { Server } from './server.ts';
-import { setup } from './setup.ts';
+import { add, remove, setup } from './setup.ts';
 
 const USAGE = `Usage: jsmusicdb-player [command]
 
   (none)    Play what JSMusicDB sends, until Ctrl+C
   setup     Sign in, and choose the audio device
+  add       Add another audio device, or give one another name
+  remove    Remove an audio device
   devices   List the audio devices`;
 
 const log = (message: string) =>
@@ -18,35 +20,50 @@ const log = (message: string) =>
 
 async function run(): Promise<void> {
   const config = await readConfig();
-  if (!config) throw new Error('Not set up yet: run `pnpm run setup` first.');
-  const server = new Server(config, changed => writeConfig(changed));
+  if (!config?.outputs.length)
+    throw new Error('Not set up yet: run the setup first.');
+  const { outputs } = config;
+  const server = new Server(config, account => saveTokens(account));
   const library = new ServerLibrary(server);
-  const mpv = new MpvProcess(config.device);
-  const receiver = new Receiver({
-    server,
-    log,
-    rescanned: () =>
-      void library.refresh().catch((error: Error) => log(error.message)),
-  });
-  receiver.attach(
-    new Player({
-      mpv,
-      library,
-      log,
-      changed: state => receiver.changed(state),
-    }),
-  );
-
   const stop = new AbortController();
-  for (const signal of ['SIGINT', 'SIGTERM'] as const)
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
     process.once(signal, () => stop.abort());
-  log(`${config.name} on ${config.device}, for ${config.server}`);
   void library.refresh().catch(() => undefined);
-  try {
-    await receiver.run(stop.signal);
-  } finally {
-    await mpv.close();
-  }
+
+  const play = async (output: Output, first: boolean) => {
+    const say = (message: string) =>
+      log(outputs.length > 1 ? `${output.name}: ${message}` : message);
+    const mpv = new MpvProcess(output.device);
+    const receiver = new Receiver({
+      server: server.output(output),
+      log: say,
+      // they share the collection
+      ...(first && {
+        rescanned: () =>
+          void library.refresh().catch((error: Error) => log(error.message)),
+      }),
+    });
+    receiver.attach(
+      new Player({
+        mpv,
+        library,
+        log: say,
+        changed: state => receiver.changed(state),
+      }),
+    );
+    log(`${output.name} on ${output.device}, for ${config.server}`);
+    try {
+      await receiver.run(stop.signal);
+    } finally {
+      // signed out: that goes for all of them
+      stop.abort();
+      await mpv.close();
+    }
+  };
+  const ends = await Promise.allSettled(
+    outputs.map((output, i) => play(output, i === 0)),
+  );
+  for (const end of ends) if (end.status === 'rejected') throw end.reason;
 }
 
 try {
@@ -56,6 +73,12 @@ try {
       break;
     case 'setup':
       await setup();
+      break;
+    case 'add':
+      await add();
+      break;
+    case 'remove':
+      await remove();
       break;
     case 'devices':
       for (const { device, description } of await listDevices())

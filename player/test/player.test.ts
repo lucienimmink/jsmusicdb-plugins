@@ -14,7 +14,7 @@ const make = (...tracks: ReturnType<typeof track>[]) => {
     mpv,
     library,
     changed: state => states.push(state),
-    startMs: 50,
+    startMs: 150,
   });
   const files = () =>
     mpv.list.map(({ url }) => url.replace(/^http:\/\/music\/|\.flac.*$/g, ''));
@@ -94,7 +94,7 @@ test('a track of a cue sheet counts from its own start', async () => {
     track('a', { start: 60, end: 90, durationMs: 30_000 }),
   );
   await player.load('a', { positionMs: 5000 });
-  assert.equal(mpv.list[0]?.options, 'start=65,end=90');
+  assert.equal(mpv.list[0]?.options, 'start=65.000001000,end=90.000001000');
   mpv.at(70);
   assert.deepEqual(player.state(), {
     transport: 'playing',
@@ -123,6 +123,7 @@ test('says that the device is in use', async () => {
   mpv.plays = false;
   const loading = player.load('a');
   await settle();
+  mpv.output = undefined;
   mpv.emit({
     event: 'log-message',
     prefix: 'ao/alsa',
@@ -140,8 +141,51 @@ test('says that the device is in use', async () => {
   });
   assert.deepEqual(player.state(), { transport: 'error' });
   mpv.plays = true;
+  mpv.output = 'alsa';
   await player.load('a');
   assert.equal(player.state().transport, 'playing');
+});
+
+test('says on Windows too why the device does not open', async () => {
+  for (const [text, message] of [
+    ['Error activating device: AUDCLNT_E_DEVICE_IN_USE (0x8889000a)', /in use/],
+    [
+      'Error initializing device: AUDCLNT_E_EXCLUSIVE_MODE_NOT_ALLOWED',
+      /allow it in the sound settings/,
+    ],
+    ["Failed to find device '{guid}'", /could not be opened/],
+  ] as const) {
+    const { mpv, player } = make();
+    mpv.plays = false;
+    mpv.output = undefined;
+    const loading = player.load('a');
+    await settle();
+    mpv.emit({ event: 'log-message', prefix: 'ao/wasapi', text });
+    mpv.emit({ event: 'playback-restart' });
+    await assert.rejects(loading, { code: 'TARGET_UNAVAILABLE', message });
+  }
+});
+
+test('plays on when mpv has the device in spite of an error', async () => {
+  const { mpv, player } = make();
+  mpv.plays = false;
+  const loading = player.load('a');
+  await settle();
+  mpv.emit({
+    event: 'log-message',
+    prefix: 'ao/coreaudio_exclusive',
+    text: 'failed to set hogmode',
+  });
+  mpv.emit({ event: 'playback-restart' });
+  await loading;
+  assert.equal(player.state().transport, 'playing');
+});
+
+test('talks to an mpv from before 0.38 as well', async () => {
+  const { mpv, player } = make();
+  mpv.version = 'mpv 0.37.0';
+  await player.load('a');
+  assert.equal(mpv.commands.find(([name]) => name === 'loadfile')?.length, 4);
 });
 
 test('a track that breaks off goes on where it was, with a new address', async () => {
@@ -151,7 +195,7 @@ test('a track that breaks off goes on where it was, with a new address', async (
   mpv.end('error', 'loading failed');
   await settle();
   assert.match(mpv.list[0]!.url, /\?2$/);
-  assert.equal(mpv.list[0]!.options, 'start=100');
+  assert.equal(mpv.list[0]!.options, 'start=100.000001000');
   mpv.end('error', 'loading failed');
   await settle();
   mpv.end('error', 'loading failed');
@@ -167,4 +211,39 @@ test('refuses a track that is not in the collection, and one after it is no prob
   await settle();
   mpv.end();
   assert.deepEqual(player.state(), { transport: 'stopped' });
+});
+
+test('goes on when a track ends while the next one is on its way', async () => {
+  const { mpv, player } = make();
+  // known to mpv only after the first one is over
+  await player.load('a', { next: ['b'] });
+  mpv.at(199);
+  mpv.end();
+  await settle();
+  assert.equal(player.state().trackId, 'b');
+  assert.equal(player.state().transport, 'playing');
+  assert.equal(
+    mpv.commands.filter(
+      ([name, url]) =>
+        name === 'loadfile' && /b/.test(String(url).split('/').at(-1)!),
+    ).length,
+    1,
+    'once',
+  );
+  mpv.end();
+  await settle();
+  assert.deepEqual(player.state(), { transport: 'stopped' });
+});
+
+test('hears of a device in use also when mpv says it late', async () => {
+  const { mpv, player } = make();
+  mpv.output = undefined;
+  const loading = player.load('a');
+  await settle();
+  mpv.emit({
+    event: 'log-message',
+    prefix: 'ao/alsa',
+    text: 'Playback open error: Device or resource busy',
+  });
+  await assert.rejects(loading, { message: /in use/ });
 });

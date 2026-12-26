@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
@@ -7,10 +7,13 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { parseCollection } from '../src/collection.ts';
 import {
+  type Account,
   type Config,
   configPath,
   readConfig,
+  saveTokens,
   serverOrigin,
+  withOutput,
   writeConfig,
 } from '../src/config.ts';
 import { ServerLibrary } from '../src/library.ts';
@@ -111,14 +114,25 @@ test('keeps the tokens where only their owner can read them', async () => {
     assert.equal(await readConfig(file), undefined);
     const config: Config = {
       server: 'http://x',
-      name: 'x',
-      device: 'null',
-      clientId: '12345678',
       jwt: 'j',
       refreshToken: 'r',
+      outputs: [{ name: 'x', device: 'null', clientId: '12345678' }],
     };
     await writeConfig(config, file);
     assert.deepEqual(await readConfig(file), config);
+    // a device added while the player runs stays
+    await saveTokens(
+      { server: 'http://x', jwt: 'j2', refreshToken: 'r2' },
+      file,
+    );
+    assert.deepEqual(await readConfig(file), {
+      ...config,
+      jwt: 'j2',
+      refreshToken: 'r2',
+    });
+    const { outputs, ...account } = config;
+    await writeFile(file, JSON.stringify({ ...account, ...outputs[0] }));
+    assert.deepEqual(await readConfig(file), config, 'the first version');
     if (process.platform !== 'win32')
       assert.equal((await stat(file)).mode & 0o777, 0o600);
   } finally {
@@ -128,6 +142,21 @@ test('keeps the tokens where only their owner can read them', async () => {
     configPath({ XDG_CONFIG_HOME: '/c' }, 'linux'),
     path.join('/c', 'jsmusicdb-player', 'config.json'),
   );
+});
+
+test('adds a device, or names it anew, and keeps names apart', () => {
+  const one = withOutput([], 'Topping', 'alsa/a');
+  const two = withOutput(one, 'Cyan 2', 'alsa/b');
+  assert.deepEqual(
+    two.map(({ name }) => name),
+    ['Topping', 'Cyan 2'],
+  );
+  assert.notEqual(two[0]!.clientId, two[1]!.clientId);
+  assert.deepEqual(withOutput(two, 'Holo', 'alsa/b')[1], {
+    ...two[1],
+    name: 'Holo',
+  });
+  assert.throws(() => withOutput(two, 'Topping', 'alsa/c'), /already/);
 });
 
 test("takes a server's address as people type it", () => {
@@ -151,11 +180,8 @@ test('signs in anew once for calls at the same time, and keeps its own address f
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const config: Config = {
+    const config: Account = {
       server: origin,
-      name: 'x',
-      device: 'null',
-      clientId: '12345678',
       jwt: 'old',
       refreshToken: 'r1',
     };

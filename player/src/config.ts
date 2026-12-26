@@ -3,15 +3,23 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-export interface Config {
-  server: string;
+export interface Output {
   /** The name in the app's "Play on" list. */
   name: string;
   /** mpv's name of the audio device, such as `alsa/hw:CARD=II,DEV=0`. */
   device: string;
   clientId: string;
+}
+
+export interface Account {
+  server: string;
   jwt: string;
   refreshToken: string;
+}
+
+export interface Config extends Account {
+  /** Each is a player of its own in the app. */
+  outputs: Output[];
 }
 
 export function configPath(
@@ -40,7 +48,13 @@ export async function readConfig(
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
     throw error;
   }
-  return JSON.parse(text) as Config;
+  const { name, device, clientId, ...config } = JSON.parse(text) as Config &
+    Partial<Output>;
+  // the first version had one device
+  if (!config.outputs)
+    config.outputs =
+      name && device && clientId ? [{ name, device, clientId }] : [];
+  return config;
 }
 
 /** Readable by its owner only: it has the tokens. In one go, so it is never half written. */
@@ -54,6 +68,32 @@ export async function writeConfig(
     mode: 0o600,
   });
   await rename(temporary, file);
+}
+
+/** Only the tokens: the devices may have changed since the player started. */
+export async function saveTokens(
+  account: Account,
+  file = configPath(),
+): Promise<void> {
+  const config = await readConfig(file);
+  if (!config) return;
+  const { jwt, refreshToken } = account;
+  await writeConfig({ ...config, jwt, refreshToken }, file);
+}
+
+/** With the device, or with its new name when it was there already. */
+export function withOutput(
+  outputs: Output[],
+  name: string,
+  device: string,
+): Output[] {
+  if (outputs.some(output => output.name === name && output.device !== device))
+    throw new Error(`There is already a player named ${name}.`);
+  return outputs.some(output => output.device === device)
+    ? outputs.map(output =>
+        output.device === device ? { ...output, name } : output,
+      )
+    : [...outputs, { name, device, clientId: newClientId() }];
 }
 
 /** A random id by which the server knows this player. */

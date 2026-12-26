@@ -30,6 +30,8 @@ export interface Mpv {
 }
 
 const START_MS = 5000;
+/** How long mpv may take to stop by itself. */
+const QUIT_MS = 1000;
 
 /**
  * Nothing that touches the sound: no volume, no ReplayGain, no filters, and
@@ -108,7 +110,7 @@ export class MpvProcess implements Mpv {
     const child = spawn(
       'mpv',
       [...mpvArguments(this.#device, address), ...this.#extra],
-      { stdio: 'ignore' },
+      { stdio: 'ignore', windowsHide: true },
     );
     this.#process = child;
     const failed = new Promise<never>((_, reject) => {
@@ -185,8 +187,11 @@ export class MpvProcess implements Mpv {
     if (!child) return;
     this.onexit = undefined;
     const exited = new Promise(resolve => child.once('exit', resolve));
-    child.kill();
+    // asked first: on Windows a kill ends it at once, with the device open
+    void this.command(['quit']).catch(() => undefined);
+    const timer = setTimeout(() => child.kill(), QUIT_MS);
     await exited;
+    clearTimeout(timer);
   }
 }
 
@@ -210,6 +215,12 @@ async function connect(address: string): Promise<net.Socket> {
 export interface AudioDevice {
   device: string;
   description: string;
+}
+
+/** From 0.38 on `loadfile` has an index before its options; a git build is new. */
+export function loadfileHasIndex(version: unknown): boolean {
+  const match = /^mpv v?(\d+)\.(\d+)/.exec(String(version));
+  return !match || Number(match[1]) > 0 || Number(match[2]) >= 38;
 }
 
 /** The devices to choose from in mpv's list: on Linux the hardware itself. */

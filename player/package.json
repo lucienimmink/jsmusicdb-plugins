@@ -12,7 +12,9 @@
     "jsmusicdb-player": "src/main.ts"
   },
   "scripts": {
+    "add": "node src/main.ts add",
     "devices": "node src/main.ts devices",
+    "remove": "node src/main.ts remove",
     "setup": "node src/main.ts setup",
     "start": "node src/main.ts"
   }

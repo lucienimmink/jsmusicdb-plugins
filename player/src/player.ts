@@ -1,5 +1,5 @@
 import type { Track } from './collection.ts';
-import type { Mpv, MpvEvent } from './mpv.ts';
+import { loadfileHasIndex, type Mpv, type MpvEvent } from './mpv.ts';
 import {
   type HandoverPlaylist,
   type PlaybackState,
@@ -57,6 +57,8 @@ export class Player {
   /** Counts up when what follows changes: work for the old list stops. */
   #generation = 0;
   #queueing = false;
+  /** The current track ended before the next one was there. */
+  #over = false;
   #paused = false;
   /** Whether the current entry makes sound, or could. */
   #ready = false;
@@ -65,8 +67,9 @@ export class Player {
   #time = 0;
   #startedAt = 0;
   #waiting: { resolve: () => void; reject: (error: Error) => void } | undefined;
-  /** What mpv last said went wrong with the audio device. */
-  #deviceError: string | undefined;
+  /** What mpv said went wrong with the audio device, since the track started. */
+  #deviceErrors: string[] = [];
+  #loadfileHasIndex = true;
 
   constructor(options: PlayerOptions) {
     this.#options = {
@@ -129,11 +132,12 @@ export class Player {
     }: { positionMs?: number; autoplay?: boolean } & Upcoming = {},
   ): Promise<void> {
     this.#generation++;
+    this.#over = false;
     const track = await this.#find(id);
     const url = await this.#options.library.mediaUrl(track.path);
     await this.#ensureMpv();
     this.#follow(id, upcoming);
-    this.#deviceError = undefined;
+    this.#deviceErrors = [];
     this.#failed = false;
     this.#paused = !autoplay;
     await this.#options.mpv.command(['set_property', 'pause', !autoplay]);
@@ -205,6 +209,9 @@ export class Player {
       await mpv.start();
       await mpv.command(['observe_property', 1, 'time-pos']);
       await mpv.command(['request_log_messages', 'error']);
+      this.#loadfileHasIndex = loadfileHasIndex(
+        await mpv.command(['get_property', 'mpv-version']),
+      );
     } catch (error) {
       throw new PlayerError('TARGET_UNAVAILABLE', (error as Error).message);
     }
@@ -241,15 +248,21 @@ export class Player {
   #add(
     track: Track,
     url: string,
-    mode: 'replace' | 'append',
+    mode: 'replace' | 'append-play',
     start = track.start ?? 0,
   ): Promise<unknown> {
     const options = [
-      ...(start > 0 ? [`start=${start}`] : []),
-      ...(track.end !== undefined ? [`end=${track.end}`] : []),
+      ...(start > 0 ? [`start=${cut(start)}`] : []),
+      ...(track.end !== undefined ? [`end=${cut(track.end)}`] : []),
     ];
     return this.#options.mpv.command(
-      ['loadfile', url, mode, -1, options.join(',')],
+      [
+        'loadfile',
+        url,
+        mode,
+        ...(this.#loadfileHasIndex ? [-1] : []),
+        options.join(','),
+      ],
       data => {
         const id = (data as { playlist_entry_id?: number } | null)
           ?.playlist_entry_id;
@@ -296,7 +309,8 @@ export class Player {
         const url = await this.#options.library.mediaUrl(track.path);
         if (generation !== this.#generation || this.#current !== current)
           return;
-        await this.#add(track, url, 'append');
+        // also when the current one ends just now: then it starts at once
+        await this.#add(track, url, 'append-play');
       } catch (error) {
         if (generation !== this.#generation) return;
         this.#options.log(`Skipped a track: ${(error as Error).message}`);
@@ -305,7 +319,8 @@ export class Player {
       } finally {
         this.#queueing = false;
       }
-      this.#queueNext();
+      if (this.#over && this.#nextId === undefined) this.#goOn();
+      else this.#queueNext();
     })();
   }
 
@@ -335,6 +350,7 @@ export class Player {
   }
 
   #forget(): void {
+    this.#over = false;
     this.#generation++;
     this.#entries.clear();
     this.#currentId = undefined;
@@ -361,29 +377,47 @@ export class Player {
       case 'playback-restart':
         if (!this.#current) return;
         // mpv says it plays, also without a device to play on
-        if (this.#deviceError !== undefined) return this.#deviceFailed();
-        this.#ready = true;
-        this.#waiting?.resolve();
-        this.#changed();
-        this.#queueNext();
+        if (this.#ready && !this.#deviceErrors.length) this.#plays();
+        else void this.#checkDevice();
         return;
       case 'property-change':
         if (event.name === 'time-pos' && typeof event.data === 'number')
           this.#moved(event.data);
         return;
       case 'log-message':
-        // the first says why: "Device or resource busy"
-        if (
-          event.prefix?.startsWith('ao') &&
-          /open|init/i.test(event.text ?? '')
-        )
-          this.#deviceError ??= event.text?.trim();
+        if (event.prefix?.startsWith('ao') && event.text)
+          this.#deviceErrors.push(event.text);
         this.#options.log(`mpv: ${event.text?.trim() ?? ''}`);
         return;
       case 'end-file':
         if (event.playlist_entry_id === this.#currentId) this.#ended(event);
         return;
     }
+  }
+
+  #plays(): void {
+    this.#ready = true;
+    this.#waiting?.resolve();
+    this.#changed();
+    this.#queueNext();
+  }
+
+  /** mpv's errors can come later than this, and need not be the end. */
+  async #checkDevice(): Promise<void> {
+    const id = this.#currentId;
+    const output = await this.#options.mpv
+      .command(['get_property', 'current-ao'])
+      .catch(() => undefined);
+    if (id !== this.#currentId || !this.#current) return;
+    if (!output) {
+      // the reason may still be on its way
+      if (!this.#deviceErrors.length)
+        await new Promise(resolve => setTimeout(resolve, 50));
+      if (id === this.#currentId) this.#deviceFailed();
+      return;
+    }
+    this.#deviceErrors = [];
+    this.#plays();
   }
 
   #moved(time: number): void {
@@ -397,12 +431,14 @@ export class Player {
 
   /** mpv went on to the next track by itself, without a gap. */
   #movedOn(id: number): void {
+    this.#over = false;
     if (this.#currentId !== undefined) this.#entries.delete(this.#currentId);
     this.#currentId = id;
     this.#nextId = undefined;
     this.#upcoming.shift();
     this.#generation++;
     this.#ready = true;
+    this.#deviceErrors = [];
     this.#time = this.#current?.track.start ?? 0;
     this.#startedAt = this.#time;
     this.#changed();
@@ -414,24 +450,13 @@ export class Player {
     if (reason === 'eof') {
       // with a next track, start-file comes at once
       if (this.#nextId !== undefined) return;
-      const next = this.#upcoming[0];
-      if (next !== undefined) {
-        // not in time for mpv: it plays now, after a short gap
-        const upcoming = this.#upcoming.slice(1);
-        void this.load(next, { next: upcoming }).catch((error: Error) =>
-          this.#broken(error),
-        );
-        return;
-      }
-      this.#forget();
-      this.#changed();
+      this.#over = true;
+      // it may be on its way to mpv
+      if (!this.#queueing) this.#goOn();
       return;
     }
     if (reason !== 'error') return;
-    if (
-      this.#deviceError !== undefined ||
-      /audio output/i.test(file_error ?? '')
-    ) {
+    if (/audio output/i.test(file_error ?? '')) {
       this.#deviceFailed();
       return;
     }
@@ -447,18 +472,24 @@ export class Player {
     );
   }
 
+  /** The next one was not in time for mpv: it plays now, after a short gap. */
+  #goOn(): void {
+    const [next, ...upcoming] = this.#upcoming;
+    if (next !== undefined) {
+      void this.load(next, { next: upcoming }).catch((error: Error) =>
+        this.#broken(error),
+      );
+      return;
+    }
+    this.#forget();
+    this.#changed();
+  }
+
   #deviceFailed(): void {
-    const busy = /busy/i.test(this.#deviceError ?? '');
-    this.#deviceError = undefined;
+    const message = deviceMessage(this.#deviceErrors.join(' '));
+    this.#deviceErrors = [];
     void this.#options.mpv.command(['stop']).catch(() => undefined);
-    this.#broken(
-      new PlayerError(
-        'TARGET_UNAVAILABLE',
-        busy
-          ? 'The audio device is in use by another program.'
-          : 'The audio device could not be opened.',
-      ),
-    );
+    this.#broken(new PlayerError('TARGET_UNAVAILABLE', message));
   }
 
   /** The address was over, or the connection: again from where it was. */
@@ -486,6 +517,22 @@ export class Player {
     this.#fail(error);
     this.#changed();
   }
+}
+
+/**
+ * mpv rounds a time down to a sample. One that falls right on a sample could
+ * end up on either side of it, and play that sample twice or not at all: a
+ * microsecond later, less than half a sample, it cannot.
+ */
+const cut = (seconds: number) => (seconds + 1e-6).toFixed(9);
+
+/** ALSA says "Device or resource busy", Windows AUDCLNT_E_DEVICE_IN_USE. */
+function deviceMessage(errors: string): string {
+  if (/busy|in[ _]use/i.test(errors))
+    return 'The audio device is in use by another program.';
+  if (/EXCLUSIVE_MODE_NOT_ALLOWED/i.test(errors))
+    return 'Windows does not let a program have the audio device to itself: allow it in the sound settings of the device.';
+  return 'The audio device could not be opened.';
 }
 
 const trackLength = ({
