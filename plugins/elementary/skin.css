@@ -1,11 +1,11 @@
 /*
  * elementary OS' look on Pantheon: bright surfaces under a silver title bar,
  * and shadows rather than lines.
- * The accent is the album art's or the theme's own, made dark or light enough
- * to read on these surfaces.
+ * The accent is the album art's, the system's or the theme's own, made dark or
+ * light enough to read on these surfaces.
  */
 :root {
-  --seed: var(--dynamic-accent, #3689e6);
+  --seed: var(--dynamic-accent, var(--system-accent, #3689e6));
   --primary: light-dark(
     oklch(from var(--seed) min(l, 0.44) min(c, 0.18) h),
     oklch(from var(--seed) max(l, 0.82) min(c, 0.16) h)

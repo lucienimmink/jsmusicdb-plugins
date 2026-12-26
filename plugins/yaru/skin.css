@@ -1,11 +1,14 @@
 /*
  * Ubuntu's look on GNOME: light, flat surfaces and a dark theme in neutral
  * greys.
- * The accent is the album art's or Ubuntu's orange, made dark or light enough
- * to read on these surfaces.
+ * The accent is the album art's, the system's or Ubuntu's orange, made dark or
+ * light enough to read on these surfaces.
  */
 :root {
-  --primary: var(--dynamic-primary, light-dark(#b5400f, #f98e66));
+  --primary: var(
+    --dynamic-primary,
+    var(--system-primary, light-dark(#b5400f, #f98e66))
+  );
 
   --background: light-dark(#fafafa, #2c2c2c);
   --background2: light-dark(#ebebeb, #363636);

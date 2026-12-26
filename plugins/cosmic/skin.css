@@ -1,11 +1,11 @@
 /*
  * System76's COSMIC: one calm grey per theme, containers a shade lighter,
  * round shapes and teal.
- * The accent is the album art's or the theme's own, made dark or light enough
- * to read on these surfaces.
+ * The accent is the album art's, the system's or the theme's own, made dark or
+ * light enough to read on these surfaces.
  */
 :root {
-  --seed: var(--dynamic-accent, #63d0df);
+  --seed: var(--dynamic-accent, var(--system-accent, #63d0df));
   --primary: light-dark(
     oklch(from var(--seed) min(l, 0.4) min(c, 0.18) h),
     oklch(from var(--seed) max(l, 0.8) min(c, 0.16) h)

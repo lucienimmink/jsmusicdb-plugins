@@ -1,6 +1,8 @@
 # COSMIC
 
-A skin for JSMusicDB after COSMIC on Pop!_OS: calm greys, round shapes and a teal accent. The accent is that of the album art, or the theme's own without it.
+A skin for JSMusicDB after COSMIC on Pop!_OS: calm greys, round shapes and a teal accent. The accent is that of the album art.
+
+Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge with JSMusicDB installed as an app. Elsewhere it is the theme's own. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
 
 <table>
   <tr>
