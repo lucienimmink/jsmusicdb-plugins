@@ -40,8 +40,8 @@ jobs:
         with:
           name: player-${{ matrix.os }}
           path: |
-            dist/player/*.zip
-            dist/player/*.tar.gz
+            dist/player/jsmusicdb-player-*.zip
+            dist/player/jsmusicdb-player-*.tar.gz
           if-no-files-found: error
 
   release:
@@ -69,8 +69,13 @@ jobs:
           notes="Plays JSMusicDB on a DAC. [How to start it]($page)"
           title="Player ${TAG#player@}"
           # never the latest: the downloads of the plugins are
-          gh release create "$TAG" files/* --title "$title" --notes "$notes" --latest=false
-          gh release view player > /dev/null 2>&1 ||
-            gh release create player --title 'The player to download' --notes "$notes" --latest=false --target "$GITHUB_SHA"
-          gh release upload player files/* --clobber
+          # Its tag goes on main, not on this commit: the token may not tag a
+          # commit whose workflows differ from those on main.
+          release() {
+            gh release view "$1" > /dev/null 2>&1 ||
+              gh release create "$1" --title "$2" --notes "$notes" --latest=false
+            gh release upload "$1" files/* --clobber
+          }
+          release "$TAG" "$title"
+          release player 'The player to download'
           gh release edit player --notes "The newest version, ${TAG#player@}. $notes" --latest=false
