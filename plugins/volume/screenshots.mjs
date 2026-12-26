@@ -16,5 +16,15 @@ export default {
   storage: { volume: 0.65 },
   setup: toggle,
   teardown: toggle,
-  shots: [{ name: 'volume', route: '/playing', settle: 1500 }],
+  shots: [
+    { name: 'volume', route: '/playing', settle: 1500 },
+    // the slider and the seek bar as each system has them, for the website
+    ...['material-you', 'fluent', 'breeze', 'adwaita'].map(skin => ({
+      name: `volume-${skin}`,
+      route: '/playing',
+      sizes: ['narrow'],
+      settle: 1500,
+      settings: { skin: `${skin}/${skin}` },
+    })),
+  ],
 };
