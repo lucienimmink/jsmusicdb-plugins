@@ -3,7 +3,7 @@
 A volume slider with a mute button on Now playing: for this device, and for
 the TV or speaker the music plays on, if that allows it.
 
-Needs JSMusicDB 5.10, the first that lets a plugin set the volume.
+Needs JSMusicDB 5.6, the first that lets a plugin set the volume.
 
 <table>
   <tr>
@@ -28,8 +28,8 @@ Needs JSMusicDB 5.10, the first that lets a plugin set the volume.
 Choose _Volume_ on Now playing to show or hide the slider. The app remembers on
 the device that it is on.
 
-On the player, on the other pages, _Volume_ opens the slider at its button, from
-JSMusicDB 5.14. An earlier version goes to Now playing with it.
+On the player, on the other pages, _Volume_ opens the slider at its
+button.
 
 - **On this device** the slider sets the volume of the music, not that of the
   device. The plugin keeps it for the next time. At 100% the sound is as it
@@ -37,8 +37,7 @@ JSMusicDB 5.14. An earlier version goes to Now playing with it.
 - **On a TV or speaker** it is the volume of that device, whose name is below
   the slider. It also follows its own remote.
 
-From JSMusicDB 5.11 it opens over another plugin's panel, such as the lyrics.
-In 5.10 it takes its place.
+It opens over another plugin's panel, such as the lyrics.
 
 ## Where it does not work
 

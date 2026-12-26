@@ -1,11 +1,11 @@
 {
   "id": "volume",
   "name": "Volume",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A volume slider on Now playing, for this device and for the TV or speaker the music plays on, if that allows it.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/volume",
-  "jsmusicdb": "^5.10",
+  "jsmusicdb": "^5.6",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["playback:read"],

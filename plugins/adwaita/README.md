@@ -2,9 +2,9 @@
 
 A skin for JSMusicDB after GNOME's libadwaita: solid surfaces, round corners and a blue accent. The accent is that of the album art.
 
-Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge on a computer with JSMusicDB installed as an app. Elsewhere it is the theme's own. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
+Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge on a computer with JSMusicDB installed as an app. Elsewhere it is the theme's own.
 
-With JSMusicDB 5.13 the chosen row, the scroll bars, the loading indicator, the motion and the place of the menu follow the system too. The icons are the system's own, see [their licence](ICONS.md).
+The chosen row, the scroll bars, the loading indicator, the motion and the place of the menu follow the system too. The icons are the system's own, see [their licence](ICONS.md).
 
 The plugin also has _Adwaita Glass_: the same skin with frosted glass, a player that floats and the album art behind the header of an album. It comes close to _Default_, JSMusicDB's own look, but with the corners, icons and motion of GNOME.
 

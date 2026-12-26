@@ -332,7 +332,7 @@ has only what differs, and `pnpm variants {skin}` makes a whole stylesheet of it
 with `skin.css`. Run it after changing either. The folder stays out of the zip.
 
 A skin with frosted glass has `modern: true` in `host.skins.define`: JSMusicDB
-5.16 lists those apart from the classic ones. The tests compare it with the
+5.6 lists those apart from the classic ones. The tests compare it with the
 stylesheet.
 
 ## Checking a skin
