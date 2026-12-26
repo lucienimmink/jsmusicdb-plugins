@@ -6,6 +6,8 @@ With JSMusicDB 5.13 the chosen row, the scroll bars, the loading indicator, the 
 
 Without album art that colour is the accent you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge on a computer with JSMusicDB installed as an app. Elsewhere it is Material's purple. This needs JSMusicDB 5.12; an earlier version shows the purple.
 
+The plugin also has _Material You Glass_: the same skin with frosted glass, a player that floats and the album art behind the header of an album.
+
 <table>
   <tr>
     <th></th>

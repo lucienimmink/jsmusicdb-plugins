@@ -8,4 +8,9 @@ export function activate(host) {
     title: 'Breeze',
     stylesheet: 'skin.css',
   });
+  host.skins.define('glass', {
+    title: 'Breeze Glass',
+    stylesheet: 'glass.css',
+    modern: true,
+  });
 }

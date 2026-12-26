@@ -8,4 +8,9 @@ export function activate(host) {
     title: 'Adwaita',
     stylesheet: 'skin.css',
   });
+  host.skins.define('glass', {
+    title: 'Adwaita Glass',
+    stylesheet: 'glass.css',
+    modern: true,
+  });
 }

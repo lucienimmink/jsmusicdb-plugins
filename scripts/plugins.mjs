@@ -24,9 +24,10 @@ export const allowedExtensions = new Set([
 /**
  * Files in a plugin's folder that are for this repository only: they stay
  * out of its zip. screenshots.mjs says what `pnpm screenshots` takes; what is
- * in icons/ is in skin.css, by `pnpm icons`.
+ * in icons/ is in skin.css, by `pnpm icons`, and what is in variants/ in a
+ * stylesheet of its own, by `pnpm variants`.
  */
-export const repositoryFiles = ['screenshots.mjs', 'icons/**'];
+export const repositoryFiles = ['screenshots.mjs', 'icons/**', 'variants/**'];
 
 /** Folder names under plugins/, or only the ones asked for. */
 export async function pluginFolders(names = []) {
@@ -55,7 +56,9 @@ export async function pluginFiles(folder) {
     .filter(
       entry =>
         !(entry.parentPath === dir && repositoryFiles.includes(entry.name)) &&
-        entry.parentPath !== path.join(dir, 'icons'),
+        !['icons', 'variants'].some(
+          name => entry.parentPath === path.join(dir, name),
+        ),
     )
     .map(entry =>
       path

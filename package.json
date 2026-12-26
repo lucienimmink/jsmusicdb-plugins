@@ -28,6 +28,7 @@
     "schema": "node scripts/schema.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "test": "node --test test/",
+    "variants": "node scripts/variants.mjs",
     "validate": "node scripts/validate.mjs"
   },
   "prettier": {

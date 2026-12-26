@@ -7,5 +7,6 @@ export function activate(host) {
   host.skins.define('mint-y', {
     title: 'Mint-Y',
     stylesheet: 'skin.css',
+    modern: true,
   });
 }

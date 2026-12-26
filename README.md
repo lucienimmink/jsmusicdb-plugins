@@ -325,6 +325,16 @@ itself stays out of the zip. They come from the system's own icon set and keep
 its licence, which `ICONS.md` in the skin's folder names: not everything here is
 MIT.
 
+## A variant of a skin
+
+A skin can have a variant, such as _Breeze Glass_: `plugins/{skin}/variants/`
+has only what differs, and `pnpm variants {skin}` makes a whole stylesheet of it
+with `skin.css`. Run it after changing either. The folder stays out of the zip.
+
+A skin with frosted glass has `modern: true` in `host.skins.define`: JSMusicDB
+5.15 lists those apart from the classic ones. The tests compare it with the
+stylesheet.
+
 ## Checking a skin
 
 A skin must stay readable, whoever makes it. `pnpm check`, and so CI and a

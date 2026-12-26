@@ -13,6 +13,7 @@ import {
   root,
 } from '../scripts/plugins.mjs';
 import { BASE, ruleProblems, skinProblems } from '../scripts/skins.mjs';
+import { variantsOf } from '../scripts/variants.mjs';
 import { fakeHost } from './fake-host.mjs';
 
 // every plugin with a skin, so a new one is checked without being listed here
@@ -27,15 +28,22 @@ for (const folder of await pluginFolders()) {
     const skins = Object.entries(host.calls.skins);
 
     it('are there once it is on', () => assert.ok(skins.length));
-    for (const [id, { title, stylesheet, uses }] of skins) {
+    for (const [id, { title, stylesheet, uses, modern }] of skins) {
       if (uses !== undefined) {
         it(`${id} uses another skin`, () => assert.ok(title, 'a title'));
         continue;
       }
       it(`${id} only sets custom properties, and stays readable`, async () => {
         assert.ok(title, 'a title');
-        const css = path.join(pluginsDir, folder, stylesheet);
-        assert.deepEqual(await skinProblems(await readFile(css, 'utf8')), []);
+        const file = path.join(pluginsDir, folder, stylesheet);
+        const css = await readFile(file, 'utf8');
+        assert.deepEqual(await skinProblems(css), []);
+        // the app has frosted glass itself, so a skin without a word on it too
+        assert.equal(
+          modern === true,
+          !/--frosted-glass:\s*0/.test(css),
+          'modern: true is for a skin with frosted glass',
+        );
       });
     }
   });
@@ -140,6 +148,17 @@ describe('the check of a skin', { concurrency: true }, () => {
       );
     },
   );
+
+  it('has its variants up to date', async () => {
+    for (const folder of await pluginFolders()) {
+      for (const { file, css } of await variantsOf(folder)) {
+        assert.ok(
+          css === (await readFile(file, 'utf8')),
+          `pnpm variants ${folder}`,
+        );
+      }
+    }
+  });
 
   it('has the icons of its folder in its stylesheet', async () => {
     for (const folder of await pluginFolders()) {

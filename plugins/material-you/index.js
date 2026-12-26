@@ -8,4 +8,9 @@ export function activate(host) {
     title: 'Material You',
     stylesheet: 'skin.css',
   });
+  host.skins.define('glass', {
+    title: 'Material You Glass',
+    stylesheet: 'glass.css',
+    modern: true,
+  });
 }

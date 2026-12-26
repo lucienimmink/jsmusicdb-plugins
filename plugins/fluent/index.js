@@ -7,5 +7,6 @@ export function activate(host) {
   host.skins.define('fluent', {
     title: 'Fluent',
     stylesheet: 'skin.css',
+    modern: true,
   });
 }

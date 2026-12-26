@@ -7,5 +7,6 @@ export function activate(host) {
   host.skins.define('aqua', {
     title: 'Aqua',
     stylesheet: 'skin.css',
+    modern: true,
   });
 }
