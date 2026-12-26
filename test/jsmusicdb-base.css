@@ -250,6 +250,9 @@
   --alert-align: center;
   --alert-button: 1 1 40%;
   --alert-narrow: sheet;
+  /* Preferences on a wide window: tabs in its header bar, or below its title
+     (tabs-start, tabs-stacked), a sidebar, a drawer, or a page */
+  --preferences: tabs;
 
   /* the spinner (loading-indicator.ts): an arc that grows and shrinks over a
      faint track. Or spokes, or a ring, which can fade out around it. */

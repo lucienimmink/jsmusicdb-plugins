@@ -130,4 +130,7 @@
   --alert-max-width: calc(60ch + 60px);
   --dialog-narrow: window;
   --alert-narrow: window;
+
+  /* preferences with a list along the side */
+  --preferences: sidebar;
 }

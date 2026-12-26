@@ -175,4 +175,7 @@
   --alert-min-width: 260px;
   --alert-max-width: 260px;
   --alert-narrow: window;
+
+  /* the toolbar of a settings window, icons over labels */
+  --preferences: tabs-stacked;
 }

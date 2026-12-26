@@ -138,4 +138,5 @@
   --alert-button: 0 0 auto;
   --dialog-narrow: window;
   --alert-narrow: window;
+  --preferences: sidebar;
 }

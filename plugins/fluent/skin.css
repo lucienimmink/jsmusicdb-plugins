@@ -202,4 +202,7 @@
   --alert-align: start;
   --dialog-narrow: window;
   --alert-narrow: window;
+
+  /* settings are a page of the app */
+  --preferences: page;
 }

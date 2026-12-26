@@ -154,4 +154,7 @@
   --alert-max-width: calc(60ch + 60px);
   --dialog-narrow: window;
   --alert-narrow: window;
+
+  /* tabs in a notebook, below the title */
+  --preferences: tabs-start;
 }
