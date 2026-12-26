@@ -34,6 +34,9 @@ the device that it is on.
 - **On a TV or speaker** it is the volume of that device, whose name is below
   the slider. It also follows its own remote.
 
+From JSMusicDB 5.11 it opens over another plugin's panel, such as the lyrics.
+In 5.10 it takes its place.
+
 ## Where it does not work
 
 The button is not there when the volume cannot be changed:

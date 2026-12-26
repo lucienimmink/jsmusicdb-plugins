@@ -95,6 +95,7 @@ export function fakeHost({
     match: [],
     nowPlayingActions: {},
     nowPlayingOverlays: {},
+    overlayOptions: {},
     nowPlayingVisualizers: {},
     skins: {},
     playlistSources: {},
@@ -200,7 +201,10 @@ export function fakeHost({
       define: (id, action) => void (calls.nowPlayingActions[id] = action),
     },
     nowPlayingOverlays: {
-      define: (id, render) => void (calls.nowPlayingOverlays[id] = render),
+      define: (id, render, options) => {
+        calls.nowPlayingOverlays[id] = render;
+        calls.overlayOptions[id] = options;
+      },
       setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
     },
     skins: { define: (id, skin) => void (calls.skins[id] = skin) },

@@ -38,10 +38,14 @@ export async function activate(host) {
   signal.addEventListener('abort', () => clearTimeout(keeping));
 
   const element = defineSlider(host);
-  host.nowPlayingOverlays.define('volume', container => {
-    const slider = document.createElement(element);
-    // only as large as it is, with the art in sight
-    slider.dataset.message = '';
-    container.replaceChildren(slider);
-  });
+  host.nowPlayingOverlays.define(
+    'volume',
+    container => {
+      const slider = document.createElement(element);
+      // only as large as it is, with the art in sight
+      slider.dataset.message = '';
+      container.replaceChildren(slider);
+    },
+    { onTop: true },
+  );
 }

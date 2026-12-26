@@ -47,6 +47,7 @@ describe('the button on Now playing', () => {
   it('is there while the volume can be changed', async () => {
     const { host, state } = await start();
     assert.equal(host.calls.hidden.volume, false);
+    assert.deepEqual(host.calls.overlayOptions.volume, { onTop: true });
 
     state.available = false;
     host.emitVolume();
