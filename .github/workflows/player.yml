@@ -1,20 +1,67 @@
 name: Player
 
-# Builds the player for every system, and tries it there. A tag such as
-# player@0.1.0, with the version in player/package.json, releases it:
-# a release of its own, and "player" with the newest one, for links that stay.
+# A change to the player is tested on every system, with mpv itself. A tag such
+# as player@0.1.0, with the version in player/package.json, also builds it for
+# them all, tries that there, and releases it: a release of its own, and
+# "player" with the newest one, for links that stay. Started by hand, it builds
+# without a release.
 on:
   push:
     branches: [main]
     paths: ['player/**', '.github/workflows/player.yml']
     tags: ['player@*']
+  pull_request:
+    paths: ['player/**', '.github/workflows/player.yml']
   workflow_dispatch:
+
+# only the newest push counts, but a release is never stopped halfway
+concurrency:
+  group: player-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 permissions:
   contents: read
 
 jobs:
+  # with mpv itself, on each system the player is for
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            mpv: sudo apt-get update && sudo apt-get install -y mpv
+          - os: windows-latest
+            mpv: choco install mpvio.install -y --no-progress
+          - os: macos-latest
+            mpv: brew install mpv
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: ${{ matrix.mpv }}
+      - run: pnpm install --frozen-lockfile
+      # a new shell, with mpv in the PATH the installer left
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          $mpv = (Get-ChildItem 'C:\Program Files\*mpv*', 'C:\ProgramData\chocolatey' -Recurse -Filter mpv.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
+          "$mpv" | Out-File -Append $env:GITHUB_PATH
+          $path -split ';' | Where-Object { $_ } | Out-File -Append $env:GITHUB_PATH
+      - run: mpv --no-config --version
+      - run: node player/src/main.ts devices
+      - run: pnpm check:player
+        env:
+          PLAYER_MPV: required
+
   build:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +93,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/player@')
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write

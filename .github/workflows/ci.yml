@@ -1,9 +1,12 @@
 name: CI
 
+# For pull requests only: on main, the Release workflow runs the same checks.
 on:
-  push:
-    branches: [main]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -27,40 +30,3 @@ jobs:
         with:
           name: plugins
           path: dist/**/*.zip
-
-  # with mpv itself, on each system the player is for
-  player:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            mpv: sudo apt-get update && sudo apt-get install -y mpv
-          - os: windows-latest
-            mpv: choco install mpvio.install -y --no-progress
-          - os: macos-latest
-            mpv: brew install mpv
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: pnpm
-      - run: ${{ matrix.mpv }}
-      - run: pnpm install --frozen-lockfile
-      # a new shell, with mpv in the PATH the installer left
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-          $mpv = (Get-ChildItem 'C:\Program Files\*mpv*', 'C:\ProgramData\chocolatey' -Recurse -Filter mpv.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
-          "$mpv" | Out-File -Append $env:GITHUB_PATH
-          $path -split ';' | Where-Object { $_ } | Out-File -Append $env:GITHUB_PATH
-      - run: mpv --no-config --version
-      - run: node player/src/main.ts devices
-      - run: pnpm check:player
-        env:
-          PLAYER_MPV: required
