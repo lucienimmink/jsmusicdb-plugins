@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { build } from 'rolldown';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -31,10 +32,23 @@ const tar = windows
 const run = (file, args, options) =>
   execFileSync(file, args, { stdio: 'inherit', ...options });
 
+/** A server can be away for a moment: that is no reason to fail a build. */
+async function fetchFile(url, attempts = 5) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      console.warn(`${error.message}, once more`);
+      await setTimeout(1000 * 2 ** attempt);
+    }
+  }
+}
+
 async function download(url, to, sha256) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  const data = Buffer.from(await response.arrayBuffer());
+  const data = await fetchFile(url);
   const found = createHash('sha256').update(data).digest('hex');
   if (sha256 && found !== sha256)
     throw new Error(`${url} is not the file it was: ${found}`);
