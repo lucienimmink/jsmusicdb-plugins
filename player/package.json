@@ -1,0 +1,19 @@
+{
+  "name": "jsmusicdb-player",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plays JSMusicDB on a DAC: gapless, at the file's own sample rate",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "jsmusicdb-player": "src/main.ts"
+  },
+  "scripts": {
+    "devices": "node src/main.ts devices",
+    "setup": "node src/main.ts setup",
+    "start": "node src/main.ts"
+  }
+}

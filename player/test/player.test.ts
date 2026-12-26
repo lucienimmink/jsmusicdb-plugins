@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Player } from '../src/player.ts';
+import type { PlaybackState } from '../src/types.ts';
+import { FakeLibrary, FakeMpv, settle, track } from './fakes.ts';
+
+const make = (...tracks: ReturnType<typeof track>[]) => {
+  const mpv = new FakeMpv();
+  const library = new FakeLibrary(
+    ...(tracks.length ? tracks : ['a', 'b', 'c', 'd'].map(id => track(id))),
+  );
+  const states: PlaybackState[] = [];
+  const player = new Player({
+    mpv,
+    library,
+    changed: state => states.push(state),
+    startMs: 50,
+  });
+  const files = () =>
+    mpv.list.map(({ url }) => url.replace(/^http:\/\/music\/|\.flac.*$/g, ''));
+  return { mpv, library, player, states, files };
+};
+
+test('hands mpv the next track near the end only, and moves on with it', async () => {
+  const { mpv, player, files } = make();
+  await player.load('a', { next: ['b', 'c'] });
+  mpv.at(100);
+  await settle();
+  assert.deepEqual(files(), ['a']);
+  mpv.at(141);
+  await settle();
+  assert.deepEqual(files(), ['a', 'b']);
+  mpv.end();
+  assert.deepEqual(player.state(), {
+    transport: 'playing',
+    trackId: 'b',
+    positionMs: 0,
+    durationMs: 200_000,
+  });
+  mpv.at(150);
+  await settle();
+  assert.deepEqual(files(), ['b', 'c']);
+  mpv.end();
+  mpv.end();
+  assert.deepEqual(player.state(), { transport: 'stopped' });
+});
+
+test('follows the whole playlist, also past the three next tracks', async () => {
+  const { mpv, player, files } = make();
+  await player.load('b', {
+    next: ['c'],
+    playlist: { trackIds: ['a', 'b', 'c', 'd'], index: 1 },
+  });
+  for (const next of ['c', 'd']) {
+    mpv.at(190);
+    await settle();
+    assert.equal(files()[1], next);
+    mpv.end();
+  }
+});
+
+test('a changed playlist replaces the track that waits, not the one that plays', async () => {
+  const { mpv, player, files } = make();
+  await player.load('a', { next: ['b'] });
+  mpv.at(190);
+  await settle();
+  await player.setUpcoming({ next: ['d', 'c'] });
+  await settle();
+  assert.deepEqual(files(), ['a', 'd']);
+  // the same next track again changes nothing
+  const { length } = mpv.commands;
+  await player.setUpcoming({ next: ['d'] });
+  assert.equal(mpv.commands.length, length);
+  await player.setUpcoming({ next: [] });
+  assert.deepEqual(files(), ['a']);
+});
+
+test('a playlist from before it moved on goes on from the track that plays', async () => {
+  const { mpv, player, files } = make();
+  await player.load('a', { next: ['b'] });
+  mpv.at(190);
+  await settle();
+  mpv.end();
+  await player.setUpcoming({
+    playlist: { trackIds: ['a', 'b', 'd'], index: 0 },
+  });
+  mpv.at(190);
+  await settle();
+  assert.deepEqual(files(), ['b', 'd']);
+});
+
+test('a track of a cue sheet counts from its own start', async () => {
+  const { mpv, player } = make(
+    track('a', { start: 60, end: 90, durationMs: 30_000 }),
+  );
+  await player.load('a', { positionMs: 5000 });
+  assert.equal(mpv.list[0]?.options, 'start=65,end=90');
+  mpv.at(70);
+  assert.deepEqual(player.state(), {
+    transport: 'playing',
+    trackId: 'a',
+    positionMs: 10_000,
+    durationMs: 30_000,
+  });
+  await player.seek(20_000);
+  assert.deepEqual(mpv.commands.at(-1), ['seek', 80, 'absolute+exact']);
+});
+
+test('loads without playing, plays and pauses', async () => {
+  const { mpv, player } = make();
+  await player.load('a', { autoplay: false });
+  assert.equal(player.state().transport, 'paused');
+  assert.ok(
+    mpv.commands.findIndex(([, , value]) => value === true) <
+      mpv.commands.findIndex(([name]) => name === 'loadfile'),
+  );
+  await player.play();
+  assert.equal(player.state().transport, 'playing');
+});
+
+test('says that the device is in use', async () => {
+  const { mpv, player } = make();
+  mpv.plays = false;
+  const loading = player.load('a');
+  await settle();
+  mpv.emit({
+    event: 'log-message',
+    prefix: 'ao/alsa',
+    text: 'Playback open error: Device or resource busy\n',
+  });
+  mpv.emit({
+    event: 'log-message',
+    prefix: 'ao',
+    text: "Failed to initialize audio driver 'alsa'\n",
+  });
+  mpv.emit({ event: 'playback-restart' });
+  await assert.rejects(loading, {
+    code: 'TARGET_UNAVAILABLE',
+    message: 'The audio device is in use by another program.',
+  });
+  assert.deepEqual(player.state(), { transport: 'error' });
+  mpv.plays = true;
+  await player.load('a');
+  assert.equal(player.state().transport, 'playing');
+});
+
+test('a track that breaks off goes on where it was, with a new address', async () => {
+  const { mpv, player } = make();
+  await player.load('a', { next: ['b'] });
+  mpv.at(100);
+  mpv.end('error', 'loading failed');
+  await settle();
+  assert.match(mpv.list[0]!.url, /\?2$/);
+  assert.equal(mpv.list[0]!.options, 'start=100');
+  mpv.end('error', 'loading failed');
+  await settle();
+  mpv.end('error', 'loading failed');
+  await settle();
+  assert.deepEqual(player.state(), { transport: 'error' });
+});
+
+test('refuses a track that is not in the collection, and one after it is no problem', async () => {
+  const { mpv, player } = make(track('a'));
+  await assert.rejects(player.load('x'), { code: 'MEDIA_NOT_FOUND' });
+  await player.load('a', { next: ['x'] });
+  mpv.at(190);
+  await settle();
+  mpv.end();
+  assert.deepEqual(player.state(), { transport: 'stopped' });
+});

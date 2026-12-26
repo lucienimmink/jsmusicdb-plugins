@@ -55,6 +55,12 @@ under Preferences › Plugins. The link to one plugin stays the same:
 | [webhook-scrobbler](plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
 | [yaru](plugins/yaru/)                           | A skin after Ubuntu, with Ubuntu's font, soft greys and an orange accent                                                                                                       |
 
+## The player
+
+[player/](player/) is a program of its own, not a plugin to upload: it plays
+JSMusicDB straight to a DAC, gapless and at the file's own sample rate, on the
+computer the DAC is connected to. In the app it shows up under _Play on_.
+
 ## Requirements
 
 - Node.js 22 or newer
@@ -78,7 +84,8 @@ In a clone made without it, run `git submodule update --init` first.
 | `pnpm build [id]`       | Writes `dist/{type}/{id}-{version}.zip`, ready to upload              |
 | `pnpm dev <id>`         | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load   |
 | `pnpm test`             | Runs the plugins' tests in [test/](test/)                             |
-| `pnpm check`            | `validate` and a Prettier check: what CI runs                         |
+| `pnpm check`            | `validate`, the tests, the player and a Prettier check: what CI runs  |
+| `pnpm check:player`     | Checks the types of the [player](player/), and runs its tests         |
 | `pnpm format`           | Formats everything with Prettier                                      |
 | `pnpm schema`           | Writes `schema/plugin.schema.json` for your editor, from `api-spec/`  |
 | `pnpm release`          | Publishes new versions on GitHub; the release workflow runs it        |

@@ -1,0 +1,201 @@
+import { parseCollection, type Track } from './collection.ts';
+import type { Config } from './config.ts';
+import { readEvents, type ServerEvent } from './sse.ts';
+import { PlayerError, type Report } from './types.ts';
+
+export interface Tokens {
+  jwt: string;
+  refreshToken: string;
+}
+
+const TIMEOUT_MS = 10_000;
+const COLLECTION_TIMEOUT_MS = 60_000;
+
+/** Signs in: the name and password go encrypted with the server's key. */
+export async function signIn(
+  server: string,
+  name: string,
+  password: string,
+): Promise<Tokens> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const keyResponse = await fetch(`${server}/public-key`, { signal });
+  if (!keyResponse.ok)
+    throw new Error(
+      `${server} does not answer as a node-mp3stream server (${keyResponse.status}).`,
+    );
+  const algorithm = { name: 'RSA-OAEP', hash: 'SHA-512' };
+  const key = await crypto.subtle.importKey(
+    'jwk',
+    (await keyResponse.json()) as Record<string, unknown>,
+    algorithm,
+    false,
+    ['encrypt'],
+  );
+  const encrypted = await crypto.subtle.encrypt(
+    algorithm,
+    key,
+    new TextEncoder().encode(JSON.stringify({ name, password })),
+  );
+  const response = await fetch(`${server}/authenticate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      encryptedPayload: Buffer.from(encrypted).toString('base64'),
+    }),
+    signal,
+  });
+  if (response.status === 401)
+    throw new Error('The name or password is not right.');
+  if (!response.ok) throw new Error(`Unable to sign in (${response.status}).`);
+  const { jwt, refreshToken } = (await response.json()) as Tokens;
+  return { jwt, refreshToken };
+}
+
+/** The server no longer knows this player: only signing in again helps. */
+export class SignedOutError extends Error {
+  constructor() {
+    super('Signed out by the server. Run the setup again.');
+    this.name = 'SignedOutError';
+  }
+}
+
+export class Server {
+  readonly #config: Config;
+  readonly #save: (config: Config) => Promise<void>;
+  #refreshing: Promise<void> | undefined;
+
+  constructor(config: Config, save: (config: Config) => Promise<void>) {
+    this.#config = config;
+    this.#save = save;
+  }
+
+  async #refresh(): Promise<void> {
+    const response = await fetch(`${this.#config.server}/refresh-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: this.#config.refreshToken }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (response.status === 400 || response.status === 401)
+      throw new SignedOutError();
+    if (!response.ok)
+      throw new Error(`Unable to refresh the sign-in (${response.status}).`);
+    const { jwt, refreshToken } = (await response.json()) as Tokens;
+    this.#config.jwt = jwt;
+    this.#config.refreshToken = refreshToken;
+    // the old refresh token is spent: without the new one it is signed out
+    await this.#save(this.#config);
+  }
+
+  /** A call as this account, with a new token when the old one is over. */
+  async #fetch(
+    path: string,
+    init: RequestInit = {},
+    signal: AbortSignal = AbortSignal.timeout(TIMEOUT_MS),
+  ): Promise<Response> {
+    const call = (jwt: string) => {
+      const headers = new Headers(init.headers);
+      headers.set('Authorization', `Bearer ${jwt}`);
+      if (init.body) headers.set('Content-Type', 'application/json');
+      return fetch(this.#config.server + path, { ...init, headers, signal });
+    };
+    const { jwt } = this.#config;
+    const response = await call(jwt);
+    if (response.status !== 401) return response;
+    await response.body?.cancel();
+    if (this.#config.jwt === jwt) {
+      this.#refreshing ??= this.#refresh().finally(
+        () => (this.#refreshing = undefined),
+      );
+      await this.#refreshing;
+    }
+    return call(this.#config.jwt);
+  }
+
+  /** The events of the server, for as long as the connection holds. */
+  async *events(
+    signal: AbortSignal,
+  ): AsyncGenerator<ServerEvent, void, undefined> {
+    const response = await this.#fetch(
+      `/stream?clientId=${this.#config.clientId}`,
+      { headers: { Accept: 'text/event-stream' } },
+      signal,
+    );
+    if (response.status === 401 || response.status === 403)
+      throw new SignedOutError();
+    if (!response.ok || !response.body)
+      throw new Error(
+        `The server refused the event stream (${response.status}).`,
+      );
+    yield { event: 'open', data: '' };
+    yield* readEvents(response.body);
+  }
+
+  async #expect(response: Response, what: string): Promise<Response> {
+    if (response.ok) return response;
+    await response.body?.cancel();
+    throw new Error(`${what} (${response.status}).`);
+  }
+
+  /** Lets the account's devices play here; again every 20 seconds, to stay. */
+  async register(): Promise<void> {
+    const response = await this.#fetch(
+      `/api/playback/clients/${this.#config.clientId}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ name: this.#config.name, kind: 'computer' }),
+      },
+    );
+    await this.#expect(
+      response,
+      'The server does not let this player be played on',
+    );
+  }
+
+  async unregister(): Promise<void> {
+    await this.#fetch(
+      `/api/playback/clients/${this.#config.clientId}`,
+      { method: 'DELETE' },
+      AbortSignal.timeout(2000),
+    );
+  }
+
+  async report(report: Report): Promise<void> {
+    const response = await this.#fetch(
+      `/api/playback/clients/${this.#config.clientId}/reports`,
+      {
+        method: 'POST',
+        body: JSON.stringify(report),
+      },
+    );
+    await this.#expect(response, 'The server did not take the report');
+  }
+
+  async collection(): Promise<Map<string, Track>> {
+    const response = await this.#fetch(
+      '/data/node-music.v2.json',
+      {},
+      AbortSignal.timeout(COLLECTION_TIMEOUT_MS),
+    );
+    await this.#expect(response, 'Unable to read the collection');
+    return parseCollection(await response.json());
+  }
+
+  /** A URL that plays the file, for a while, without signing in. */
+  async mediaUrl(path: string): Promise<string> {
+    const response = await this.#fetch('/api/media', {
+      method: 'POST',
+      // a renderer's URL lives on while it is read; a browser's is over after 15 minutes
+      body: JSON.stringify({ path, purpose: 'renderer' }),
+    });
+    if (response.status === 404)
+      throw new PlayerError(
+        'MEDIA_NOT_FOUND',
+        'The file is not on the server.',
+      );
+    await this.#expect(response, 'The server gave no address for the file');
+    const { url } = (await response.json()) as { url: string };
+    // at the address that works for this player: only the path is the server's
+    return new URL(new URL(url).pathname, this.#config.server).href;
+  }
+}

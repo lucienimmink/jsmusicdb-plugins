@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { parseCollection } from '../src/collection.ts';
+import {
+  type Config,
+  configPath,
+  readConfig,
+  serverOrigin,
+  writeConfig,
+} from '../src/config.ts';
+import { ServerLibrary } from '../src/library.ts';
+import { parseDevices } from '../src/mpv.ts';
+import { Server } from '../src/server.ts';
+import { readEvents } from '../src/sse.ts';
+import { track } from './fakes.ts';
+
+test('reads events, also when they come in pieces', async () => {
+  const text =
+    ': hi\r\nid: 1\r\nevent: playback.command\r\ndata: {"a":\r\ndata: "é"}\r\n\r\ndata: x\n\n';
+  const bytes = new TextEncoder().encode(text);
+  for (const size of [1, 2, 7, bytes.length]) {
+    const body = (async function* () {
+      for (let i = 0; i < bytes.length; i += size)
+        yield bytes.slice(i, i + size);
+    })();
+    assert.deepEqual(await Array.fromAsync(readEvents(body)), [
+      { event: 'playback.command', data: '{"a":\n"é"}' },
+      { event: 'message', data: 'x' },
+    ]);
+  }
+});
+
+test('reads the collection, with the tracks of a cue sheet', () => {
+  const tracks = parseCollection({
+    version: 2,
+    albums: {
+      x: {
+        credit: 'Band',
+        folder: 'Band/Album',
+        tracks: [
+          { id: '1', title: 'One', file: '01.flac', duration: 1000.4 },
+          {
+            id: '2',
+            title: 'Two',
+            file: 'all.flac',
+            start: 0,
+            end: 4.5,
+            duration: 4500,
+          },
+        ],
+      },
+    },
+  });
+  assert.deepEqual(tracks.get('1'), {
+    id: '1',
+    title: 'One',
+    artist: 'Band',
+    path: '/Band/Album/01.flac',
+    durationMs: 1000,
+  });
+  assert.equal(tracks.get('2')?.end, 4.5);
+  assert.throws(() => parseCollection([]), /format 2/);
+});
+
+test('reads the collection again for a track that is new', async () => {
+  let reads = 0;
+  const library = new ServerLibrary({
+    collection: async () =>
+      new Map([
+        ['a', track('a')],
+        ...(++reads > 1 ? [['b', track('b')] as const] : []),
+      ]),
+    mediaUrl: async () => '',
+  });
+  assert.equal((await library.track('a'))?.id, 'a');
+  assert.equal(reads, 1);
+  assert.equal((await library.track('b'))?.id, 'b');
+  assert.equal(await library.track('c'), undefined);
+});
+
+test('lists the devices themselves, on each system', () => {
+  const text = [
+    'List of detected audio devices:',
+    "  'auto' (Autoselect device)",
+    "  'pipewire/x' (Default)",
+    "  'alsa/plughw:CARD=II,DEV=0' (DX5 II, USB Audio/Hardware device with all software conversions)",
+    "  'alsa/dmix:CARD=II,DEV=0' (DX5 II, USB Audio/Direct sample mixing device)",
+    "  'wasapi/{guid}' (Speakers (DX5 II))",
+    "  'coreaudio/AppleUSB:1' (DX5 II)",
+  ].join('\n');
+  assert.deepEqual(parseDevices(text, 'linux'), [
+    { device: 'alsa/hw:CARD=II,DEV=0', description: 'DX5 II, USB Audio' },
+  ]);
+  assert.deepEqual(parseDevices(text, 'win32'), [
+    { device: 'wasapi/{guid}', description: 'Speakers (DX5 II)' },
+  ]);
+  assert.deepEqual(parseDevices(text, 'darwin'), [
+    { device: 'coreaudio/AppleUSB:1', description: 'DX5 II' },
+  ]);
+});
+
+test('keeps the tokens where only their owner can read them', async () => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'player-test-'));
+  try {
+    const file = path.join(folder, 'sub', 'config.json');
+    assert.equal(await readConfig(file), undefined);
+    const config: Config = {
+      server: 'http://x',
+      name: 'x',
+      device: 'null',
+      clientId: '12345678',
+      jwt: 'j',
+      refreshToken: 'r',
+    };
+    await writeConfig(config, file);
+    assert.deepEqual(await readConfig(file), config);
+    if (process.platform !== 'win32')
+      assert.equal((await stat(file)).mode & 0o777, 0o600);
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+  assert.equal(
+    configPath({ XDG_CONFIG_HOME: '/c' }, 'linux'),
+    path.join('/c', 'jsmusicdb-player', 'config.json'),
+  );
+});
+
+test("takes a server's address as people type it", () => {
+  assert.equal(serverOrigin(' nas:16882 '), 'http://nas:16882');
+  assert.equal(serverOrigin('https://music.example/'), 'https://music.example');
+});
+
+test('signs in anew once for calls at the same time, and keeps its own address for music', async () => {
+  let refreshes = 0;
+  const server = http.createServer((request, response) => {
+    if (request.url === '/refresh-token') {
+      refreshes++;
+      response.end(JSON.stringify({ jwt: 'new', refreshToken: 'r2' }));
+    } else if (request.headers.authorization !== 'Bearer new')
+      response.writeHead(401).end();
+    else
+      response.end(
+        JSON.stringify({ url: 'http://192.168.1.2:1/api/media/token' }),
+      );
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const config: Config = {
+      server: origin,
+      name: 'x',
+      device: 'null',
+      clientId: '12345678',
+      jwt: 'old',
+      refreshToken: 'r1',
+    };
+    const saved: string[] = [];
+    const api = new Server(
+      config,
+      async ({ refreshToken }) => void saved.push(refreshToken),
+    );
+    const urls = await Promise.all([api.mediaUrl('/a'), api.mediaUrl('/b')]);
+    assert.deepEqual(urls, [
+      `${origin}/api/media/token`,
+      `${origin}/api/media/token`,
+    ]);
+    assert.equal(refreshes, 1);
+    assert.deepEqual(saved, ['r2']);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});

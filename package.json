@@ -15,7 +15,8 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "pnpm run validate && pnpm run test && pnpm run format:check",
+    "check": "pnpm run validate && pnpm run test && pnpm run check:player && pnpm run format:check",
+    "check:player": "tsc -p player && node --test \"player/test/*.test.ts\"",
     "check-skin": "node scripts/skins.mjs",
     "dev": "node scripts/dev.mjs",
     "format": "prettier --write .",
@@ -32,11 +33,13 @@
     "singleQuote": true
   },
   "devDependencies": {
+    "@types/node": "26.6.12",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "happy-dom": "^21.0.4",
     "lit": "^3.3.3",
     "prettier": "^3.10.3",
+    "typescript": "7.1.2",
     "yaml": "^2.9.1",
     "zip-a-folder": "^7.4.1"
   }
