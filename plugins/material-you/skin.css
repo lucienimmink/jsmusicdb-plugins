@@ -1,11 +1,12 @@
 /*
  * Material You: every surface takes a little of one colour, the seed. That is
  * the album art's colour (--dynamic-accent, with "Dynamic accent colour" on),
- * or else Material's own purple. The lightness of each surface is that of
+ * or else the system's accent, where the browser tells it, or Material's own
+ * purple. The lightness of each surface is that of
  * Material 3's tones, so text keeps its contrast whatever the art is.
  */
 :root {
-  --seed: var(--dynamic-accent, #6750a4);
+  --seed: var(--dynamic-accent, var(--system-accent, #6750a4));
 
   --primary: light-dark(
     oklch(from var(--seed) min(l, 0.46) min(c, 0.16) h),

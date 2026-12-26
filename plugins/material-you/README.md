@@ -1,8 +1,10 @@
 # Material You
 
-A skin for JSMusicDB after Google's Material You. Every surface takes a little of the colour of the album art, or purple without it. Buttons are round and corners are large.
+A skin for JSMusicDB after Google's Material You. Every surface takes a little of the colour of the album art. Buttons are round and corners are large.
 
 With JSMusicDB 5.13 the chosen row, the scroll bars, the loading indicator, the motion and the place of the menu follow the system too. The icons are the system's own, see [their licence](ICONS.md). The pages are in a rail at the side on a wide window.
+
+Without album art that colour is the accent you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge with JSMusicDB installed as an app. Elsewhere it is Material's purple. This needs JSMusicDB 5.12; an earlier version shows the purple.
 
 <table>
   <tr>
