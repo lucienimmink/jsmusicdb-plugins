@@ -106,6 +106,16 @@
 
   --error-bg: #b3202c;
   --error-color: light-dark(#b8112b, #ff8a94);
+
+  /* its progress bar, popover and place to drop */
+  --progress-height: 8px;
+  --progress-radius: 99px;
+  --popover-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 10%)),
+    0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
+  --popover-arrow: 1;
+  --drop-border: 1px solid var(--primary);
+
   /* 16 of the 20 pixels, as the system draws them */
   --icon-size: 80%;
   /* the system's own icons, by `pnpm icons`; see ICONS.md */

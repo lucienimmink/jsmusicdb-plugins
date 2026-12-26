@@ -28,6 +28,9 @@ Needs JSMusicDB 5.10, the first that lets a plugin set the volume.
 Choose _Volume_ on Now playing to show or hide the slider. The app remembers on
 the device that it is on.
 
+On the player, on the other pages, _Volume_ opens the slider at its button, from
+JSMusicDB 5.14. An earlier version goes to Now playing with it.
+
 - **On this device** the slider sets the volume of the music, not that of the
   device. The plugin keeps it for the next time. At 100% the sound is as it
   is without the plugin; turn the plugin off, and it is 100% again.

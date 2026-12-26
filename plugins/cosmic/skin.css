@@ -84,6 +84,17 @@
 
   --error-bg: #b3202c;
   --error-color: light-dark(#78292e, #fda1a0);
+
+  /* its progress bar and ring, and the place to drop of COSMIC Files */
+  --progress-height: 4px;
+  --progress-radius: 99px;
+  --progress-pulse: progress-run 2s ease-in-out;
+  --ring-width: 2;
+  --popover-shadow: 0 0 0 1px var(--border-colour), 0 4px 8px rgb(0 0 0 / 25%);
+  --drop-border: 1px solid var(--primary);
+  --drop-radius: 8px;
+  --drop-tint: rgb(from var(--primary) r g b / 20%);
+
   /* 16 of the 20 pixels, as the system draws them */
   --icon-size: 80%;
   /* the system's own icons, by `pnpm icons`; see ICONS.md */

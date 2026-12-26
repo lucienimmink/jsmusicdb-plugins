@@ -120,6 +120,25 @@
 
   --error-bg: light-dark(#bf2b3a, #c93a4a);
   --error-color: light-dark(#b02433, #ff8f9a);
+
+  /* its progress bar: a line around a light fill, and stripes that move
+     while the progress is not known */
+  --progress-height: 6px;
+  --progress-fill: color-mix(in srgb, var(--primary) 50%, var(--background3));
+  --progress-fill-shadow: inset 0 0 0 1px var(--primary);
+  --progress-track-shadow: inset 0 0 0 1px var(--border-colour);
+  --progress-pulse: progress-stripes 1.2s linear;
+  --progress-pulse-size: 100%;
+  --progress-pulse-fill: linear-gradient(
+      to right,
+      var(--primary) 50%,
+      transparent 0
+    )
+    0 0 / 28px 100%;
+  --popover-shadow: 0 0 0 1px var(--border-colour), 0 4px 12px rgb(0 0 0 / 20%);
+  --drop-border: 1px solid var(--primary);
+  --drop-tint: rgb(from var(--primary) r g b / 15%);
+
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
   --icon-albums: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M2 3v16h18V3zm1 1h1v14H3zm2 0h1a1 1 0 0 0 1 1 1 1 0 0 0 1-1h8a1 1 0 0 0 1 1 1 1 0 0 0 1-1h1v14h-1a1 1 0 0 0-1-1 1 1 0 0 0-1 1H8a1 1 0 0 0-1-1 1 1 0 0 0-1 1H5zm0 7a7 7 0 0 0 7 7 7 7 0 0 0 7-7 7 7 0 0 0-7-7 7 7 0 0 0-7 7m7-6a6 6 0 0 1 6 6 6 6 0 0 1-6 6 6 6 0 0 1-6-6 6 6 0 0 1 6-6m0 5a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1' color='%23232629'/%3E%3C/svg%3E");
   --icon-artists: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M11 3a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 1a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3m0 8a8 8 0 0 0-7.93 7h1.01A7 7 0 0 1 11 13a7 7 0 0 1 6.92 6h1.01A8 8 0 0 0 11 12' color='%23232629'/%3E%3C/svg%3E");

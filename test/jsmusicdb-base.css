@@ -241,7 +241,46 @@
   --spinner-spokes-radius: 22px;
   --spinner-spokes-width: 16;
   --spinner-fade: 0;
+
+  /* the progress bar (progress-line.ts): how high it and its track are. The
+     track can be split from the fill, with a gap, and have a dot at its end.
+     Without a known progress a part of it moves: progress-bounce, -run, or
+     -stripes with a pattern of 28px. */
   --progress-height: 6px;
+  --progress-track: var(--progress-height);
+  --progress-radius: 3px;
+  --progress-fill-radius: var(--progress-radius);
+  --progress-fill: var(--primary);
+  --progress-fill-shadow: none;
+  --progress-track-color: rgb(from var(--text-color) r g b / 15%);
+  --progress-track-shadow: none;
+  --progress-split: 0;
+  --progress-gap: 0px;
+  --progress-stop: 0px;
+  --progress-pulse: progress-bounce 1.2s ease-in-out alternate;
+  --progress-pulse-size: 30%;
+  --progress-pulse-fill: var(--progress-fill);
+
+  /* the ring of a scan or an upload, 16 wide */
+  --ring-width: 3;
+  --ring-cap: round;
+  --ring-track-opacity: 0.25;
+  --ring-gap: 0;
+
+  /* popovers: their shadow and edge, how they open, and the arrow and the
+     padding of the one below the ring */
+  --popover-shadow: var(--dialog-shadow);
+  --popover-motion: 0s;
+  --popover-shift: 0px;
+  --popover-scale: 1;
+  --popover-arrow: 0;
+  --popover-padding: 12px;
+
+  /* the card that shows when files are dragged over the window: its line, its
+     corners, and a colour over its background */
+  --drop-border: 2px dashed var(--primary);
+  --drop-radius: var(--radius-large);
+  --drop-tint: transparent;
 
   /* how large a skin's own icons are, in the room the app has for one. The
      icons are --icon-menu and the like, see components/icons/symbol.ts */

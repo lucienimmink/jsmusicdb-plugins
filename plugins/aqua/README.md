@@ -2,7 +2,7 @@
 
 A skin for JSMusicDB after macOS. The system font, white panels on light grey, soft shadows and pill-shaped buttons. The accent is that of the album art.
 
-Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge with JSMusicDB installed as an app. Elsewhere it is the blue of macOS. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
+Without album art the accent is the one you chose in your system, if the browser tells it: Firefox does (not on Windows), and so do Chrome and Edge on a computer with JSMusicDB installed as an app. Elsewhere it is the blue of macOS. This needs JSMusicDB 5.12; an earlier version shows the skin's own accent.
 
 With JSMusicDB 5.13 the chosen row, the scroll bars, the loading indicator, the motion and the place of the menu follow the system too. The icons are drawn after Apple's, see [their licence](ICONS.md). The pages are in a menu at the side on a wide window.
 

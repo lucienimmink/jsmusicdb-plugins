@@ -81,6 +81,16 @@
   /* symbolic icons have bolder lines */
 
   --font: 'Adwaita Sans', Cantarell, Inter, system-ui, sans-serif;
+
+  /* its progress bar and popover; Loupe's place to drop a file */
+  --progress-height: 8px;
+  --progress-radius: 99px;
+  --popover-shadow:
+    0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%),
+    0 2px 14px 3px rgb(0 0 0 / 5%);
+  --popover-arrow: 1;
+  --drop-tint: rgb(from var(--primary) r g b / 8%);
+
   /* 16 of the 20 pixels, as the system draws them */
   --icon-size: 80%;
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
