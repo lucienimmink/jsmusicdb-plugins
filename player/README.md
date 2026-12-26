@@ -10,7 +10,7 @@ It is not a plugin you upload: a plugin runs in the browser, which cannot play s
 
 Between two tracks with another sample rate the device switches, which takes a moment of silence.
 
-> An early version, tested on Linux with a DAC. **Windows and macOS are experimental**: nobody has listened to it there with a DAC yet.
+> An early version, tested on Linux with a DAC. **Windows is experimental**: nobody has listened to it there with a DAC yet.
 
 You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) server, 8.2 or later, and an account on it.
 
@@ -25,19 +25,6 @@ The first time the player starts, it asks for the address of your server, your a
 1. Download [jsmusicdb-player-windows-x64.zip](https://github.com/lucienimmink/jsmusicdb-plugins/releases/download/player/jsmusicdb-player-windows-x64.zip) and unpack it to a folder where it can stay.
 2. Start `jsmusicdb-player.exe`. Windows does not know its maker, and warns: choose **More info** and then **Run anyway**.
 
-### macOS
-
-In Terminal, with [Homebrew](https://brew.sh/):
-
-```sh
-brew install mpv
-curl -L https://github.com/lucienimmink/jsmusicdb-plugins/releases/download/player/jsmusicdb-player-macos-arm64.tar.gz | tar xz
-cd jsmusicdb-player-macos-arm64
-./jsmusicdb-player
-```
-
-On a Mac with an Intel processor it is `macos-x64` in place of `macos-arm64`. Downloaded with a browser, macOS stops it: allow it in System Settings › Privacy & Security.
-
 ### Linux
 
 ```sh
@@ -48,6 +35,10 @@ cd jsmusicdb-player-linux-x64
 ```
 
 On a Raspberry Pi with a 64-bit system it is `linux-arm64` in place of `linux-x64`.
+
+### macOS
+
+There is no download for macOS yet. With mpv from [Homebrew](https://brew.sh/), it runs [from its source](#development).
 
 ## Start it with the computer
 
@@ -89,8 +80,8 @@ pnpm check:player
 node player/src/main.ts
 ```
 
-With mpv installed, the tests also play noise through it and compare every bit of what comes out; GitHub does so on Linux, Windows and macOS.
+With mpv installed, the tests also play noise through it and compare every bit of what comes out; GitHub does so on Linux and Windows.
 
 The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
-`pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for all of them, and tries it there. To release a version: raise it in `player/package.json`, push that, and then push the tag `player@` with that version.
+`pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/package.json`, push that, and then push the tag `player@` with that version.

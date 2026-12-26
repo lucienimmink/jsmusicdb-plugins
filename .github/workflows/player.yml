@@ -4,7 +4,8 @@ name: Player
 # as player@0.1.0, with the version in player/package.json, also builds it for
 # them all, tries that there, and releases it: a release of its own, and
 # "player" with the newest one, for links that stay. Started by hand, it builds
-# without a release.
+# without a release. Not for macOS: GitHub has too few of those machines, and
+# a release waited for one in vain.
 on:
   push:
     branches: [main]
@@ -33,8 +34,6 @@ jobs:
             mpv: sudo apt-get update && sudo apt-get install -y mpv
           - os: windows-latest
             mpv: choco install mpvio.install -y --no-progress
-          - os: macos-latest
-            mpv: brew install mpv
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -69,8 +68,6 @@ jobs:
           - ubuntu-24.04
           - ubuntu-24.04-arm
           - windows-latest
-          - macos-latest
-          - macos-15-intel
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

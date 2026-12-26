@@ -1,6 +1,6 @@
 {
   "name": "jsmusicdb-player",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Plays JSMusicDB on a DAC: gapless, at the file's own sample rate",
   "license": "MIT",

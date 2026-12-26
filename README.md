@@ -342,7 +342,7 @@ Every pull request runs [CI](.github/workflows/ci.yml): it
 validates, checks formatting, builds every plugin and keeps the zips as a
 workflow artifact.
 On main, the release workflow below does the checks. A change to the
-[player](player/) is also tested on Linux, Windows and macOS.
+[player](player/) is also tested on Linux and Windows.
 
 To publish a version, bump `version` in its `plugin.json` and push to `main`.
 The [release workflow](.github/workflows/release.yml) finds the versions that
