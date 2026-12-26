@@ -15,6 +15,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:player": "node player/scripts/build.mjs",
     "check": "pnpm run validate && pnpm run test && pnpm run check:player && pnpm run format:check",
     "check:player": "tsc -p player && node --test \"player/test/*.test.ts\"",
     "check-skin": "node scripts/skins.mjs",
@@ -39,6 +40,7 @@
     "happy-dom": "^21.0.4",
     "lit": "^3.3.3",
     "prettier": "^3.10.3",
+    "rolldown": "1.6.0",
     "typescript": "7.1.2",
     "yaml": "^2.9.1",
     "zip-a-folder": "^7.4.1"

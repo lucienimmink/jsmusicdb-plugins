@@ -78,18 +78,19 @@ In a clone made without it, run `git submodule update --init` first.
 
 ## Commands
 
-| Command                 | What it does                                                          |
-| ----------------------- | --------------------------------------------------------------------- |
-| `pnpm validate [id]`    | Checks plugins the way the server does on upload, and a little more   |
-| `pnpm build [id]`       | Writes `dist/{type}/{id}-{version}.zip`, ready to upload              |
-| `pnpm dev <id>`         | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load   |
-| `pnpm test`             | Runs the plugins' tests in [test/](test/)                             |
-| `pnpm check`            | `validate`, the tests, the player and a Prettier check: what CI runs  |
-| `pnpm check:player`     | Checks the types of the [player](player/), and runs its tests         |
-| `pnpm format`           | Formats everything with Prettier                                      |
-| `pnpm schema`           | Writes `schema/plugin.schema.json` for your editor, from `api-spec/`  |
-| `pnpm release`          | Publishes new versions on GitHub; the release workflow runs it        |
-| `pnpm screenshots [id]` | Takes the screenshots in the plugins' READMEs, in a running JSMusicDB |
+| Command                 | What it does                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `pnpm validate [id]`    | Checks plugins the way the server does on upload, and a little more          |
+| `pnpm build [id]`       | Writes `dist/{type}/{id}-{version}.zip`, ready to upload                     |
+| `pnpm dev <id>`         | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load          |
+| `pnpm test`             | Runs the plugins' tests in [test/](test/)                                    |
+| `pnpm check`            | `validate`, the tests, the player and a Prettier check: what CI runs         |
+| `pnpm build:player`     | Makes the program of the [player](player/) for your system, in `dist/player` |
+| `pnpm check:player`     | Checks the types of the [player](player/), and runs its tests                |
+| `pnpm format`           | Formats everything with Prettier                                             |
+| `pnpm schema`           | Writes `schema/plugin.schema.json` for your editor, from `api-spec/`         |
+| `pnpm release`          | Publishes new versions on GitHub; the release workflow runs it               |
+| `pnpm screenshots [id]` | Takes the screenshots in the plugins' READMEs, in a running JSMusicDB        |
 
 Without an `id`, `validate`, `build` and `screenshots` work on every plugin.
 

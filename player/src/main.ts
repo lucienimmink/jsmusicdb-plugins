@@ -1,27 +1,47 @@
 #!/usr/bin/env node
-import { type Output, readConfig, saveTokens } from './config.ts';
+import { createInterface } from 'node:readline/promises';
+import manifest from '../package.json' with { type: 'json' };
+import { autostart, autostartOff } from './autostart.ts';
+import { type Config, type Output, readConfig, saveTokens } from './config.ts';
 import { ServerLibrary } from './library.ts';
+import { lock } from './lock.ts';
 import { listDevices, MpvProcess } from './mpv.ts';
 import { Player } from './player.ts';
 import { Receiver } from './receiver.ts';
 import { Server } from './server.ts';
-import { add, remove, setup } from './setup.ts';
+import { add, NOT_SET_UP, remove, setup } from './setup.ts';
+import { isProgram } from './system.ts';
 
 const USAGE = `Usage: jsmusicdb-player [command]
 
-  (none)    Play what JSMusicDB sends, until Ctrl+C
-  setup     Sign in, and choose the audio device
-  add       Add another audio device, or give one another name
-  remove    Remove an audio device
-  devices   List the audio devices`;
+  (none)          Play what JSMusicDB sends, until Ctrl+C
+  setup           Sign in, and choose the audio device
+  add             Add another audio device, or give one another name
+  remove          Remove an audio device
+  devices         List the audio devices
+  autostart       Start now, and each time you sign in to this computer
+  autostart off   No longer do that
+  --version       Which version this is`;
 
 const log = (message: string) =>
   console.log(`${new Date().toLocaleTimeString('en-GB')}  ${message}`);
 
+/** The settings; the first time, it asks for them. */
+async function settings(): Promise<Config> {
+  let config = await readConfig();
+  if (!config?.outputs.length) {
+    if (!process.stdin.isTTY) throw new Error(NOT_SET_UP);
+    console.log('Welcome. A few questions first.\n');
+    await setup();
+    config = await readConfig();
+  }
+  if (!config?.outputs.length) throw new Error(NOT_SET_UP);
+  return config;
+}
+
 async function run(): Promise<void> {
-  const config = await readConfig();
-  if (!config?.outputs.length)
-    throw new Error('Not set up yet: run the setup first.');
+  const config = await settings();
+  await lock();
   const { outputs } = config;
   const server = new Server(config, account => saveTokens(account));
   const library = new ServerLibrary(server);
@@ -80,6 +100,16 @@ try {
     case 'remove':
       await remove();
       break;
+    case 'autostart':
+      if (process.argv[3] === 'off') console.log(await autostartOff());
+      else {
+        await settings();
+        console.log(await autostart());
+      }
+      break;
+    case '--version':
+      console.log(manifest.version);
+      break;
     case 'devices':
       for (const { device, description } of await listDevices())
         console.log(`${description}\n  ${device}`);
@@ -92,5 +122,15 @@ try {
   process.exit();
 } catch (error) {
   console.error((error as Error).message);
+  // started with a double click, its window would be gone before it is read
+  if (
+    process.platform === 'win32' &&
+    isProgram &&
+    process.stdin.isTTY &&
+    process.argv[2] === undefined
+  )
+    await createInterface(process.stdin, process.stdout).question(
+      '\nPress Enter to close.',
+    );
   process.exit(1);
 }

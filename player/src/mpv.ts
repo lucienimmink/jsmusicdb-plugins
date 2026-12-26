@@ -6,6 +6,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { mpvMissing, mpvPath } from './system.ts';
 
 export interface MpvEvent {
   event: string;
@@ -108,18 +109,14 @@ export class MpvProcess implements Mpv {
       address = path.join(this.#folder, 'mpv.sock');
     }
     const child = spawn(
-      'mpv',
+      mpvPath(),
       [...mpvArguments(this.#device, address), ...this.#extra],
       { stdio: 'ignore', windowsHide: true },
     );
     this.#process = child;
     const failed = new Promise<never>((_, reject) => {
       child.once('error', (error: NodeJS.ErrnoException) =>
-        reject(
-          error.code === 'ENOENT'
-            ? new Error('mpv is not installed, or not in the PATH.')
-            : error,
-        ),
+        reject(error.code === 'ENOENT' ? new Error(mpvMissing()) : error),
       );
       child.once('exit', code =>
         reject(new Error(`mpv stopped (${code ?? 'killed'}).`)),
@@ -249,14 +246,14 @@ export function parseDevices(
 
 export async function listDevices(): Promise<AudioDevice[]> {
   try {
-    const { stdout } = await promisify(execFile)('mpv', [
+    const { stdout } = await promisify(execFile)(mpvPath(), [
       '--no-config',
       '--audio-device=help',
     ]);
     return parseDevices(stdout);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT')
-      throw new Error('mpv is not installed, or not in the PATH.', {
+      throw new Error(mpvMissing(), {
         cause: error,
       });
     throw error;

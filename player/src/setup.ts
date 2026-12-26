@@ -12,6 +12,8 @@ import {
 import { listDevices } from './mpv.ts';
 import { signIn } from './server.ts';
 
+export const NOT_SET_UP = 'Not set up yet: run the setup first.';
+
 interface Prompt {
   ask(question: string, fallback?: string): Promise<string>;
   /** What is typed is not shown. */
@@ -92,15 +94,16 @@ async function addOutput(prompt: Prompt, config: Config): Promise<void> {
 }
 
 async function save(config: Config): Promise<void> {
+  const first = !(await readConfig())?.outputs.length;
   await writeConfig(config);
   console.log(
-    `\nSaved in ${configPath()}. If the player runs, start it again.`,
+    `\nSaved in ${configPath()}.${first ? '' : ' If the player runs, start it again.'}`,
   );
 }
 
 async function existing(): Promise<Config> {
   const config = await readConfig();
-  if (!config) throw new Error('Not set up yet: run the setup first.');
+  if (!config) throw new Error(NOT_SET_UP);
   return config;
 }
 
