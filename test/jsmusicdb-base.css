@@ -35,6 +35,13 @@
  */
 :root {
   color-scheme: light dark;
+  /* what the user chose in Preferences goes over what a skin has */
+  &[data-headings='sticky'] {
+    --sticky-headings: 1;
+  }
+  &[data-headings='scroll'] {
+    --sticky-headings: 0;
+  }
   &[data-theme='light'] {
     color-scheme: light;
   }
