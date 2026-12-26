@@ -148,4 +148,10 @@
   --icon-trash: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ctitle%3EGnome Symbolic Icon Theme%3C/title%3E%3Cpath fill='%23bebebe' d='M3 5v9h9V5h2v9c0 2-2 2-2 2H3c-2 0-2-2-2-2V5zm4 1h1v6H7zm2 0h1v6H9zM5 6h1v6H5zM4 0C2 0 2 2 2 2H0v2h15V2h-2c0-2-2-2-2-2zm0 1h7v1H4z'/%3E%3C/svg%3E");
   --icon-upload: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg' width='16' height='16.01'%3E%3Ctitle%3EGnome Symbolic Icon Theme%3C/title%3E%3Cpath fill='%23bebebe' d='M245.94 768c-.63.05-1.03.72-.94 1.31l.03 12.75c.06.63.7 1.03 1.28.94q4.88 0 9.75-.03c.63-.06 1.03-.7.94-1.28l-.03-9.78c-.1-.6-.67-.92-1.03-1.35-.8-.79-1.56-1.6-2.38-2.37-.49-.3-1.1-.15-1.65-.19zm5.06 3.56 3.72 3.72q.28.3.28.72v1h-1q-.42 0-.72-.28l-1.28-1.28.03 5.62-2.12.06.06-5.65-1.25 1.25q-.3.28-.72.28h-1v-1q0-.42.28-.72z' color='%23bebebe' overflow='visible' style='marker:none' transform='translate(-243 -767)'/%3E%3C/svg%3E");
   /* end of the icons */
+
+  /* a message is up to 60 characters wide; dialogs are always windows */
+  --alert-min-width: 20rem;
+  --alert-max-width: calc(60ch + 60px);
+  --dialog-narrow: window;
+  --alert-narrow: window;
 }

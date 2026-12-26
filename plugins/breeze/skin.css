@@ -178,4 +178,14 @@
   --icon-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M8 3v2h1V4h4v1h1V3zM4 6v1h14V6zm2 2v11h10V8h-1v10H7V8z' color='%23da4453'/%3E%3C/svg%3E");
   --icon-upload: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M4 3v2h1V4h12v1h1V3zm7 2-6 6.18.8.82L11 6.63 16.2 12l.8-.82zm-3 8v6h6v-6h-1v5H9v-5z' color='%23232629'/%3E%3C/svg%3E");
   /* end of the icons */
+
+  /* as large as the content, up to the edges of the window */
+  --dialog-margin: 8px;
+  --dialog-max-height: calc(100dvh - 16px);
+  --alert-min-width: 18rem;
+  --alert-max-width: 40rem;
+  --alert-align: start;
+  --alert-button: 0 0 auto;
+  --dialog-narrow: window;
+  --alert-narrow: window;
 }

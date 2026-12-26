@@ -237,6 +237,19 @@
   --edge-easing: ease-out;
   /* the size a dialog grows from, or shrinks from above 1 */
   --dialog-scale: 0.95;
+  /* how wide and high a dialog can be, and what it keeps free of the window
+     at its sides */
+  --dialog-max-width: 100%;
+  --dialog-max-height: 90dvh;
+  --dialog-margin: 1rem;
+  /* on phones: a sheet at the bottom, a window in the centre, or full */
+  --dialog-narrow: sheet;
+  /* an alert, which asks something: as wide as its text, between these */
+  --alert-min-width: 22rem;
+  --alert-max-width: 22rem;
+  --alert-align: center;
+  --alert-button: 1 1 40%;
+  --alert-narrow: sheet;
 
   /* the spinner (loading-indicator.ts): an arc that grows and shrinks over a
      faint track. Or spokes, or a ring, which can fade out around it. */
