@@ -133,4 +133,19 @@
 
   /* preferences with a list along the side */
   --preferences: sidebar;
+
+  /* sliders */
+  --slider-track: 3px;
+  --slider-thumb-width: 15px;
+  --slider-thumb-height: 15px;
+  --slider-thumb: light-dark(#ffffff, #4a4a52);
+  --slider-thumb-hover: light-dark(#f4f4f5, #56565f);
+  --slider-thumb-active: var(--primary);
+  --slider-thumb-shadow: inset 0 0 0 1px
+    light-dark(rgb(0 0 0 / 30%), rgb(255 255 255 / 30%));
+  --seek: slider;
+  /* a message in the app hangs from the header bar */
+  --toast-side: top;
+  --toast-margin: 0px;
+  --toast-corners: 0 0 6px 6px;
 }

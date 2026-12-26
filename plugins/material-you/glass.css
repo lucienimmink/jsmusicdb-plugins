@@ -47,7 +47,6 @@
   --radius-large: 16px;
   --radius-button: 1.25rem;
   --radius-dialog: 28px;
-  --radius-toast: 8px;
   --title-weight: 500;
   --strong-weight: 500;
   --tab-selected-bg: light-dark(
@@ -180,4 +179,21 @@
   --dialog-narrow: full;
   --alert-narrow: window;
   --preferences: page;
+  --slider-track: 16px;
+  --slider-track-color: rgb(from var(--primary) r g b / 24%);
+  --slider-thumb-width: 4px;
+  --slider-thumb-height: 44px;
+  --slider-thumb-active: linear-gradient(var(--primary), var(--primary))
+    center / 2px 100% no-repeat;
+  --slider-gap: 6px;
+  --slider-inset: 8px;
+  --seek: slider;
+  --ripple: 1;
+  --focus-width: 3px;
+  --dialog-close: start-full;
+  --preferences-narrow: list;
+  --preferences-arrows: 0;
+  --radius-toast: 4px;
+  --toast-margin: 1rem;
+  --toast-min-width: 344px;
 }

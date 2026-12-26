@@ -65,7 +65,6 @@
   --radius-large: 16px;
   --radius-button: 1.25rem;
   --radius-dialog: 28px;
-  --radius-toast: 8px;
 
   --title-weight: 500;
   --strong-weight: 500;
@@ -232,4 +231,28 @@
 
   /* settings fill the screen */
   --preferences: page;
+
+  /* sliders: a thick track with a gap around a standing handle, which gets
+     thinner while it is held */
+  --slider-track: 16px;
+  --slider-track-color: rgb(from var(--primary) r g b / 24%);
+  --slider-thumb-width: 4px;
+  --slider-thumb-height: 44px;
+  --slider-thumb-active: linear-gradient(var(--primary), var(--primary))
+    center / 2px 100% no-repeat;
+  --slider-gap: 6px;
+  --slider-inset: 8px;
+  --seek: slider;
+  /* a touch spreads from the finger */
+  --ripple: 1;
+  --focus-width: 3px;
+  /* a dialog that fills the phone closes at its start */
+  --dialog-close: start-full;
+  /* on a phone the settings start with a list of their pages */
+  --preferences-narrow: list;
+  --preferences-arrows: 0;
+  /* a snackbar */
+  --radius-toast: 4px;
+  --toast-margin: 1rem;
+  --toast-min-width: 344px;
 }

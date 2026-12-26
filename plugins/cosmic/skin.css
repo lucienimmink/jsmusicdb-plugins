@@ -144,4 +144,12 @@
 
   /* settings in the context drawer */
   --preferences: drawer;
+
+  /* sliders */
+  --slider-track: 4px;
+  --slider-thumb-width: 26px;
+  --slider-thumb-height: 26px;
+  --slider-thumb-radius: 50%;
+  --slider-thumb-hover: color-mix(in srgb, var(--primary), currentColor 10%);
+  --seek: slider;
 }

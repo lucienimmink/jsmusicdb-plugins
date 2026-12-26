@@ -105,4 +105,13 @@
   --dialog-max-height: calc(100dvh - 2 * max(20px, 13.889dvh - 80px));
   --alert-min-width: 300px;
   --alert-max-width: 372px;
+  --slider-track: 6px;
+  --slider-thumb-width: 24px;
+  --slider-thumb-height: 18px;
+  --slider-thumb: light-dark(#ffffff, #d2d2d6);
+  --slider-thumb-hover: #ffffff;
+  --slider-thumb-shadow: 0 0 0 1px rgb(0 0 6 / 10%), 0 2px 4px rgb(0 0 6 / 20%);
+  --slider-inset: 3px;
+  --seek: slider;
+  --toast-margin: 24px;
 }
