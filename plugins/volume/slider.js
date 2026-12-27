@@ -41,9 +41,16 @@ export function defineSlider(host) {
           width: min(22rem, 70vw);
         }
         input[type='range'] {
+          /* as fine as the seek bar it stands above: a skin can have that
+             finer than its other sliders. As easy to touch, with its padding */
+          --slider-track: var(--seek-track, inherit);
+          --slider-thumb-width: var(--seek-thumb-width, inherit);
+          --slider-thumb-height: var(--seek-thumb-height, inherit);
           grid-column: 2;
+          box-sizing: content-box;
           width: 100%;
           margin: 0;
+          padding: 0.5rem 0;
         }
         .btn svg {
           display: block;
