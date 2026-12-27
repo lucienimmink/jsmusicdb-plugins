@@ -125,6 +125,10 @@
   --play-button-color: var(--text-color);
   --play-button-shadow: inset 0 0 0 1px var(--button-border);
 
+  /* starting: a small spinner and no words */
+  --loading-spinner-size: 32px;
+  --loading-title: none;
+
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
   --icon-albums: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cg fill='%23666' color='%23bebebe' font-weight='400'%3E%3Cpath d='M1241 62c-3.84 0-7 3.16-7 7s3.16 7 7 7 7-3.16 7-7-3.16-7-7-7m0 4c1.68 0 3 1.32 3 3s-1.32 3-3 3-3-1.32-3-3 1.32-3 3-3' font-family='sans-serif' overflow='visible' style='line-height:normal%3Bfont-variant-ligatures:normal%3Bfont-variant-position:normal%3Bfont-variant-caps:normal%3Bfont-variant-numeric:normal%3Bfont-variant-alternates:normal%3Bfont-feature-settings:normal%3Btext-indent:0%3Btext-align:start%3Btext-decoration-line:none%3Btext-decoration-style:solid%3Btext-decoration-color:%23000%3Btext-transform:none%3Btext-orientation:mixed%3Bshape-padding:0%3Bisolation:auto%3Bmix-blend-mode:normal%3Bmarker:none' transform='translate(-1233 -61)'/%3E%3Cpath d='M1241 67c-1.1 0-2 .9-2 2s.9 2 2 2a2 2 0 0 0 2-2 2 2 0 0 0-2-2' font-family='Sans' overflow='visible' style='line-height:normal%3B-inkscape-font-specification:Sans%3Btext-indent:0%3Btext-align:start%3Btext-decoration-line:none%3Btext-transform:none%3Bmarker:none' transform='translate(-1233 -61)'/%3E%3C/g%3E%3C/svg%3E");
   --icon-artists: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%234d4d4d' d='M11.01 2.03a4 4 0 0 0-.3 7.98c-2.34.07-3.93.97-4.71 2.99 0 1.1.9 2 2 2h6a2 2 0 0 0 2-2c-.05-1.68-2.32-2.9-4.72-2.98a4 4 0 0 0-.27-8M2.93 4a3 3 0 0 0-.02 6C1.44 10.08.04 11.7 0 13c0 1.1.9 2 2 2h3a2 2 0 0 0 .46-.06A3 3 0 0 1 4.93 13 3.7 3.7 0 0 1 6 11.06 5 5 0 0 0 3.1 10a3 3 0 0 0-.17-6'/%3E%3C/svg%3E");
