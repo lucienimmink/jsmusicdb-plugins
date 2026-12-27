@@ -200,6 +200,7 @@
   --slider-gap: 6px;
   --slider-inset: 8px;
   --seek: slider;
+  --playlist-handle: block;
   --seek-track: 4px;
   --seek-thumb-height: 20px;
   --ripple: 1;
