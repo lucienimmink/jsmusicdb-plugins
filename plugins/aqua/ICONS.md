@@ -6,4 +6,6 @@ Licence: [MIT](https://github.com/framework7io/framework7-icons/blob/master/LICE
 
 Apple's own SF Symbols are not here: their licence is for apps on Apple's systems, not for the web. These are drawn after them.
 
+The icon of Play on was drawn for this skin, as that of Framework7 looks like a computer. Same licence.
+
 The licence is in icons-license.txt.

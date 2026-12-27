@@ -145,12 +145,19 @@
   --drop-border: 1px solid var(--primary);
   --drop-tint: rgb(from var(--primary) r g b / 15%);
 
+  /* the buttons of the player: flat tool buttons, play too */
+  --player-button-radius: 5px;
+  --play-button-bg: transparent;
+  --play-button-hover-bg: var(--hover-bg);
+  --play-button-active-bg: var(--active-bg);
+  --play-button-color: var(--text-color);
+
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
   --icon-albums: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M2 3v16h18V3zm1 1h1v14H3zm2 0h1a1 1 0 0 0 1 1 1 1 0 0 0 1-1h8a1 1 0 0 0 1 1 1 1 0 0 0 1-1h1v14h-1a1 1 0 0 0-1-1 1 1 0 0 0-1 1H8a1 1 0 0 0-1-1 1 1 0 0 0-1 1H5zm0 7a7 7 0 0 0 7 7 7 7 0 0 0 7-7 7 7 0 0 0-7-7 7 7 0 0 0-7 7m7-6a6 6 0 0 1 6 6 6 6 0 0 1-6 6 6 6 0 0 1-6-6 6 6 0 0 1 6-6m0 5a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1' color='%23232629'/%3E%3C/svg%3E");
   --icon-artists: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M11 3a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 1a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3m0 8a8 8 0 0 0-7.93 7h1.01A7 7 0 0 1 11 13a7 7 0 0 1 6.92 6h1.01A8 8 0 0 0 11 12' color='%23232629'/%3E%3C/svg%3E");
   --icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M14.3 3 8.16 9.13 6.29 11l1.88 1.88L14.29 19l.71-.7-6.12-6.13L7.7 11l1.16-1.17L15 3.71z' color='%23232629'/%3E%3C/svg%3E");
   --icon-browse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M3 3v16h5V3zm6 0v16h5V3zm6 0v16h5V3zm-5 1h3v14h-3z' color='%23232629'/%3E%3C/svg%3E");
-  --icon-cast: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M2 4v12h8v1H7v1h8v-1h-3v-1h8V4H3Zm1 1h16v10H3Z' color='%23232629'/%3E%3C/svg%3E");
+  --icon-cast: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1' stroke-linecap='butt' d='M2.5 8V4.5h17v13H12M2 10.5a7 7 0 0 1 7 7v.5M2 13.5a4 4 0 0 1 4 4v.5'/%3E%3Cpath d='M2 16a2 2 0 0 1 2 2H2z'/%3E%3C/svg%3E");
   --icon-cd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M11 3c-4.43 0-8 3.57-8 8s3.57 8 8 8v-1c-3.88 0-7-3.12-7-7s3.12-7 7-7 7 3.12 7 7h1c0-4.43-3.57-8-8-8m0 2a6 6 0 0 0-6 6h3a3 3 0 0 1 3-3zm0 4a2 2 0 1 0 0 4v-1a1 1 0 1 1 0-2 1 1 0 0 1 1 1h1a2 2 0 0 0-2-2m4 1v5.28A1.98 1.98 0 0 0 12 17a2 2 0 1 0 4 0v-6h1l-1-1z' color='%23232629'/%3E%3C/svg%3E");
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M18.29 5 7.86 15.56l-4.15-4.2-.7.72 4.14 4.2.7.71.71-.72L19 5.71z' color='%23232629'/%3E%3C/svg%3E");
   --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='m6 6 10 10M6 16 16 6M6 5.15 5.15 6l5 5-5 5 .85.85 5-5 5 5 .85-.85-5-5 5-5-.85-.85-5 5Z' color='%23232629'/%3E%3C/svg%3E");
@@ -161,6 +168,7 @@
   --icon-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='m11 3-.7.7L3 11l.7.7.3-.29V19h14v-7.59l.3.3.7-.71-3-3V5h-3l-1.3-1.3zm0 1.41 6 6V18h-4v-5H9v5H5v-7.59z' color='%23232629'/%3E%3C/svg%3E");
   --icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M11 3c-4.43 0-8 3.57-8 8s3.57 8 8 8 8-3.57 8-8-3.57-8-8-8m0 1c3.88 0 7 3.12 7 7s-3.12 7-7 7-7-3.12-7-7 3.12-7 7-7m-1 2v2h2V6zm0 3v7h2V9z' color='%23232629'/%3E%3C/svg%3E");
   --icon-library: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M7 3v11.5a2.5 2.5 0 0 0-1.5-.5A2.5 2.5 0 0 0 3 16.5 2.5 2.5 0 0 0 5.5 19 2.5 2.5 0 0 0 8 16.5V7h10v5.5a2.5 2.5 0 0 0-1.5-.5 2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5V3zm1 1h10v2H8z' color='%23232629'/%3E%3C/svg%3E");
+  --icon-loved: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M7 3a5 5 0 0 0-5 5c0 5 7 9 9 11 2-2 9-6 9-11a5 5 0 0 0-9-3 5 5 0 0 0-4-2'/%3E%3C/svg%3E");
   --icon-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M3 5v2h16V5zm0 5v2h16v-2zm0 5v2h16v-2z' color='%23232629'/%3E%3C/svg%3E");
   --icon-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M10 5v2h2V5zm0 5v2h2v-2zm0 5v2h2v-2z' color='%23232629'/%3E%3C/svg%3E");
   --icon-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='currentColor' d='M0 3v16l10-8zm10 8v8l10-8-10-8zm10 0v8h2V3h-2z' color='%23232629'/%3E%3C/svg%3E");

@@ -227,6 +227,13 @@ function measure(base, css) {
       pair('--tooltip-color', '--tooltip-bg', page);
       pair('--tab-selected-color', '--tab-selected-bg', page);
       pair('--dialog-tab-selected-color', '--dialog-tab-selected-bg', page);
+      // an icon, on the solid player and on Now playing
+      for (const surface of ['--background', '--background2']) {
+        for (const fill of ['', '-hover', '-active']) {
+          const under = shown(`var(${surface})`);
+          pair('--play-button-color', `--play-button${fill}-bg`, under, 3);
+        }
+      }
       // the app's own white on a light accent stays as it is
       if (/--switch-(thumb(-on)?|track)\s*:/.test(css)) {
         const card = shown('var(--background3)');
