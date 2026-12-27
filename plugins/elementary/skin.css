@@ -113,10 +113,10 @@
   --loading-spinner-size: 32px;
   --loading-title: none;
 
-  /* tracks close together, without lines */
+  /* tracks on two lines with room around them, so that the title leads */
   --track-type: none;
-  --track-height: 3rem;
-  --track-padding-block: 0.25rem;
+  --track-gap: 1rem;
+  --track-padding-block: 0.75rem;
   --track-line: transparent;
 
   /* the system's own icons, by `pnpm icons`; see ICONS.md */

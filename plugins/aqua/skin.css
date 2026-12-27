@@ -143,19 +143,13 @@
   --loading-spinner-size: 32px;
   --loading-title: none;
 
-  /* tracks as the songs of Apple Music: a striped table, the time after the
-     title */
+  /* tracks as in Apple Music: a striped table, of which the title leads */
   --track-details: columns;
   --track-type: none;
-  --track-title-order: 1;
-  --track-time-order: 2;
-  --track-artist-order: 3;
-  --track-album-order: 4;
-  --track-menu-order: 6;
   --track-columns-height: 2.25rem;
   --track-columns-padding-block: 0;
   --track-columns-wrap: nowrap;
-  --track-columns-details-size: 1rem;
+  --track-columns-details-size: 0.875rem;
   --track-line: transparent;
   --track-stripe-bg: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 4%));
   --track-active-bg: transparent;

@@ -118,12 +118,11 @@
 
   /* 16 of the 20 pixels, as the system draws them */
   --icon-size: 80%;
-  /* tracks in columns, as Rhythmbox has them */
-  --track-details: columns;
-  --track-columns-height: 2.5rem;
-  --track-columns-padding-block: 0;
-  --track-columns-wrap: nowrap;
-  --track-columns-details-size: 1rem;
+  /* tracks on two lines with room around them, so that the title leads */
+  --track-type: none;
+  --track-gap: 1rem;
+  --track-padding-block: 0.75rem;
+  --track-line: transparent;
 
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
   --icon-albums: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='gray'%3E%3Cpath d='M8 5a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 1.5A1.5 1.5 0 0 1 9.5 8 1.5 1.5 0 0 1 8 9.5 1.5 1.5 0 0 1 6.5 8 1.5 1.5 0 0 1 8 6.5'/%3E%3Cpath d='M8 0a8 8 0 0 0-8 8 8 8 0 0 0 8 8 8 8 0 0 0 8-8 8 8 0 0 0-8-8m0 1a7 7 0 0 1 7 7 7 7 0 0 1-7 7 7 7 0 0 1-7-7 7 7 0 0 1 7-7'/%3E%3C/g%3E%3C/svg%3E");
