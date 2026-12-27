@@ -188,4 +188,16 @@
   --jump-narrow: popover;
   --jump-cell: 2.25rem;
   --jump-text: 1rem;
+
+  /* buttons to choose one of: linked, as in GTK 3 */
+  --toggle-group-bg: transparent;
+  --toggle-group-padding: 0px;
+  --toggle-group-gap: 1px;
+  --toggle-separator: transparent;
+  --toggle-bg: var(--button-bg);
+  --toggle-hover-bg: var(--button-hover-bg);
+  --toggle-active-bg: var(--button-active-bg);
+  --toggle-shadow: inset 0 0 0 1px var(--button-border);
+  --toggle-inner-radius: 0px;
+  --toggle-selected-shadow: none;
 }

@@ -221,8 +221,12 @@ function measure(base, css) {
       const menu = shown('var(--background3)');
       pair('--menu-hover-color', '--menu-hover-bg', menu);
       pair('--menu-hover-color', '--menu-active-bg', menu);
-      pair('--toggle-selected-color', '--toggle-selected-bg', page);
-      pair('--toggle-selected-color', '--toggle-selected-bg', menu);
+      // in the trough of their row
+      for (const surface of [page, menu]) {
+        const trough = shown('var(--toggle-group-bg)', surface);
+        pair('--text-color', '--toggle-bg', trough);
+        pair('--toggle-selected-color', '--toggle-selected-bg', trough);
+      }
       pair('--toast-color', '--toast-bg', page);
       pair('--tooltip-color', '--tooltip-bg', page);
       pair('--tab-selected-color', '--tab-selected-bg', page);

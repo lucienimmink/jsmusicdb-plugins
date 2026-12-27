@@ -175,4 +175,17 @@
   --jump: popover;
   --jump-cell: 2.5rem;
   --jump-text: 1rem;
+
+  /* buttons to choose one of: a capsule, filled where the chosen one is, with
+     its text in the accent */
+  --toggle-group-padding: 0px;
+  --toggle-group-gap: 0px;
+  --toggle-separator: transparent;
+  --toggle-inner-radius: 0px;
+  --toggle-selected-bg: var(--tab-selected-bg);
+  --toggle-selected-color: light-dark(
+    oklch(from var(--seed) min(l, 0.36) min(c, 0.18) h),
+    oklch(from var(--seed) max(l, 0.87) min(c, 0.12) h)
+  );
+  --toggle-selected-shadow: none;
 }

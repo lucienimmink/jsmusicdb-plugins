@@ -241,4 +241,11 @@
   --jump-cell: 2.25rem;
   --jump-text: 0.9375rem;
   --jump-current-color: var(--letter-color);
+
+  /* buttons to choose one of: a capsule with the chosen one raised in it */
+  --toggle-group-padding: 2px;
+  --toggle-selected-bg: light-dark(#ffffff, rgb(255 255 255 / 24%));
+  --toggle-selected-shadow:
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 20%)),
+    0 1px 3px light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 30%));
 }

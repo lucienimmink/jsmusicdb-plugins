@@ -113,13 +113,11 @@
   --scrollbar-thumb: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 50%));
   --scrollbar-track: transparent;
 
-  /* secondary container for what is chosen, also in linked buttons */
+  /* secondary container for what is chosen */
   --selected-bg: var(--tab-selected-bg);
   --selected-hover-bg: var(--tab-selected-bg);
   --selected-color: var(--tab-selected-color);
   --selected-dim-opacity: 0.85;
-  --toggle-selected-bg: var(--tab-selected-bg);
-  --toggle-selected-color: var(--tab-selected-color);
 
   /* titles at the start, and the sizes of Material 3 */
   --title-align: start;
@@ -301,4 +299,20 @@
   --jump-radius: 9999px;
   --jump-bg: var(--button-bg);
   --jump-current-color: var(--letter-color);
+
+  /* buttons to choose one of: a connected button group, whose chosen one is
+     fully round */
+  --toggle-group-bg: transparent;
+  --toggle-group-padding: 0px;
+  --toggle-group-height: 40px;
+  --toggle-group-gap: 2px;
+  --toggle-separator: transparent;
+  --toggle-bg: var(--button-bg);
+  --toggle-hover-bg: var(--button-hover-bg);
+  --toggle-active-bg: var(--button-active-bg);
+  --toggle-inner-radius: 8px;
+  --toggle-selected-bg: var(--primary);
+  --toggle-selected-color: var(--letter-color);
+  --toggle-selected-shadow: none;
+  --toggle-selected-radius: var(--toggle-radius);
 }
