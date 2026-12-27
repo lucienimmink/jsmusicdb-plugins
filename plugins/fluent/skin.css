@@ -168,6 +168,17 @@
   --loading-spinner-size: 32px;
   --loading-title: none;
 
+  /* tracks as in Media Player: a table with a shade over every other row */
+  --track-details: columns;
+  --track-type: none;
+  --track-columns-height: 3rem;
+  --track-columns-padding-block: 0;
+  --track-columns-wrap: nowrap;
+  --track-line: transparent;
+  --track-stripe-bg: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 4%));
+  --track-active-bg: transparent;
+  --track-radius: var(--radius-small);
+
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
   --icon-albums: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' viewBox='0 0 20 20'%3E%3Cpath fill='%23212121' d='M8 8.5C8 7.67 8.67 7 9.5 7h4c.83 0 1.5.67 1.5 1.5v1c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 8 9.5zM9.5 8a.5.5 0 0 0-.5.5v1c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zM2 6c0-1.1.9-2 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm4 9h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H6zM5 5H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h1z'/%3E%3C/svg%3E");
   --icon-appearance: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' viewBox='0 0 20 20'%3E%3Cpath fill='%23212121' d='M10 3a7 7 0 1 1 0 14zm0-1a8 8 0 1 0 0 16 8 8 0 0 0 0-16'/%3E%3C/svg%3E");
