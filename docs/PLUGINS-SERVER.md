@@ -2,8 +2,7 @@
 
 What node-mp3stream needs to store, check and serve plugins, built against the
 endpoints in [PLUGINS-API-SPEC.md](PLUGINS-API-SPEC.md). The spec changes
-first; this follows it. Together they are step 1 of the
-[plugin plan](PLUGINS-PLAN.md#phases).
+first; this follows it.
 
 node-mp3stream never runs plugin code. It checks the zip, keeps the files and
 serves them, and tells open apps when something changed.
@@ -37,9 +36,7 @@ The parts of the server this builds on, as of 6.0.1:
 ## Who may manage plugins
 
 Plugins run in the app of every person who signs in, with access to their
-Last.fm and ListenBrainz accounts (see
-[Trust and security](PLUGINS-PLAN.md#trust-and-security)). So only the
-server's owner should install them.
+Last.fm and ListenBrainz accounts. So only the server's owner should install them.
 
 - **A `canManagePlugins` column** in the `users` table, `0` by default.
   Existing accounts get `0` when the server starts after the update; the

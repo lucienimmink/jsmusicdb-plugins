@@ -2,10 +2,9 @@
 
 Features that moved out of the app, or that never were in it, written down so
 they can be built as plugins. Each page describes what the feature does, what
-the plugin should do and what it needs from the plugin host. The host itself
-is described in the [plugin plan](../PLUGINS-PLAN.md), and how to write a
-plugin in [PLUGINS.md](../PLUGINS.md), with working examples in
-[`examples/plugins/`](../../examples/plugins/).
+the plugin should do and what it needs from the plugin host. How to write a
+plugin is in [PLUGINS.md](../JSMusicDB/PLUGINS.md), with working examples in
+[`plugins/`](../../plugins/).
 
 Track ids changed format in JSMusicDB 5, which reads the collection in format
 2 (scanner.py 3): they are 16 hex characters, where they were about 69

@@ -17,9 +17,6 @@ last year and so on. It uses the scrobbles that Last.fm or ListenBrainz
 already keep. The home page only shows the last few tracks under _Recently
 listened_; this plugin is for looking back further.
 
-It is the _Listening stats_ example in the [plugin plan](../PLUGINS-PLAN.md),
-worked out in more detail.
-
 ## Where the data comes from
 
 The plugin keeps no scrobbles of its own. It reads them from the account the

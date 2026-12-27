@@ -6,8 +6,7 @@ repository (`node-mp3stream-openapi-spec`) and is a submodule of both
 JSMusicDB and node-mp3stream, so it changes first. Both projects then generate
 their types from it.
 
-This is step 1 of the [plugin plan](PLUGINS-PLAN.md#phases). The server side
-is in [PLUGINS-SERVER.md](PLUGINS-SERVER.md).
+The server side is in [PLUGINS-SERVER.md](PLUGINS-SERVER.md).
 
 ## Order of work
 

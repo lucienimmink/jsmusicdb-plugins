@@ -420,6 +420,5 @@ git commit -am "API spec x.y.z"
 ## Background
 
 [docs/](docs/) holds the design: the
-[plugin plan](docs/PLUGINS-PLAN.md), the
 [API spec changes](docs/PLUGINS-API-SPEC.md) and the
 [server side](docs/PLUGINS-SERVER.md).

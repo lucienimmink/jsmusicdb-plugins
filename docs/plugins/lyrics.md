@@ -7,9 +7,6 @@ overlay. When the lyrics carry timings, it shows them karaoke style: the line
 being sung is highlighted and the text scrolls along with the music. Without
 timings it shows the plain text to scroll through yourself.
 
-It is the _Lyrics_ example in the [plugin plan](../PLUGINS-PLAN.md), worked
-out in more detail.
-
 ## Where the lyrics come from
 
 The plugin tries these in order and uses the first that has the track:
