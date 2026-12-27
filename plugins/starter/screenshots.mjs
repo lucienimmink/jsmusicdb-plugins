@@ -12,6 +12,19 @@ export default {
   },
   shots: [
     { name: 'starter', route: '/plugins/starter/remembered' },
-    { name: 'starter-home', route: '/', sizes: ['wide'] },
+    {
+      name: 'starter-home',
+      route: '/',
+      sizes: ['wide'],
+      // the panels of plugins are the last on the page
+      prepare: async ({ page }) => {
+        const panel = await page.waitForSelector(
+          '>>> ::-p-text(Remembered with Starter)',
+        );
+        await panel.evaluate(element =>
+          element.scrollIntoView({ block: 'center' }),
+        );
+      },
+    },
   ],
 };
