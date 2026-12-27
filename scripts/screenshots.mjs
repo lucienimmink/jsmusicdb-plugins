@@ -301,6 +301,9 @@ await page.evaluateOnNewDocument(() => {
 
 // the plugins' own mocks: answers to fetch() instead of the network
 const mocks = everyPlugin.flatMap(({ mocks = [] }) => mocks);
+// The server has no plugins: a custom element of one that is installed there
+// would stay in the place of the one from this checkout.
+mocks.push({ url: '/api/plugins', json: { plugins: [], canManage: true } });
 if (mocks.length) {
   await page.evaluateOnNewDocument(mocks => {
     const fetchNow = window.fetch;
