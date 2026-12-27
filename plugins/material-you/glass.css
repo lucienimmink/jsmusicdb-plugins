@@ -236,9 +236,8 @@
   --toggle-bg: var(--button-bg);
   --toggle-hover-bg: var(--button-hover-bg);
   --toggle-active-bg: var(--button-active-bg);
-  --toggle-inner-radius: 8px;
+  --toggle-inner-radius: 4px;
   --toggle-selected-bg: var(--primary);
   --toggle-selected-color: var(--letter-color);
   --toggle-selected-shadow: none;
-  --toggle-selected-radius: var(--toggle-radius);
 }
