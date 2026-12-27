@@ -26,6 +26,11 @@
   --button-bg: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 11%));
   --button-hover-bg: light-dark(rgb(0 0 0 / 9%), rgb(255 255 255 / 15%));
   --button-active-bg: light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 20%));
+  /* what can't be used: a faint label, on a fill that is hardly there */
+  --disabled-opacity: 0.4;
+  --button-disabled-opacity: 1;
+  --button-disabled-bg: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 5%));
+  --button-disabled-color: rgb(from var(--text-color) r g b / 30%);
 
   --card-shadow:
     0 0 0 0.5px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%)),

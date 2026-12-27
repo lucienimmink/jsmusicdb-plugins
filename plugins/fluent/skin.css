@@ -32,6 +32,12 @@
   --button-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 7%));
   --button-hover-bg: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
   --button-active-bg: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 5%));
+  /* what can't be used: a fill that is hardly there, whatever colour it had */
+  --disabled-opacity: 0.36;
+  --button-disabled-opacity: 1;
+  --button-disabled-bg: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 4%));
+  --button-disabled-color: rgb(from var(--text-color) r g b / 36%);
+  --button-disabled-border: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 7%));
   /* two lines in Windows: the text's own colour, not the accent's */
   --focus-ring: light-dark(rgb(0 0 0 / 89%), #ffffff);
 

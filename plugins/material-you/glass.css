@@ -32,6 +32,10 @@
   --button-bg: color-mix(in srgb, var(--primary) 16%, transparent);
   --button-hover-bg: color-mix(in srgb, var(--primary) 21%, transparent);
   --button-active-bg: color-mix(in srgb, var(--primary) 26%, transparent);
+  --disabled-opacity: 0.38;
+  --button-disabled-opacity: 1;
+  --button-disabled-bg: rgb(from var(--text-color) r g b / 12%);
+  --button-disabled-color: rgb(from var(--text-color) r g b / 38%);
   --hover-bg: color-mix(in srgb, var(--primary) 9%, transparent);
   --active-bg: color-mix(in srgb, var(--primary) 22%, transparent);
   --focus-ring: color-mix(in srgb, var(--primary) 85%, transparent);
