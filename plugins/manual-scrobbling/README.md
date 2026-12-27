@@ -4,7 +4,7 @@ Holds Last.fm scrobbles, ListenBrainz listens or both back, keeps them on
 this device, and sends them when you choose. For listening without a
 connection, or to check what you played before it goes out.
 
-Needs JSMusicDB 4.7 with plugin support, including `host.scrobbling`,
+Needs JSMusicDB 4.8 with plugin support, including `host.scrobbling`,
 `host.accounts`, `host.lastfm.scrobble`, `host.listenbrainz.submit` and
 the header's _Plugins_ view for plugin pages.
 
