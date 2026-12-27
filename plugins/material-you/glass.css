@@ -196,4 +196,22 @@
   --radius-toast: 4px;
   --toast-margin: 1rem;
   --toast-min-width: 344px;
+  --form: split;
+  --form-narrow: split;
+  --form-gap: 2px;
+  --form-row-radius: 4px;
+  --form-end-radius: 20px;
+  --field-focus: line;
+  --field-radius: 4px 4px 0 0;
+  --select-menu: menu;
+  --icon-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z'/%3E%3C/svg%3E");
+  --select-check: none;
+  --select-checked-bg: var(--button-bg);
+  --number-buttons: none;
+  --search-radius: 9999px;
+  --check-size: 18px;
+  --check-radius: 2px;
+  --jump-radius: 9999px;
+  --jump-bg: var(--button-bg);
+  --jump-current-color: var(--letter-color);
 }

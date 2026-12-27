@@ -154,4 +154,26 @@
   --seek: slider;
   /* a Granite.Toast is at the top */
   --toast-side: top;
+
+  /* forms: a grid with the labels at the end of the first column, as
+     Granite.SettingsPage */
+  --form: columns;
+  --form-narrow: plain;
+  --entry: beside;
+  --entry-narrow: above;
+  --select-menu: menu;
+  --select-bg: var(--button-bg);
+  --select-shadow: inset 0 0 0 1px var(--button-border);
+  --select-check: start;
+  --number-buttons: beside;
+  --check-size: 16px;
+  --check-radius: 3px;
+  --check-border: var(--border-colour);
+  --check-border-width: 1px;
+  --check-bg: var(--background3);
+  /* the letters: a popover at the heading */
+  --jump: popover;
+  --jump-narrow: popover;
+  --jump-cell: 2.25rem;
+  --jump-text: 1rem;
 }

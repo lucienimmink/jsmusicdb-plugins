@@ -174,4 +174,14 @@
   --slider-inset: 2px;
   --seek: slider;
   --toast-margin: 24px;
+
+  /* forms, as AdwPreferencesGroup */
+  --select-menu: menu;
+  --number-buttons: beside;
+  --check-size: 20px;
+  --check-radius: 4px;
+  /* the letters: a popover at the heading */
+  --jump: popover;
+  --jump-cell: 2.5rem;
+  --jump-text: 1rem;
 }

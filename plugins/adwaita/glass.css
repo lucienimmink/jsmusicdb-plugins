@@ -114,4 +114,12 @@
   --slider-inset: 3px;
   --seek: slider;
   --toast-margin: 24px;
+  --select-menu: menu;
+  --number-buttons: beside;
+  --field-radius: 9px;
+  --check-size: 20px;
+  --check-radius: 6px;
+  --jump: popover;
+  --jump-cell: 2.5rem;
+  --jump-text: 1rem;
 }

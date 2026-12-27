@@ -148,4 +148,24 @@
   --toast-side: top;
   --toast-margin: 0px;
   --toast-corners: 0 0 6px 6px;
+
+  /* forms: frames of rows, as in the settings of Cinnamon */
+  --entry: beside;
+  --entry-narrow: beside;
+  --select-menu: menu;
+  --select-bg: var(--button-bg);
+  --select-shadow: inset 0 0 0 1px var(--button-border);
+  --icon-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6h8l-4 5z'/%3E%3C/svg%3E");
+  --select-check: none;
+  --select-checked-bg: var(--button-bg);
+  --number-buttons: beside;
+  --check-size: 16px;
+  --check-radius: 3px;
+  --check-border-width: 1px;
+  --check-bg: var(--background3);
+  /* the letters: a popover at the heading */
+  --jump: popover;
+  --jump-narrow: popover;
+  --jump-cell: 2.25rem;
+  --jump-text: 1rem;
 }

@@ -146,4 +146,16 @@
   --seek: slider;
   /* a toast */
   --toast-margin: 24px;
+
+  /* forms, as AdwPreferencesGroup: the menu of a choice has a check mark at
+     its end, a number has - and + */
+  --select-menu: menu;
+  --number-buttons: beside;
+  --field-radius: 9px;
+  --check-size: 20px;
+  --check-radius: 6px;
+  /* the letters: a popover at the heading */
+  --jump: popover;
+  --jump-cell: 2.5rem;
+  --jump-text: 1rem;
 }
