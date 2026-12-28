@@ -17,6 +17,7 @@ const make = (
   const reports: Report[] = [];
   const calls: string[] = [];
   const receiver = new Receiver({
+    switchTo: async mode => void calls.push(mode),
     reconnectMs: 1,
     heartbeatMs: 3,
     server: {
@@ -133,4 +134,13 @@ test('refuses a sound that is out of range, and changes nothing', async () => {
   } as Sound;
   await receiver.handle(command('sound', { sound }));
   assert.equal(reports.at(-1)?.error, undefined);
+});
+
+test('switches the device, also while nothing plays', async () => {
+  const { receiver, reports, calls } = make();
+  await receiver.handle(command('output', { mode: 'shared' }));
+  assert.deepEqual(calls, ['shared']);
+  assert.deepEqual(reports, [
+    { requestId: 'output', state: { transport: 'stopped' } },
+  ]);
 });

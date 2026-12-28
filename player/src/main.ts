@@ -6,17 +6,20 @@ import { autostart, autostartOff, restart } from './autostart.ts';
 import {
   type Config,
   type Output,
+  pairOutputs,
   readConfig,
+  saveOutput,
   saveTokens,
   writeConfig,
 } from './config.ts';
 import { ServerLibrary } from './library.ts';
 import { lock } from './lock.ts';
-import { listDevices, MpvProcess } from './mpv.ts';
+import { listDacs, MpvProcess } from './mpv.ts';
+import { OutputSwitch } from './output.ts';
 import { Player } from './player.ts';
 import { Receiver } from './receiver.ts';
 import { Server } from './server.ts';
-import { add, NOT_SET_UP, remove, setup } from './setup.ts';
+import { add, dacLabel, NOT_SET_UP, remove, setup } from './setup.ts';
 import { isProgram, launcher } from './system.ts';
 import { autoUpdate, cleanUp, findUpdate, install } from './update.ts';
 
@@ -85,10 +88,18 @@ async function setAutoUpdate(on: boolean): Promise<string> {
   return `The player ${on ? 'updates itself' : 'no longer updates itself'}. If it runs, start it again.`;
 }
 
+/** The devices, each with what it is called in the other way, if it has one. */
+async function paired(config: Config): Promise<Output[]> {
+  const outputs = pairOutputs(config.outputs, await listDacs().catch(() => []));
+  if (JSON.stringify(outputs) !== JSON.stringify(config.outputs))
+    await writeConfig({ ...config, outputs });
+  return outputs;
+}
+
 async function run(): Promise<void> {
   const config = await settings();
   const unlock = await lock();
-  const { outputs } = config;
+  const outputs = await paired(config);
   const server = new Server(config, account => saveTokens(account));
   const library = new ServerLibrary(server);
   const stop = new AbortController();
@@ -101,9 +112,11 @@ async function run(): Promise<void> {
     const say = (message: string) =>
       log(outputs.length > 1 ? `${output.name}: ${message}` : message);
     const mpv = new MpvProcess(output);
+    const connection = server.output(output, () => device.state);
     const receiver = new Receiver({
-      server: server.output(output),
+      server: connection,
       log: say,
+      switchTo: mode => device.to(mode),
       // they share the collection
       ...(first && {
         rescanned: () =>
@@ -116,6 +129,13 @@ async function run(): Promise<void> {
       log: say,
       shared: output.shared ?? false,
       changed: state => receiver.changed(state),
+    });
+    const device = new OutputSwitch({
+      output,
+      player,
+      log: say,
+      register: () => connection.register(),
+      save: saveOutput,
     });
     players.push(player);
     receiver.attach(player);
@@ -184,13 +204,12 @@ try {
       console.log(manifest.version);
       break;
     case 'devices':
-      for (const shared of [false, true]) {
+      for (const dac of await listDacs())
         console.log(
-          shared ? '\nShared with other programs:' : 'For the player alone:',
+          [dacLabel(dac), dac.exclusive, dac.shared]
+            .filter((line, i, all) => line && all.indexOf(line) === i)
+            .join('\n    '),
         );
-        for (const { device, description } of await listDevices(shared))
-          console.log(`  ${description}\n    ${device}`);
-      }
       break;
     default:
       console.log(USAGE);

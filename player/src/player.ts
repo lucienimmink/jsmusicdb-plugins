@@ -11,7 +11,12 @@ import {
   silent,
   type Sound,
 } from './filters.ts';
-import { loadfileHasIndex, type Mpv, type MpvEvent } from './mpv.ts';
+import {
+  loadfileHasIndex,
+  type Mpv,
+  type MpvEvent,
+  type Target,
+} from './mpv.ts';
 import {
   type HandoverPlaylist,
   type PlaybackState,
@@ -37,6 +42,18 @@ export interface PlayerOptions {
   startMs?: number;
   /** The sound may be changed, as with ReplayGain: no longer bit for bit. */
   shared?: boolean;
+  /** How long to wait for a device that is in use, after a switch. */
+  busyMs?: number;
+  retryMs?: number;
+}
+
+/** What goes on playing once the device is open in another way. */
+interface Resume {
+  id: string;
+  positionMs: number;
+  paused: boolean;
+  upcoming: Upcoming;
+  sound: Sound | undefined;
 }
 
 /** A track as mpv has it in its list. */
@@ -57,6 +74,12 @@ interface Upcoming {
   playlist?: HandoverPlaylist | undefined;
 }
 
+interface LoadOptions extends Upcoming {
+  positionMs?: number;
+  autoplay?: boolean;
+  sound?: Sound | undefined;
+}
+
 const AHEAD_MS = 60_000;
 const START_MS = 4000;
 const PLAYED_WELL_MS = 5000;
@@ -66,6 +89,9 @@ const UNTAGGED_GAIN = -11;
 const KEEP_NEXT_MS = 5000;
 /** How long a fade of 50 ms takes to get through mpv's filters. */
 const FADED_MS = 120;
+/** The mixer of Linux keeps a device for 5 seconds after its last sound. */
+const BUSY_MS = 8000;
+const RETRY_MS = 500;
 
 /**
  * Plays tracks through mpv, one after the other without a gap: mpv gets the
@@ -100,6 +126,12 @@ export class Player {
   /** What mpv said went wrong with the audio device, since the track started. */
   #deviceErrors: string[] = [];
   #loadfileHasIndex = true;
+  #shared: boolean;
+  /** Set while the device is opened in another way. */
+  #resume: Resume | undefined;
+  /** Count up: an older switch or load gives way. */
+  #switches = 0;
+  #loads = 0;
 
   constructor(options: PlayerOptions) {
     this.#options = {
@@ -107,8 +139,11 @@ export class Player {
       aheadMs: AHEAD_MS,
       startMs: START_MS,
       shared: false,
+      busyMs: BUSY_MS,
+      retryMs: RETRY_MS,
       ...options,
     };
+    this.#shared = this.#options.shared;
     options.mpv.onevent = event => this.#onevent(event);
     options.mpv.onexit = () => {
       this.#options.log('mpv stopped; it starts again with the next track.');
@@ -126,10 +161,18 @@ export class Player {
   }
 
   get loaded(): boolean {
-    return this.#current !== undefined;
+    return this.#current !== undefined || this.#resume !== undefined;
   }
 
   state(): PlaybackState {
+    if (this.#resume) {
+      const { id, positionMs, paused } = this.#resume;
+      return {
+        transport: paused ? 'paused' : 'transitioning',
+        trackId: id,
+        positionMs,
+      };
+    }
     const current = this.#current;
     if (!current) return { transport: this.#failed ? 'error' : 'stopped' };
     const { track } = current;
@@ -154,19 +197,19 @@ export class Player {
   }
 
   /** Resolves once it plays, or is ready when it is not to start. */
-  async load(
+  async load(id: string, options: LoadOptions = {}): Promise<void> {
+    if (!this.#resume) return this.#load(id, options);
+    // the device is on its way: this is what it opens for now
+    const { positionMs = 0, autoplay = true, sound, ...upcoming } = options;
+    this.#resume = { id, positionMs, paused: !autoplay, upcoming, sound };
+    this.#changed();
+  }
+
+  async #load(
     id: string,
-    {
-      positionMs = 0,
-      autoplay = true,
-      sound,
-      ...upcoming
-    }: {
-      positionMs?: number;
-      autoplay?: boolean;
-      sound?: Sound | undefined;
-    } & Upcoming = {},
+    { positionMs = 0, autoplay = true, sound, ...upcoming }: LoadOptions,
   ): Promise<void> {
+    const mine = ++this.#loads;
     this.#generation++;
     this.#over = false;
     const track = await this.#find(id);
@@ -179,6 +222,8 @@ export class Player {
     this.#failed = false;
     this.#paused = !autoplay;
     await this.#options.mpv.command(['set_property', 'pause', !autoplay]);
+    if (mine !== this.#loads)
+      throw new PlayerError('INTERNAL_ERROR', 'Another track started.');
     const started = this.#started();
     try {
       await this.#add(
@@ -195,6 +240,10 @@ export class Player {
 
   /** What plays after the current track, without touching that one. */
   async setUpcoming(upcoming: Upcoming): Promise<void> {
+    if (this.#resume) {
+      this.#resume.upcoming = upcoming;
+      return;
+    }
     const playing = this.#current;
     if (!playing) return;
     const album = await this.#wholeAlbum(playing.track, upcoming);
@@ -212,7 +261,8 @@ export class Player {
 
   /** How the music sounds from now on, on a shared device. */
   async setSound(sound: Sound | undefined): Promise<void> {
-    if (!this.#options.shared || !this.#current) return;
+    if (this.#resume) this.#resume.sound = sound;
+    if (this.#resume || !this.#shared || !this.#current) return;
     this.#sound = sound;
     await this.#adjust();
     const next =
@@ -224,6 +274,86 @@ export class Player {
     if (durationMs - positionMs < KEEP_NEXT_MS) return;
     await this.#dropNext();
     this.#queueNext();
+  }
+
+  /**
+   * Opens the device in another way. What plays goes on from where it was;
+   * `back` is how it plays when that fails, and the answer is why.
+   */
+  async switchTo(target: Target, back: Target): Promise<string | undefined> {
+    const current = this.#current;
+    const mine = ++this.#switches;
+    this.#loads++;
+    if (!this.#resume && current) {
+      const { positionMs = 0 } = this.state();
+      this.#resume = {
+        id: current.track.id,
+        positionMs,
+        paused: this.#paused,
+        upcoming: { next: this.#upcoming },
+        sound: this.#sound,
+      };
+    }
+    this.#forget();
+    this.#changed();
+    try {
+      await this.#open(target, mine);
+      return undefined;
+    } catch (error) {
+      if (mine !== this.#switches) return undefined;
+      this.#options.log((error as Error).message);
+      try {
+        await this.#open(back, mine);
+      } catch (again) {
+        if (mine === this.#switches) {
+          this.#resume = undefined;
+          this.#broken(again as Error);
+        }
+      }
+      return (error as Error).message;
+    }
+  }
+
+  async #open(target: Target, mine: number): Promise<void> {
+    this.#shared = target.shared ?? false;
+    await this.#options.mpv.retarget(target);
+    const until = Date.now() + this.#options.busyMs;
+    while (this.#resume && mine === this.#switches) {
+      const tried = { ...this.#resume };
+      const { id, positionMs, paused, upcoming, sound } = tried;
+      try {
+        await this.#load(id, {
+          positionMs,
+          autoplay: !paused,
+          sound,
+          ...upcoming,
+        });
+      } catch (error) {
+        if (mine !== this.#switches) return;
+        if (!(error as PlayerError).busy || Date.now() > until) throw error;
+        await new Promise(resolve =>
+          setTimeout(resolve, this.#options.retryMs),
+        );
+        continue;
+      }
+      if (mine !== this.#switches) return;
+      const now = this.#resume;
+      if (now.id !== id) continue;
+      this.#resume = undefined;
+      // what was asked for while it opened
+      if (now.upcoming !== upcoming) await this.setUpcoming(now.upcoming);
+      if (now.sound !== sound) await this.setSound(now.sound);
+      if (now.positionMs !== positionMs) await this.seek(now.positionMs);
+      if (now.paused !== paused) await this.#setPaused(now.paused);
+      this.#changed();
+    }
+  }
+
+  /** Nothing is to play any more: a switch has nothing to go on with. */
+  #endSwitch(): void {
+    if (!this.#resume) return;
+    this.#resume = undefined;
+    this.#switches++;
   }
 
   /** Changes the current track to how it should sound by now. */
@@ -295,6 +425,8 @@ export class Player {
 
   /** Stops, and lets go of the device. */
   async stop(): Promise<void> {
+    this.#endSwitch();
+    this.#loads++;
     this.#forget();
     this.#failed = false;
     await this.#options.mpv.command(['stop']).catch(() => undefined);
@@ -302,6 +434,11 @@ export class Player {
   }
 
   async seek(positionMs: number): Promise<void> {
+    if (this.#resume) {
+      this.#resume.positionMs = positionMs;
+      this.#changed();
+      return;
+    }
     const current = this.#current;
     if (!current) return;
     const { track } = current;
@@ -314,6 +451,11 @@ export class Player {
   }
 
   async #setPaused(paused: boolean): Promise<void> {
+    if (this.#resume) {
+      this.#resume.paused = paused;
+      this.#changed();
+      return;
+    }
     await this.#options.mpv.command(['set_property', 'pause', paused]);
     this.#paused = paused;
     this.#changed();
@@ -367,7 +509,7 @@ export class Player {
     { next, playlist }: Upcoming,
   ): Promise<string | undefined> {
     const { album } = track;
-    if (!this.#options.shared || album === undefined) return undefined;
+    if (!this.#shared || album === undefined) return undefined;
     const ids = new Set(playlist?.trackIds ?? next);
     ids.delete(track.id);
     // the last one of an album stays as loud as the rest of it
@@ -379,7 +521,7 @@ export class Player {
   }
 
   #settings(track: Track): Settings {
-    if (!this.#options.shared) return PLAIN;
+    if (!this.#shared) return PLAIN;
     const { balance = 0, equalizer: eq } = this.#sound ?? {};
     return {
       gain: this.#gain(track) + (eq?.preamp ?? 0),
@@ -647,10 +789,12 @@ export class Player {
   }
 
   #deviceFailed(): void {
-    const message = deviceMessage(this.#deviceErrors.join(' '));
+    const errors = this.#deviceErrors.join(' ');
     this.#deviceErrors = [];
+    const error = new PlayerError('TARGET_UNAVAILABLE', deviceMessage(errors));
+    error.busy = BUSY.test(errors);
     void this.#options.mpv.command(['stop']).catch(() => undefined);
-    this.#broken(new PlayerError('TARGET_UNAVAILABLE', message));
+    this.#broken(error);
   }
 
   /** The address was over, or the connection: again from where it was. */
@@ -687,9 +831,11 @@ export class Player {
  */
 const cut = (seconds: number) => (seconds + 1e-6).toFixed(9);
 
+const BUSY = /busy|in[ _]use/i;
+
 /** ALSA says "Device or resource busy", Windows AUDCLNT_E_DEVICE_IN_USE. */
 function deviceMessage(errors: string): string {
-  if (/busy|in[ _]use/i.test(errors))
+  if (BUSY.test(errors))
     return 'The audio device is in use by another program.';
   if (/EXCLUSIVE_MODE_NOT_ALLOWED/i.test(errors))
     return 'Windows does not let a program have the audio device to itself: allow it in the sound settings of the device.';

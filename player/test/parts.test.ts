@@ -13,11 +13,19 @@ import {
   readConfig,
   saveTokens,
   serverOrigin,
+  pairOutputs,
+  switched,
   withOutput,
   writeConfig,
 } from '../src/config.ts';
 import { ServerLibrary } from '../src/library.ts';
-import { mpvArguments, parseDevices } from '../src/mpv.ts';
+import {
+  mpvArguments,
+  pairDevices,
+  parseDevices,
+  parseSinks,
+} from '../src/mpv.ts';
+import type { OutputState } from '../src/types.ts';
 import { Server } from '../src/server.ts';
 import { readEvents } from '../src/sse.ts';
 import { track } from './fakes.ts';
@@ -144,15 +152,95 @@ test('has a device to itself, unless it is shared', () => {
   assert.ok(shared.includes('--gapless-audio=yes'));
 });
 
-test('the same device can be a player of its own when shared', () => {
-  const own = withOutput([], 'DAC', 'x');
-  assert.equal('shared' in own[0]!, false);
-  assert.throws(() => withOutput(own, 'DAC', 'x', true), /already/);
-  const both = withOutput(own, 'Shared', 'x', true);
-  assert.equal(both.length, 2);
-  assert.equal(both[1]!.shared, true);
-  const renamed = withOutput(both, 'Desk', 'x', true);
-  assert.deepEqual(renamed, [both[0], { ...both[1], name: 'Desk' }]);
+test('finds each device once, for the player alone and shared', () => {
+  const text = [
+    "  'pipewire/dx5' (DX5 II Headphones)",
+    "  'pipewire/speakers' (Speakers of another make)",
+    "  'pipewire/effects' (Easy Effects Sink)",
+    "  'alsa/plughw:CARD=II,DEV=0' (DX5 II, USB Audio/Hardware device with all software conversions)",
+    "  'alsa/plughw:CARD=PCH,DEV=0' (HDA Intel, Analog/Hardware device with all software conversions)",
+    "  'alsa/plughw:CARD=PCH,DEV=3' (HDA Intel, HDMI/Hardware device with all software conversions)",
+    "  'wasapi/{guid}' (Speakers (DX5 II))",
+  ].join('\n');
+  const sinks = parseSinks(
+    JSON.stringify([
+      {
+        name: 'speakers',
+        properties: { 'alsa.id': 'PCH', 'alsa.device': '0' },
+      },
+      { name: 'effects' },
+    ]),
+  );
+  const system = {
+    description: 'The default device of the system',
+    shared: 'auto',
+  };
+  const dx5 = {
+    description: 'DX5 II, USB Audio',
+    exclusive: 'alsa/hw:CARD=II,DEV=0',
+    shared: 'pipewire/dx5',
+  };
+  const analog = {
+    description: 'HDA Intel, Analog',
+    exclusive: 'alsa/hw:CARD=PCH,DEV=0',
+  };
+  const hdmi = {
+    description: 'HDA Intel, HDMI',
+    exclusive: 'alsa/hw:CARD=PCH,DEV=3',
+  };
+  const speakers = 'pipewire/speakers';
+  const effects = {
+    description: 'Easy Effects Sink',
+    shared: 'pipewire/effects',
+  };
+  // the DX5 by its name, the speakers as pactl knows their card
+  assert.deepEqual(pairDevices(text, 'linux', sinks), [
+    dx5,
+    { ...analog, shared: speakers },
+    hdmi,
+    system,
+    effects,
+  ]);
+  assert.deepEqual(pairDevices(text, 'linux'), [
+    dx5,
+    analog,
+    hdmi,
+    system,
+    { description: 'Speakers of another make', shared: speakers },
+    effects,
+  ]);
+  assert.deepEqual(pairDevices(text, 'win32'), [
+    {
+      description: 'Speakers (DX5 II)',
+      exclusive: 'wasapi/{guid}',
+      shared: 'wasapi/{guid}',
+    },
+    system,
+  ]);
+});
+
+test('a device that was there twice becomes one', () => {
+  const dac = { description: 'DAC', exclusive: 'hw', shared: 'mix' };
+  const own = { name: 'DAC', device: 'hw', clientId: '1' };
+  const shared = { name: 'Both', device: 'mix', shared: true, clientId: '2' };
+  const system = { name: 'PC', device: 'auto', shared: true, clientId: '3' };
+  const paired = [{ ...own, other: 'mix' }, system];
+  assert.deepEqual(pairOutputs([own, shared, system], [dac]), paired);
+  assert.deepEqual(pairOutputs(paired, []), paired, 'also while it is off');
+  // only shared: it stays so, and can be switched
+  assert.deepEqual(pairOutputs([shared], [dac]), [{ ...shared, other: 'hw' }]);
+  // the same name on Windows
+  const same = { description: 'DAC', exclusive: 'w', shared: 'w' };
+  assert.deepEqual(
+    pairOutputs(
+      [
+        { ...shared, device: 'w' },
+        { ...own, device: 'w' },
+      ],
+      [same],
+    ),
+    [{ ...own, device: 'w', other: 'w' }],
+  );
 });
 
 test('keeps the tokens where only their owner can read them', async () => {
@@ -193,18 +281,25 @@ test('keeps the tokens where only their owner can read them', async () => {
 });
 
 test('adds a device, or names it anew, and keeps names apart', () => {
-  const one = withOutput([], 'Topping', 'alsa/a');
-  const two = withOutput(one, 'Cyan 2', 'alsa/b');
+  const a = { description: 'A', exclusive: 'alsa/a', shared: 'mix/a' };
+  const b = { description: 'B', shared: 'mix/b' };
+  const one = withOutput([], 'Topping', a);
+  const two = withOutput(one, 'Cyan 2', b);
   assert.deepEqual(
-    two.map(({ name }) => name),
-    ['Topping', 'Cyan 2'],
+    two.map(({ clientId: _, ...output }) => output),
+    [
+      { name: 'Topping', device: 'alsa/a', other: 'mix/a' },
+      { name: 'Cyan 2', device: 'mix/b', shared: true },
+    ],
   );
   assert.notEqual(two[0]!.clientId, two[1]!.clientId);
-  assert.deepEqual(withOutput(two, 'Holo', 'alsa/b')[1], {
-    ...two[1],
+  // also when it is shared by now
+  const shared = [switched(two[0]!)!, two[1]!];
+  assert.deepEqual(withOutput(shared, 'Holo', a)[0], {
+    ...shared[0],
     name: 'Holo',
   });
-  assert.throws(() => withOutput(two, 'Topping', 'alsa/c'), /already/);
+  assert.throws(() => withOutput(two, 'Topping', b), /already/);
 });
 
 test("takes a server's address as people type it", () => {
@@ -251,16 +346,24 @@ test('signs in anew once for calls at the same time, and keeps its own address f
   }
 });
 
-test('says that the app may set the sound, on a shared device and to a server that knows it', async () => {
-  let knows = false;
+test('says how the device is used, as far as the server knows that', async () => {
+  let knows: string[] = [];
   const bodies: unknown[] = [];
   const server = http.createServer(async (request, response) => {
     if (request.method !== 'PUT') return response.end();
     let text = '';
     for await (const part of request) text += part;
-    const body = JSON.parse(text) as { sound?: boolean };
-    bodies.push(body.sound);
-    response.writeHead(body.sound && !knows ? 400 : 204).end();
+    const {
+      name: _,
+      kind: __,
+      ...body
+    } = JSON.parse(text) as object & {
+      name: string;
+      kind: string;
+    };
+    bodies.push(body);
+    const known = Object.keys(body).every(key => knows.includes(key));
+    response.writeHead(known ? 204 : 400).end();
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
@@ -269,20 +372,29 @@ test('says that the app may set the sound, on a shared device and to a server th
       { server: `http://127.0.0.1:${port}`, jwt: 'j', refreshToken: 'r' },
       async () => {},
     );
-    const output = { name: 'Desk', device: 'auto', clientId: 'c' };
-    await api.output(output).register();
-    assert.deepEqual(bodies.splice(0), [undefined], 'a device of its own');
-
-    const shared = api.output({ ...output, shared: true });
-    await shared.register();
-    await shared.register();
-    assert.deepEqual(bodies.splice(0), [true, undefined, undefined]);
+    let output: OutputState = { mode: 'exclusive', canSwitch: true };
+    const dac = api.output({ name: 'Desk', clientId: 'c' }, () => output);
+    await dac.register();
+    await dac.register();
+    assert.deepEqual(bodies.splice(0), [{ output }, {}, {}]);
 
     // the server was updated, which closed the connection
-    knows = true;
-    for await (const _ of shared.events(new AbortController().signal));
-    await shared.register();
-    assert.deepEqual(bodies.splice(0), [true]);
+    const updated = async (...now: string[]) => {
+      knows = now;
+      for await (const _ of dac.events(new AbortController().signal));
+      await dac.register();
+    };
+    output = { mode: 'shared', canSwitch: true };
+    await updated('sound');
+    assert.deepEqual(bodies.splice(0), [
+      { sound: true, output },
+      { sound: true },
+    ]);
+    await updated('sound', 'output');
+    assert.deepEqual(bodies.splice(0), [{ sound: true, output }]);
+    output = { mode: 'exclusive', canSwitch: true, problem: 'In use.' };
+    await dac.register();
+    assert.deepEqual(bodies.splice(0), [{ output }], 'without the sound');
   } finally {
     server.closeAllConnections();
     server.close();

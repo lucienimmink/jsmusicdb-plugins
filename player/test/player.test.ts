@@ -402,3 +402,101 @@ test('plays with the equalizer and the balance of the app', async () => {
   assert.match(swapped[0]!, /equalizer@b0/);
   assert.match(swapped[1]!, /bandreject@b0/);
 });
+
+const ALONE = { device: 'hw' };
+const SHARED = { device: 'mix', shared: true };
+const switching = () => {
+  const states: PlaybackState[] = [];
+  const mpv = new FakeMpv();
+  const player = new Player({
+    mpv,
+    library: new FakeLibrary(
+      track('a', { trackGain: -4 }),
+      track('b', { trackGain: -4 }),
+    ),
+    changed: state => states.push(state),
+    busyMs: 60,
+    retryMs: 5,
+  });
+  return { mpv, player, states };
+};
+
+test('goes on where it was when the device is shared, and has it alone again', async () => {
+  const { mpv, player, states } = switching();
+  await player.load('a', { next: ['b'] });
+  mpv.at(42);
+  states.length = 0;
+  assert.equal(await player.switchTo(SHARED, ALONE), undefined);
+  assert.deepEqual(mpv.targets, [SHARED]);
+  assert.match(mpv.list[0]!.options, /start=42\.0.*volume=-4\.00dB/);
+  assert.deepEqual(
+    new Set(states.map(({ transport }) => transport)),
+    new Set(['transitioning', 'playing']),
+    'never stopped, which would end it for the app',
+  );
+  assert.ok(states.every(({ trackId }) => trackId === 'a'));
+
+  // the mixer lets go of the device after a moment
+  mpv.busy = 3;
+  await player.pause();
+  assert.equal(await player.switchTo(ALONE, SHARED), undefined);
+  assert.equal(player.state().transport, 'paused');
+  assert.doesNotMatch(mpv.list[0]!.options, /af=/, 'bit for bit');
+  await player.play();
+  // and the next track is still the next one
+  mpv.at(195);
+  await settle();
+  assert.match(mpv.list[1]!.url, /\/b\.flac/);
+});
+
+test('goes back when the device stays in use, and says so', async () => {
+  const { mpv, player } = switching();
+  await player.switchTo(SHARED, ALONE);
+  await player.load('a', { positionMs: 5000 });
+  const { retarget } = mpv;
+  mpv.retarget = async target => {
+    mpv.busy = target.shared ? 0 : Infinity;
+    await retarget.call(mpv, target);
+  };
+  assert.match((await player.switchTo(ALONE, SHARED))!, /in use/);
+  assert.deepEqual(mpv.targets, [SHARED, ALONE, SHARED]);
+  assert.equal(player.state().transport, 'playing');
+  assert.equal(player.state().positionMs, 5000);
+  assert.match(mpv.list[0]!.options, /volume=-4/);
+});
+
+test('does what is asked while the device opens', async () => {
+  const { mpv, player } = switching();
+  await player.load('a');
+  mpv.busy = 4;
+  const first = player.switchTo(SHARED, ALONE);
+  await player.pause();
+  await player.seek(90_000);
+  assert.equal(player.state().positionMs, 90_000);
+  await first;
+  assert.equal(player.state().transport, 'paused');
+  assert.equal(player.state().positionMs, 90_000);
+
+  mpv.busy = 4;
+  const second = player.switchTo(ALONE, SHARED);
+  await settle();
+  await player.load('b');
+  await second;
+  assert.equal(player.state().trackId, 'b');
+  assert.equal(player.state().positionMs, 0);
+
+  mpv.busy = 4;
+  const third = player.switchTo(SHARED, ALONE);
+  await player.stop();
+  assert.equal(await third, undefined);
+  await settle();
+  assert.equal(player.state().transport, 'stopped');
+});
+
+test('switches the device while nothing plays', async () => {
+  const { mpv, player } = switching();
+  await player.switchTo(SHARED, ALONE);
+  assert.deepEqual(mpv.targets, [SHARED]);
+  assert.equal(player.state().transport, 'stopped');
+  assert.equal(player.loaded, false);
+});

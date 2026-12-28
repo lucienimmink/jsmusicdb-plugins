@@ -17,7 +17,7 @@ You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) serv
 
 ## Install it
 
-The first time the player starts, it asks for the address of your server, your account, the audio device, whether to share it, and a name. After that, choose it in JSMusicDB under **Play on**, signed in with the same account.
+The first time the player starts, it asks for the address of your server, your account, the audio device and a name. After that, choose it in JSMusicDB under **Play on**, signed in with the same account.
 
 **Turn your amplifier down before the first track**: the volume is always 100%.
 
@@ -70,21 +70,24 @@ The folder of the player has to be one that you can write to. On Linux, mpv is u
 ./jsmusicdb-player add
 ```
 
-Choose the other device and give it a name. You need not sign in again. Start the player again after that: each device is in **Play on** under its own name, and they can play at the same time.
+Choose the other device and give it a name. Each device is in the list once, also when it can be shared. You need not sign in again. Start the player again after that: each device is in **Play on** under its own name, and they can play at the same time.
 
 `add` with a device that is there already gives it another name, and `./jsmusicdb-player remove` takes one away.
 
 ## Share the device
 
-By default the device is the player's alone while it plays. If you want to hear other programs too, answer `y` when `setup` or `add` asks whether to share it:
+By default the device is **exclusive**: the player's alone while it plays. If you want to hear other programs too, make it **shared**, with the switch next to the device under **Play on** in JSMusicDB. Music that plays goes on after a short silence, and the player remembers it. The switch needs node-mp3stream 8.10 and a JSMusicDB later than 5.9.3.
+
+Shared, the music plays:
 
 - **Always gapless**, also between two tracks with another sample rate: the device stays open.
 - **With ReplayGain**, so that all your music is about as loud. An album or a playlist of one album keeps its own differences, with the album gain; other tracks have their track gain. A track without ReplayGain plays 11 dB softer, as in the app. The player follows the ReplayGain preference of the app that plays on it, also when you change it while the music plays. That needs node-mp3stream 8.9 and JSMusicDB 5.9.3, or later; with older ones ReplayGain is always on.
 - **With the equalizer and the balance** of the app, when it sends them. That needs node-mp3stream 8.9 and a JSMusicDB later than 5.9.3. With the balance, surround music plays in stereo.
 - **Not bit for bit**: the sound goes through the mixer of your system, which may resample it, and the volume of your system counts. What follows a track plays at the sample rate of the first one.
-- The default device of your system is in the list too.
 
-A shared device is a player of its own. To change one you have, `add` it again as shared, `remove` the other one, and start the player again.
+On Linux, the system can hold on to a device for some seconds after it was shared. The player waits up to 8 seconds for it. When the device stays in use, by the sound of another program for instance, the player goes back to shared and the app says why.
+
+A device without a switch can be used in one way only. The default device of your system, for one, is always shared. The player looks for the two ways of a device when it starts: start it again with the device on if the switch is not there.
 
 ## Good to know
 
@@ -110,6 +113,6 @@ A player that runs from its source does not update itself.
 
 With mpv installed, the tests also play noise through it and compare every bit of what comes out; GitHub does so on Linux and Windows.
 
-The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/update.ts` gets a new version, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
+The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/update.ts` gets a new version, `src/output.ts` switches a device between exclusive and shared, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
 `pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/package.json`, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.

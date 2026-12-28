@@ -4,6 +4,7 @@ import type { SignedOutError } from './server.ts';
 import type { ServerEvent } from './sse.ts';
 import {
   type Command,
+  type OutputMode,
   type PlaybackState,
   PlayerError,
   type Report,
@@ -18,6 +19,8 @@ export interface ReceiverServer {
 
 export interface ReceiverOptions {
   server: ReceiverServer;
+  /** The app wants the device shared, or not. */
+  switchTo?: (mode: OutputMode) => Promise<void>;
   /** The collection changed on the server. */
   rescanned?: () => void;
   log?: (message: string) => void;
@@ -43,6 +46,7 @@ export class Receiver {
 
   constructor(options: ReceiverOptions) {
     this.#options = {
+      switchTo: async () => {},
       rescanned: () => {},
       log: () => {},
       reportEveryMs: REPORT_EVERY_MS,
@@ -138,7 +142,10 @@ export class Receiver {
       if (sound && !isSound(sound))
         throw new PlayerError('INTERNAL_ERROR', 'The sound is out of range.');
       if (command.type === 'load') this.#controlled = true;
-      if (this.#controlled) await this.#carryOut(player, command);
+      // also while nothing plays
+      if (command.type === 'output') {
+        if (command.mode) await this.#options.switchTo(command.mode);
+      } else if (this.#controlled) await this.#carryOut(player, command);
       // after a restart the server still thinks it plays here
       else if (!['stop', 'next', 'sound'].includes(command.type))
         throw new PlayerError('TAKEN_OVER', 'Nothing plays here any more.');
@@ -158,7 +165,7 @@ export class Receiver {
     });
   }
 
-  #carryOut(player: Player, command: Command): Promise<void> {
+  async #carryOut(player: Player, command: Command): Promise<void> {
     switch (command.type) {
       case 'load':
         if (command.trackId === undefined)

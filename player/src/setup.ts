@@ -4,13 +4,14 @@ import { Writable } from 'node:stream';
 import {
   type Config,
   configPath,
+  type Dac,
   readConfig,
-  sameOutput,
+  outputOf,
   serverOrigin,
   withOutput,
   writeConfig,
 } from './config.ts';
-import { listDevices } from './mpv.ts';
+import { listDacs } from './mpv.ts';
 import { signIn } from './server.ts';
 
 export const NOT_SET_UP = 'Not set up yet: run the setup first.';
@@ -69,37 +70,27 @@ async function choose<T>(
   return chosen;
 }
 
+export const dacLabel = ({ description, exclusive }: Dac): string =>
+  description + (exclusive === undefined ? ' (always shared)' : '');
+
 /** Asks for a device and its name, and saves them. */
 async function addOutput(prompt: Prompt, config: Config): Promise<void> {
-  const shared = /^y/i.test(
-    await prompt.ask(
-      '\nShare the device with other programs? It is always gapless then, but the system may change the sound (y/n)',
-      'n',
-    ),
-  );
-  const devices = await listDevices(shared);
-  if (!devices.length) throw new Error('mpv finds no audio device.');
-  const named = (device: string) =>
-    config.outputs.find(output => sameOutput(output, { device, shared }))?.name;
-  const { device, description } = await choose(
-    prompt,
-    'Audio devices',
-    devices,
-    each => {
-      const name = named(each.device);
-      return each.description + (name ? ` (now ${name})` : '');
-    },
-  );
+  const dacs = await listDacs();
+  if (!dacs.length) throw new Error('mpv finds no audio device.');
+  const dac = await choose(prompt, 'Audio devices', dacs, each => {
+    const name = outputOf(config.outputs, each)?.name;
+    return dacLabel(each) + (name ? ` (now ${name})` : '');
+  });
   const name = (
     await prompt.ask(
       'Name of this player',
-      named(device) ??
-        (config.outputs.length ? description.split(',')[0] : os.hostname()),
+      outputOf(config.outputs, dac)?.name ??
+        (config.outputs.length ? dac.description.split(',')[0] : os.hostname()),
     )
   ).slice(0, 100);
   await save({
     ...config,
-    outputs: withOutput(config.outputs, name, device, shared),
+    outputs: withOutput(config.outputs, name, dac),
   });
 }
 

@@ -6,7 +6,12 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ### Added
 
+- **Switch between exclusive and shared in the app**, under Play on. Exclusive, the device is the player's alone and gets every bit as it is; shared, other programs can use it too. Music that plays goes on after a short silence, and the player remembers your choice. When the device is in use by another program, the player goes back to how it was and the app says why. It needs node-mp3stream 8.10 and a JSMusicDB later than 5.9.3.
 - **The equalizer and the balance of the app** on a shared device, also when you change them while the music plays. It needs node-mp3stream 8.9 and a JSMusicDB that sends them: 5.9.3 does not yet. A device that is the player's alone still gets every bit as it is.
+
+### Changed
+
+- **Each device is in the list once.** `setup` and `add` no longer ask whether to share it. A device that you had twice, exclusive and shared, becomes one the next time the player starts with the device on: it keeps the name and the settings of the exclusive one.
 
 ### Fixed
 

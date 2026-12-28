@@ -6,7 +6,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { Output } from './config.ts';
+import type { Dac, Output } from './config.ts';
 import { mpvMissing, mpvPath } from './system.ts';
 
 export interface MpvEvent {
@@ -28,6 +28,8 @@ export interface Mpv {
   start(): Promise<void>;
   /** `reply` gets the answer at once, before any event that follows it. */
   command(args: unknown[], reply?: (data: unknown) => void): Promise<unknown>;
+  /** Stops it: it starts again with this device. */
+  retarget(target: Target): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -87,7 +89,7 @@ interface Pending {
 export class MpvProcess implements Mpv {
   onevent: ((event: MpvEvent) => void) | undefined;
   onexit: (() => void) | undefined;
-  readonly #target: Target;
+  #target: Target;
   readonly #extra: string[];
   #process: ChildProcess | undefined;
   #socket: net.Socket | undefined;
@@ -95,6 +97,8 @@ export class MpvProcess implements Mpv {
   #pending = new Map<number, Pending>();
   #requestId = 0;
   #starting: Promise<void> | undefined;
+  #retargeting = false;
+  #closing: Promise<void> = Promise.resolve();
 
   constructor(target: Target, extra: string[] = []) {
     this.#target = target;
@@ -102,7 +106,7 @@ export class MpvProcess implements Mpv {
   }
 
   start(): Promise<void> {
-    if (this.#socket) return Promise.resolve();
+    if (this.#socket && !this.#retargeting) return Promise.resolve();
     this.#starting ??= this.#start().finally(
       () => (this.#starting = undefined),
     );
@@ -110,6 +114,7 @@ export class MpvProcess implements Mpv {
   }
 
   async #start(): Promise<void> {
+    await this.#closing;
     let address: string;
     if (process.platform === 'win32') {
       address = `\\\\.\\pipe\\jsmusicdb-player-${randomBytes(8).toString('hex')}`;
@@ -189,6 +194,21 @@ export class MpvProcess implements Mpv {
     });
   }
 
+  retarget(target: Target): Promise<void> {
+    const starting = this.#starting;
+    const { onexit } = this;
+    this.#target = target;
+    this.#retargeting = true;
+    // at once: a start from here on waits for it
+    this.#closing = (async () => {
+      await starting?.catch(() => undefined);
+      await this.close();
+      this.onexit = onexit;
+      this.#retargeting = false;
+    })();
+    return this.#closing;
+  }
+
   async close(): Promise<void> {
     const child = this.#process;
     if (!child) return;
@@ -264,13 +284,13 @@ export function parseDevices(
   return devices;
 }
 
-export async function listDevices(shared = false): Promise<AudioDevice[]> {
+async function deviceList(): Promise<string> {
   try {
     const { stdout } = await promisify(execFile)(mpvPath(), [
       '--no-config',
       '--audio-device=help',
     ]);
-    return parseDevices(stdout, process.platform, shared);
+    return stdout;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT')
       throw new Error(mpvMissing(), {
@@ -278,4 +298,72 @@ export async function listDevices(shared = false): Promise<AudioDevice[]> {
       });
     throw error;
   }
+}
+
+/** From `pactl list sinks`: the ALSA device behind each device of the mixer. */
+export function parseSinks(json: string): Map<string, string> {
+  const sinks = JSON.parse(json) as {
+    name: string;
+    properties?: Record<string, string>;
+  }[];
+  return new Map(
+    sinks.flatMap(({ name, properties: { ...of } = {} }) =>
+      of['alsa.id'] && of['alsa.device']
+        ? [[name, `alsa/hw:CARD=${of['alsa.id']},DEV=${of['alsa.device']}`]]
+        : [],
+    ),
+  );
+}
+
+/** Each device once, with its names for the player alone and shared. */
+export function pairDevices(
+  text: string,
+  platform: string = process.platform,
+  sinks = new Map<string, string>(),
+): Dac[] {
+  const alone = parseDevices(text, platform);
+  const shared = parseDevices(text, platform, true);
+  /** The device for the player alone that is this one of the mixer. */
+  const behind = ({ device, description }: AudioDevice) => {
+    if (platform !== 'linux') return device;
+    const known = sinks.get(device.slice(device.indexOf('/') + 1));
+    if (known) return known;
+    // without pactl: by the name of the card, when only one has it
+    const cards = alone.filter(each =>
+      `${description} `.startsWith(`${each.description.split(',')[0]} `),
+    );
+    return cards.length === 1 ? cards[0]!.device : undefined;
+  };
+  const left = new Set(shared);
+  const dacs = alone.map(({ device, description }): Dac => {
+    const same = [...left].find(each => behind(each) === device);
+    if (same) left.delete(same);
+    return {
+      description,
+      exclusive: device,
+      ...(same && { shared: same.device }),
+    };
+  });
+  return [
+    ...dacs,
+    ...[...left].map(({ device, description }) => ({
+      description,
+      shared: device,
+    })),
+  ];
+}
+
+export async function listDacs(): Promise<Dac[]> {
+  const text = await deviceList();
+  const sinks =
+    process.platform === 'linux'
+      ? await promisify(execFile)('pactl', ['-f', 'json', 'list', 'sinks'], {
+          maxBuffer: 16 * 1024 * 1024,
+          timeout: 5000,
+        })
+          .then(({ stdout }) => parseSinks(stdout))
+          // no pactl, or one that doesn't know JSON
+          .catch(() => undefined)
+      : undefined;
+  return pairDevices(text, process.platform, sinks);
 }

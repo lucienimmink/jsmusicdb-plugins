@@ -1,8 +1,8 @@
 import { parseCollection, type Track } from './collection.ts';
-import type { Account, Output } from './config.ts';
+import type { Account } from './config.ts';
 import type { ReceiverServer } from './receiver.ts';
 import { readEvents, type ServerEvent } from './sse.ts';
-import { PlayerError, type Report } from './types.ts';
+import { type OutputState, PlayerError, type Report } from './types.ts';
 
 export interface Tokens {
   jwt: string;
@@ -114,19 +114,31 @@ export class Server {
   }
 
   /** The server as one device of this player sees it. */
-  output({ clientId, name, shared = false }: Output): ReceiverServer {
-    let sound = shared;
+  output(
+    { clientId, name }: { clientId: string; name: string },
+    /** How the device is used now. */
+    state: () => OutputState,
+  ): ReceiverServer {
+    // an older server refuses what it does not know: `output` is from 8.10.0,
+    // `sound` from 8.9.0
+    let known = 2;
     return {
       events: signal => {
         // the server may be a newer one by now
-        sound = shared;
+        known = 2;
         return this.#events(clientId, signal);
       },
       register: async () => {
-        // a server from before 8.9.0 refuses what it does not know
-        if (sound && (await this.#register(clientId, name, true))) return;
-        sound = false;
-        await this.#register(clientId, name);
+        for (;;) {
+          const output = state();
+          const extra = {
+            // the app may set the sound of a shared device
+            ...(known > 0 && output.mode === 'shared' && { sound: true }),
+            ...(known > 1 && { output }),
+          };
+          if (await this.#register(clientId, name, extra)) return;
+          known--;
+        }
       },
       unregister: () => this.#unregister(clientId),
       report: report => this.#report(clientId, report),
@@ -161,23 +173,18 @@ export class Server {
 
   /**
    * Lets the account's devices play here; again every 20 seconds, to stay.
-   * With `sound` the app may say how it sounds: false when the server refuses
-   * that.
+   * False when the server refuses `extra`.
    */
   async #register(
     clientId: string,
     name: string,
-    sound = false,
+    extra: { sound?: boolean; output?: OutputState },
   ): Promise<boolean> {
     const response = await this.#fetch(`/api/playback/clients/${clientId}`, {
       method: 'PUT',
-      body: JSON.stringify({
-        name,
-        kind: 'computer',
-        ...(sound && { sound }),
-      }),
+      body: JSON.stringify({ name, kind: 'computer', ...extra }),
     });
-    if (sound && response.status === 400) {
+    if (response.status === 400 && Object.keys(extra).length) {
       await response.body?.cancel();
       return false;
     }

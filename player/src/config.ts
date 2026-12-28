@@ -10,6 +10,8 @@ export interface Output {
   device: string;
   /** Other programs can use the device too, through the system's mixer. */
   shared?: boolean;
+  /** The same device in the other way; left out when it has none. */
+  other?: string;
   clientId: string;
 }
 
@@ -79,34 +81,118 @@ export async function saveTokens(
   account: Account,
   file = configPath(),
 ): Promise<void> {
-  const config = await readConfig(file);
-  if (!config) return;
   const { jwt, refreshToken } = account;
-  await writeConfig({ ...config, jwt, refreshToken }, file);
+  await change(config => ({ ...config, jwt, refreshToken }), file);
 }
 
-/** The same device can be there twice: to itself, and shared. */
-export const sameOutput = (
-  a: Pick<Output, 'device' | 'shared'>,
-  b: Pick<Output, 'device' | 'shared'>,
-): boolean => a.device === b.device && !a.shared === !b.shared;
+/** How one device is used now. */
+export async function saveOutput(
+  output: Output,
+  file = configPath(),
+): Promise<void> {
+  await change(
+    config => ({
+      ...config,
+      outputs: config.outputs.map(each =>
+        each.clientId === output.clientId
+          ? { ...output, name: each.name }
+          : each,
+      ),
+    }),
+    file,
+  );
+}
 
-/** With the device, or with its new name when it was there already. */
+let changing: Promise<void> = Promise.resolve();
+/** One after the other: each keeps what the one before it wrote. */
+function change(edit: (config: Config) => Config, file: string): Promise<void> {
+  const done = changing.then(async () => {
+    const config = await readConfig(file);
+    if (config) await writeConfig(edit(config), file);
+  });
+  changing = done.catch(() => undefined);
+  return done;
+}
+
+/** What an audio device is called for the player alone, and shared. */
+export interface Dac {
+  description: string;
+  exclusive?: string;
+  shared?: string;
+}
+
+/** The device in the other way, when it has one. */
+export const switched = ({
+  other,
+  shared,
+  device,
+  ...output
+}: Output): Output | undefined =>
+  other === undefined
+    ? undefined
+    : {
+        ...output,
+        device: other,
+        ...(!shared && { shared: true }),
+        other: device,
+      };
+
+const isOf = ({ exclusive, shared }: Dac, output: Output): boolean =>
+  output.device === (output.shared ? shared : exclusive);
+
+export const outputOf = (outputs: Output[], dac: Dac): Output | undefined =>
+  outputs.find(output => isOf(dac, output));
+
+/**
+ * With the device, or with its new name when it was there already. It begins
+ * as the player's alone, if it can be.
+ */
 export function withOutput(
   outputs: Output[],
   name: string,
-  device: string,
-  shared = false,
+  dac: Dac,
 ): Output[] {
-  const same = (output: Output) => sameOutput(output, { device, shared });
-  if (outputs.some(output => output.name === name && !same(output)))
+  const before = outputOf(outputs, dac);
+  if (outputs.some(output => output.name === name && output !== before))
     throw new Error(`There is already a player named ${name}.`);
-  return outputs.some(same)
-    ? outputs.map(output => (same(output) ? { ...output, name } : output))
-    : [
-        ...outputs,
-        { name, device, ...(shared && { shared }), clientId: newClientId() },
-      ];
+  if (before)
+    return outputs.map(output =>
+      output === before ? { ...output, name } : output,
+    );
+  const { exclusive, shared } = dac;
+  const device = exclusive ?? shared!;
+  return [
+    ...outputs,
+    {
+      name,
+      device,
+      ...(exclusive === undefined
+        ? { shared: true }
+        : shared !== undefined && { other: shared }),
+      clientId: newClientId(),
+    },
+  ];
+}
+
+/**
+ * The devices with what each is called in the other way. One that was there
+ * twice, for the player alone and shared, is one from now on: the first of
+ * those that is the player's alone.
+ */
+export function pairOutputs(outputs: Output[], dacs: Dac[]): Output[] {
+  const paired = outputs.map(output => {
+    const dac = dacs.find(each => isOf(each, output));
+    const other = output.shared ? dac?.exclusive : dac?.shared;
+    // a device that is off now keeps what was found before
+    return other === undefined ? output : { ...output, other };
+  });
+  return paired.filter(
+    output =>
+      !output.shared ||
+      !paired.some(
+        each => !each.shared && each.other === output.device && each !== output,
+      ),
+  );
 }
 
 /** A random id by which the server knows this player. */

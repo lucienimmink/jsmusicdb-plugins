@@ -1,5 +1,5 @@
 import type { Track } from '../src/collection.ts';
-import type { Mpv, MpvEvent } from '../src/mpv.ts';
+import type { Mpv, MpvEvent, Target } from '../src/mpv.ts';
 import type { Library } from '../src/player.ts';
 
 export const settle = () => new Promise(resolve => setTimeout(resolve, 5));
@@ -20,6 +20,14 @@ export class FakeMpv implements Mpv {
 
   async start(): Promise<void> {}
   async close(): Promise<void> {}
+  /** The devices it was started again with. */
+  targets: Target[] = [];
+  /** For how many files the device is still in use. */
+  busy = 0;
+  async retarget(target: Target): Promise<void> {
+    this.targets.push(target);
+    this.list = [];
+  }
 
   async command(
     args: unknown[],
@@ -44,7 +52,20 @@ export class FakeMpv implements Mpv {
     else {
       this.list = [entry];
       this.emit({ event: 'start-file', playlist_entry_id: entry.id });
-      if (this.plays) this.emit({ event: 'playback-restart' });
+      if (this.busy > 0) {
+        this.busy--;
+        this.emit({
+          event: 'log-message',
+          prefix: 'ao/alsa',
+          text: 'Device or resource busy',
+        });
+        this.emit({
+          event: 'end-file',
+          reason: 'error',
+          file_error: 'audio output initialization failed',
+          playlist_entry_id: entry.id,
+        });
+      } else if (this.plays) this.emit({ event: 'playback-restart' });
     }
     return null;
   }

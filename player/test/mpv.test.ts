@@ -555,3 +555,22 @@ test(
     assert.ok(Math.abs(peak(result, rate, 4, 1) - 0.125) < 0.001);
   },
 );
+
+test('starts again with another device, and goes on', options, async () => {
+  const mpv = new MpvProcess({ device: 'auto' }, ['--ao=null']);
+  let stopped = 0;
+  mpv.onexit = () => stopped++;
+  const device = () => mpv.command(['get_property', 'audio-device']);
+  try {
+    await mpv.start();
+    const closing = mpv.retarget({ device: 'null', shared: true });
+    await mpv.start();
+    await closing;
+    assert.equal(await device(), 'null');
+    assert.equal(stopped, 0, 'it did not stop by itself');
+    void mpv.command(['quit']).catch(() => undefined);
+    while (!stopped) await new Promise(resolve => setTimeout(resolve, 10));
+  } finally {
+    await mpv.close();
+  }
+});
