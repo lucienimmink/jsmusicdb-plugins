@@ -4,6 +4,8 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
 ### Changed
 
 - **From shared to exclusive takes a moment, not 5 seconds**, on Linux with PipeWire. The player asks it to let go of the device at once, unless another program plays on it. It needs `pactl`, which most systems have.
@@ -67,7 +69,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.1...main
+[0.6.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.0...player@0.6.1
 [0.6.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.5.0...player@0.6.0
 [0.5.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.4.0...player@0.5.0
 [0.4.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.3.0...player@0.4.0
