@@ -65,5 +65,4 @@ Answers are kept on the device. The page shows the kept one at once, and
 asks for a newer one when it is more than an hour old. The counts behind the
 Last.fm timeline are kept for good once their day, month or year is over.
 
-The design is in JSMusicDB's
-[docs/plugins/history.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/plugins/history.md).
+The design is in [docs/plugins/history.md](../../docs/plugins/history.md).

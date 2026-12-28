@@ -70,5 +70,4 @@ also offline. That a track has none is kept for a week.
 | What it keeps   | `host.storage`                                                      |
 | The network     | `fetch` to LRCLIB, with a signal that aborts when the track changes |
 
-The design is in JSMusicDB's
-[docs/plugins/lyrics.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/plugins/lyrics.md).
+The design is in [docs/plugins/lyrics.md](../../docs/plugins/lyrics.md).

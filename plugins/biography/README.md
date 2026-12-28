@@ -67,5 +67,4 @@ is asked again next time. The dialog shows the kept text at once, and looks
 for a newer one when it is more than a day old. Offline, the button opens
 what was kept.
 
-The design is in JSMusicDB's
-[docs/plugins/biography.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/plugins/biography.md).
+The design is in [docs/plugins/biography.md](../../docs/plugins/biography.md).
