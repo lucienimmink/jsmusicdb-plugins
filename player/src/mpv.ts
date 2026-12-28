@@ -6,6 +6,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import type { Output } from './config.ts';
 import { mpvMissing, mpvPath } from './system.ts';
 
 export interface MpvEvent {
@@ -34,12 +35,19 @@ const START_MS = 5000;
 /** How long mpv may take to stop by itself. */
 const QUIT_MS = 1000;
 
+/** The device, and whether other programs can use it too. */
+export type Target = Pick<Output, 'device' | 'shared'>;
+
 /**
  * Nothing that touches the sound: no volume, no ReplayGain, no filters, and
  * straight to the device. `weak` keeps the device open from track to track,
- * and opens it anew for another sample rate.
+ * and opens it anew for another sample rate. Shared, the system's mixer sets
+ * the rate anyway: `yes` keeps it open then too, so there is never a gap.
  */
-export const mpvArguments = (device: string, socket: string): string[] => [
+export const mpvArguments = (
+  { device, shared }: Target,
+  socket: string,
+): string[] => [
   '--no-config',
   '--no-terminal',
   '--idle=yes',
@@ -49,9 +57,9 @@ export const mpvArguments = (device: string, socket: string): string[] => [
   '--sub-auto=no',
   '--audio-file-auto=no',
   `--audio-device=${device}`,
-  '--audio-exclusive=yes',
+  `--audio-exclusive=${shared ? 'no' : 'yes'}`,
   '--audio-fallback-to-null=no',
-  '--gapless-audio=weak',
+  `--gapless-audio=${shared ? 'yes' : 'weak'}`,
   '--prefetch-playlist=yes',
   '--volume=100',
   '--volume-max=100',
@@ -77,7 +85,7 @@ interface Pending {
 export class MpvProcess implements Mpv {
   onevent: ((event: MpvEvent) => void) | undefined;
   onexit: (() => void) | undefined;
-  readonly #device: string;
+  readonly #target: Target;
   readonly #extra: string[];
   #process: ChildProcess | undefined;
   #socket: net.Socket | undefined;
@@ -86,8 +94,8 @@ export class MpvProcess implements Mpv {
   #requestId = 0;
   #starting: Promise<void> | undefined;
 
-  constructor(device: string, extra: string[] = []) {
-    this.#device = device;
+  constructor(target: Target, extra: string[] = []) {
+    this.#target = target;
     this.#extra = extra;
   }
 
@@ -110,7 +118,7 @@ export class MpvProcess implements Mpv {
     }
     const child = spawn(
       mpvPath(),
-      [...mpvArguments(this.#device, address), ...this.#extra],
+      [...mpvArguments(this.#target, address), ...this.#extra],
       { stdio: 'ignore', windowsHide: true },
     );
     this.#process = child;
@@ -220,17 +228,27 @@ export function loadfileHasIndex(version: unknown): boolean {
   return !match || Number(match[1]) > 0 || Number(match[2]) >= 38;
 }
 
-/** The devices to choose from in mpv's list: on Linux the hardware itself. */
+/**
+ * The devices to choose from in mpv's list. On Linux that is the hardware
+ * itself, or to share it, the devices of PipeWire or PulseAudio.
+ */
 export function parseDevices(
   text: string,
   platform: string = process.platform,
+  shared = false,
 ): AudioDevice[] {
-  const devices: AudioDevice[] = [];
+  const devices: AudioDevice[] = shared
+    ? [{ device: 'auto', description: 'The default device of the system' }]
+    : [];
+  // PipeWire has the same devices as PulseAudio too
+  const mixer = /^\s+'pipewire\//m.test(text) ? 'pipewire/' : 'pulse/';
   for (const line of text.split('\n')) {
     const match = /^\s+'([^']+)' \((.*)\)\s*$/.exec(line);
     if (!match) continue;
     let [, device, description] = match as unknown as [string, string, string];
-    if (platform === 'linux') {
+    if (platform === 'linux' && shared) {
+      if (!device.startsWith(mixer)) continue;
+    } else if (platform === 'linux') {
       // plughw converts where the device can't; hw plays the file as it is
       if (!device.startsWith('alsa/plughw:')) continue;
       device = device.replace('plughw:', 'hw:');
@@ -244,13 +262,13 @@ export function parseDevices(
   return devices;
 }
 
-export async function listDevices(): Promise<AudioDevice[]> {
+export async function listDevices(shared = false): Promise<AudioDevice[]> {
   try {
     const { stdout } = await promisify(execFile)(mpvPath(), [
       '--no-config',
       '--audio-device=help',
     ]);
-    return parseDevices(stdout);
+    return parseDevices(stdout, process.platform, shared);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT')
       throw new Error(mpvMissing(), {

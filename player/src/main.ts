@@ -53,7 +53,7 @@ async function run(): Promise<void> {
   const play = async (output: Output, first: boolean) => {
     const say = (message: string) =>
       log(outputs.length > 1 ? `${output.name}: ${message}` : message);
-    const mpv = new MpvProcess(output.device);
+    const mpv = new MpvProcess(output);
     const receiver = new Receiver({
       server: server.output(output),
       log: say,
@@ -71,7 +71,9 @@ async function run(): Promise<void> {
         changed: state => receiver.changed(state),
       }),
     );
-    log(`${output.name} on ${output.device}, for ${config.server}`);
+    log(
+      `${output.name} on ${output.device}${output.shared ? ' (shared)' : ''}, for ${config.server}`,
+    );
     try {
       await receiver.run(stop.signal);
     } finally {
@@ -111,8 +113,13 @@ try {
       console.log(manifest.version);
       break;
     case 'devices':
-      for (const { device, description } of await listDevices())
-        console.log(`${description}\n  ${device}`);
+      for (const shared of [false, true]) {
+        console.log(
+          shared ? '\nShared with other programs:' : 'For the player alone:',
+        );
+        for (const { device, description } of await listDevices(shared))
+          console.log(`  ${description}\n    ${device}`);
+      }
       break;
     default:
       console.log(USAGE);

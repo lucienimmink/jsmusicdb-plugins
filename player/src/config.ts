@@ -8,6 +8,8 @@ export interface Output {
   name: string;
   /** mpv's name of the audio device, such as `alsa/hw:CARD=II,DEV=0`. */
   device: string;
+  /** Other programs can use the device too, through the system's mixer. */
+  shared?: boolean;
   clientId: string;
 }
 
@@ -81,19 +83,28 @@ export async function saveTokens(
   await writeConfig({ ...config, jwt, refreshToken }, file);
 }
 
+/** The same device can be there twice: to itself, and shared. */
+export const sameOutput = (
+  a: Pick<Output, 'device' | 'shared'>,
+  b: Pick<Output, 'device' | 'shared'>,
+): boolean => a.device === b.device && !a.shared === !b.shared;
+
 /** With the device, or with its new name when it was there already. */
 export function withOutput(
   outputs: Output[],
   name: string,
   device: string,
+  shared = false,
 ): Output[] {
-  if (outputs.some(output => output.name === name && output.device !== device))
+  const same = (output: Output) => sameOutput(output, { device, shared });
+  if (outputs.some(output => output.name === name && !same(output)))
     throw new Error(`There is already a player named ${name}.`);
-  return outputs.some(output => output.device === device)
-    ? outputs.map(output =>
-        output.device === device ? { ...output, name } : output,
-      )
-    : [...outputs, { name, device, clientId: newClientId() }];
+  return outputs.some(same)
+    ? outputs.map(output => (same(output) ? { ...output, name } : output))
+    : [
+        ...outputs,
+        { name, device, ...(shared && { shared }), clientId: newClientId() },
+      ];
 }
 
 /** A random id by which the server knows this player. */

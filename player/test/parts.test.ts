@@ -17,7 +17,7 @@ import {
   writeConfig,
 } from '../src/config.ts';
 import { ServerLibrary } from '../src/library.ts';
-import { parseDevices } from '../src/mpv.ts';
+import { mpvArguments, parseDevices } from '../src/mpv.ts';
 import { Server } from '../src/server.ts';
 import { readEvents } from '../src/sse.ts';
 import { track } from './fakes.ts';
@@ -105,6 +105,44 @@ test('lists the devices themselves, on each system', () => {
   assert.deepEqual(parseDevices(text, 'darwin'), [
     { device: 'coreaudio/AppleUSB:1', description: 'DX5 II' },
   ]);
+  // shared: through the system's mixer
+  const system = {
+    device: 'auto',
+    description: 'The default device of the system',
+  };
+  const pulse = "\n  'pulse/x' (DX5 II Headphones)";
+  assert.deepEqual(parseDevices(text + pulse, 'linux', true), [
+    system,
+    { device: 'pipewire/x', description: 'Default' },
+  ]);
+  assert.deepEqual(parseDevices(pulse, 'linux', true), [
+    system,
+    { device: 'pulse/x', description: 'DX5 II Headphones' },
+  ]);
+  assert.deepEqual(parseDevices(text, 'win32', true), [
+    system,
+    { device: 'wasapi/{guid}', description: 'Speakers (DX5 II)' },
+  ]);
+});
+
+test('has a device to itself, unless it is shared', () => {
+  const own = mpvArguments({ device: 'x' }, 's');
+  assert.ok(own.includes('--audio-exclusive=yes'));
+  assert.ok(own.includes('--gapless-audio=weak'));
+  const shared = mpvArguments({ device: 'x', shared: true }, 's');
+  assert.ok(shared.includes('--audio-exclusive=no'));
+  assert.ok(shared.includes('--gapless-audio=yes'));
+});
+
+test('the same device can be a player of its own when shared', () => {
+  const own = withOutput([], 'DAC', 'x');
+  assert.equal('shared' in own[0]!, false);
+  assert.throws(() => withOutput(own, 'DAC', 'x', true), /already/);
+  const both = withOutput(own, 'Shared', 'x', true);
+  assert.equal(both.length, 2);
+  assert.equal(both[1]!.shared, true);
+  const renamed = withOutput(both, 'Desk', 'x', true);
+  assert.deepEqual(renamed, [both[0], { ...both[1], name: 'Desk' }]);
 });
 
 test('keeps the tokens where only their owner can read them', async () => {

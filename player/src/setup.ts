@@ -5,6 +5,7 @@ import {
   type Config,
   configPath,
   readConfig,
+  sameOutput,
   serverOrigin,
   withOutput,
   writeConfig,
@@ -70,10 +71,16 @@ async function choose<T>(
 
 /** Asks for a device and its name, and saves them. */
 async function addOutput(prompt: Prompt, config: Config): Promise<void> {
-  const devices = await listDevices();
+  const shared = /^y/i.test(
+    await prompt.ask(
+      '\nShare the device with other programs? It is always gapless then, but the system may change the sound (y/n)',
+      'n',
+    ),
+  );
+  const devices = await listDevices(shared);
   if (!devices.length) throw new Error('mpv finds no audio device.');
   const named = (device: string) =>
-    config.outputs.find(output => output.device === device)?.name;
+    config.outputs.find(output => sameOutput(output, { device, shared }))?.name;
   const { device, description } = await choose(
     prompt,
     'Audio devices',
@@ -90,7 +97,10 @@ async function addOutput(prompt: Prompt, config: Config): Promise<void> {
         (config.outputs.length ? description.split(',')[0] : os.hostname()),
     )
   ).slice(0, 100);
-  await save({ ...config, outputs: withOutput(config.outputs, name, device) });
+  await save({
+    ...config,
+    outputs: withOutput(config.outputs, name, device, shared),
+  });
 }
 
 async function save(config: Config): Promise<void> {
@@ -136,7 +146,8 @@ export const remove = () =>
       prompt,
       'Players',
       config.outputs,
-      ({ name, device }) => `${name}, ${device}`,
+      ({ name, device, shared }) =>
+        `${name}, ${device}${shared ? ' (shared)' : ''}`,
     );
     await save({
       ...config,

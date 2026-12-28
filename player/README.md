@@ -8,7 +8,7 @@ It is not a plugin you upload: a plugin runs in the browser, which cannot play s
 - **At the file's own sample rate**: the device switches with the music. No mixer, no resampling, no volume control and no ReplayGain in between.
 - **Goes on by itself**: it has the playlist, so the phone can go to sleep.
 
-Between two tracks with another sample rate the device switches, which takes a moment of silence.
+Between two tracks with another sample rate the device switches, which takes a moment of silence. [Share the device](#share-the-device) if you would rather have no silence there either.
 
 > An early version, tested on Linux with a DAC. **Windows is experimental**: nobody has listened to it there with a DAC yet.
 
@@ -16,7 +16,7 @@ You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) serv
 
 ## Install it
 
-The first time the player starts, it asks for the address of your server, your account, the audio device and a name. After that, choose it in JSMusicDB under **Play on**, signed in with the same account.
+The first time the player starts, it asks for the address of your server, your account, the audio device, whether to share it, and a name. After that, choose it in JSMusicDB under **Play on**, signed in with the same account.
 
 **Turn your amplifier down before the first track**: the volume is always 100%.
 
@@ -60,11 +60,21 @@ Choose the other device and give it a name. You need not sign in again. Start th
 
 `add` with a device that is there already gives it another name, and `./jsmusicdb-player remove` takes one away.
 
+## Share the device
+
+By default the device is the player's alone while it plays. If you want to hear other programs too, answer `y` when `setup` or `add` asks whether to share it:
+
+- **Always gapless**, also between two tracks with another sample rate: the device stays open.
+- **Not bit for bit**: the sound goes through the mixer of your system, which may resample it, and the volume of your system counts. What follows a track plays at the sample rate of the first one.
+- The default device of your system is in the list too.
+
+A shared device is a player of its own. To change one you have, `add` it again as shared, `remove` the other one, and start the player again.
+
 ## Good to know
 
 - Your password is only used to sign in, and is not kept. The sign-in is saved in your own account: in `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows and `~/Library/Application Support/jsmusicdb-player` on macOS.
-- **The device is the player's alone while it plays.** When another program uses it, the app says so. Choose another device for the sound of your system.
-- **The volume is always 100%.** Set it on the DAC or the amplifier. Turn that down before the first track.
+- **The device is the player's alone while it plays**, unless you [share it](#share-the-device). When another program uses it, the app says so. Choose another device for the sound of your system.
+- **The volume of the player is always 100%.** Set it on the DAC or the amplifier. Turn that down before the first track.
 - **The equalizer, the balance and ReplayGain** of the app do not work on the player: they would change the sound.
 - `./jsmusicdb-player devices` lists the audio devices.
 - `JSMUSICDB_PLAYER_CONFIG` names another settings file, for a player with another account.

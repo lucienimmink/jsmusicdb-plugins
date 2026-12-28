@@ -50,6 +50,7 @@ function wav(rate: number, frames: number, seed: number): Buffer {
 async function played(
   files: Record<string, Buffer>,
   tracks: Track[],
+  shared = false,
 ): Promise<Buffer> {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'player-test-'));
   const output = path.join(folder, 'out.pcm');
@@ -76,7 +77,7 @@ async function played(
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
-  const mpv = new MpvProcess('auto', [
+  const mpv = new MpvProcess({ device: 'auto', shared }, [
     '--ao=pcm',
     '--ao-pcm-waveheader=no',
     '--audio-format=s32',
@@ -166,3 +167,27 @@ test('so do the tracks of one file with a cue sheet', options, async () => {
     file.subarray(HEADER),
   );
 });
+
+test(
+  'shared, another sample rate does not open the device anew',
+  options,
+  async () => {
+    const files = {
+      '/1.wav': wav(48_000, 4 * 48_000, 5),
+      '/2.wav': wav(96_000, 4 * 96_000, 6),
+    };
+    const result = await played(
+      files,
+      Object.keys(files).map(file => track(file, file, { durationMs: 4000 })),
+      true,
+    );
+    // the pcm output starts its file anew when it is opened again
+    const first = files['/1.wav'].subarray(HEADER);
+    assert.ok(
+      result.subarray(0, first.length).equals(first),
+      'the first track',
+    );
+    const frames = result.length / FRAME;
+    assert.ok(Math.abs(frames - 8 * 48_000) < 100, `${frames} frames`);
+  },
+);
