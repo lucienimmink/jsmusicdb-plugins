@@ -4,9 +4,11 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
 ### Changed
 
-- **A shared device follows the ReplayGain preference of the app** that plays on it, also when you change it while the music plays. It needs node-mp3stream 8.9 and a JSMusicDB that passes it on, which is still to come. Until then ReplayGain stays on, as it was.
+- **A shared device follows the ReplayGain preference of the app** that plays on it, also when you change it while the music plays. It needs node-mp3stream 8.9 and JSMusicDB 5.9.3; with an older one ReplayGain stays on, as it was.
 
 ## [0.4.0] - 2026-12-28
 
@@ -46,7 +48,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.4.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.5.0...main
+[0.5.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.4.0...player@0.5.0
 [0.4.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.3.0...player@0.4.0
 [0.3.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.2.0...player@0.3.0
 [0.2.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.1.2...player@0.2.0
