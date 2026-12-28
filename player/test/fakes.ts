@@ -26,7 +26,10 @@ export class FakeMpv implements Mpv {
     reply?: (data: unknown) => void,
   ): Promise<unknown> {
     this.commands.push(args);
-    if (args[0] === 'playlist-clear') this.list.splice(1);
+    if (args[0] === 'playlist-clear') {
+      this.list.splice(1);
+      reply?.(null);
+    }
     if (args[1] === 'mpv-version') return this.version;
     if (args[1] === 'current-ao') {
       if (!this.output) throw new Error('mpv: property unavailable');

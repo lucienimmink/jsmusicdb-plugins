@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Changed
+
+- **A shared device follows the ReplayGain preference of the app** that plays on it, also when you change it while the music plays. It needs node-mp3stream 8.9 and a JSMusicDB that passes it on, which is still to come. Until then ReplayGain stays on, as it was.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

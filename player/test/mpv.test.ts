@@ -51,6 +51,7 @@ async function played(
   files: Record<string, Buffer>,
   tracks: Track[],
   shared = false,
+  sounds?: [boolean, boolean],
 ): Promise<Buffer> {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'player-test-'));
   const output = path.join(folder, 'out.pcm');
@@ -86,22 +87,32 @@ async function played(
   try {
     const order: (string | undefined)[] = [];
     await new Promise<void>((resolve, reject) => {
+      let changed = false;
       const player = new Player({
         mpv,
         startMs: 15_000,
-        replayGain: shared,
+        shared,
         library: {
           track: async id => tracks.find(track => track.id === id),
           mediaUrl: async file => `http://127.0.0.1:${port}${file}`,
         },
-        changed: ({ transport, trackId }) => {
+        changed: ({ transport, trackId, positionMs = 0 }) => {
+          if (sounds && !changed && positionMs > 1500) {
+            changed = true;
+            player.setSound({ replayGain: sounds[1] }).catch(reject);
+          }
           if (trackId && order.at(-1) !== trackId) order.push(trackId);
           if (transport === 'stopped') resolve();
           if (transport === 'error') reject(new Error('It broke off.'));
         },
       });
       const [first, ...next] = tracks.map(({ id }) => id);
-      player.load(first!, { next }).catch(reject);
+      player
+        .load(first!, {
+          next,
+          ...(sounds && { sound: { replayGain: sounds[0] } }),
+        })
+        .catch(reject);
     });
     assert.deepEqual(
       order,
@@ -231,3 +242,57 @@ test(
     assert.equal(at, result.length);
   },
 );
+
+for (const sounds of [
+  [true, false],
+  [false, true],
+] as [boolean, boolean][])
+  test(
+    `shared, ReplayGain goes ${sounds[1] ? 'on' : 'off'} halfway without a sample lost`,
+    options,
+    async () => {
+      const rate = 48_000;
+      const files = {
+        '/1.wav': wav(rate, 4 * rate + 1, 9),
+        '/2.wav': wav(rate, 4 * rate + 7, 10),
+      };
+      const gains = [-6, -12];
+      const result = await played(
+        files,
+        Object.keys(files).map((file, i) =>
+          track(file, file, {
+            album: file,
+            durationMs: 4000,
+            trackGain: gains[i]!,
+          }),
+        ),
+        true,
+        sounds,
+      );
+      const music = Object.values(files).map(file => file.subarray(HEADER));
+      assert.equal(
+        result.length,
+        music.reduce((sum, { length }) => sum + length, 0),
+        'every sample',
+      );
+      /** How far a second of a track is off with ReplayGain on or not. */
+      const off = (i: number, second: number, on: boolean) => {
+        const factor = on ? 10 ** (gains[i]! / 20) : 1;
+        const before = i ? music[0]!.length : 0;
+        let most = 0;
+        const from = second * rate * FRAME;
+        for (let at = from; at < from + rate * FRAME; at += 3)
+          most = Math.max(
+            most,
+            Math.abs(
+              result.readIntLE(before + at, 3) -
+                music[i]!.readIntLE(at, 3) * factor,
+            ),
+          );
+        return most;
+      };
+      assert.ok(off(0, 0, sounds[0]) < 4, 'the start as it was');
+      assert.ok(off(0, 3, sounds[1]) < 4, 'the end of the track changed');
+      assert.ok(off(1, 3, sounds[1]) < 4, 'and the next one, at its own gain');
+    },
+  );

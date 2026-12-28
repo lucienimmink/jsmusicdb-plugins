@@ -136,7 +136,7 @@ export class Receiver {
       if (command.type === 'load') this.#controlled = true;
       if (this.#controlled) await this.#carryOut(player, command);
       // after a restart the server still thinks it plays here
-      else if (command.type !== 'stop' && command.type !== 'next')
+      else if (!['stop', 'next', 'sound'].includes(command.type))
         throw new PlayerError('TAKEN_OVER', 'Nothing plays here any more.');
     } catch (thrown) {
       const { message } = thrown as Error;
@@ -167,7 +167,10 @@ export class Receiver {
           autoplay: command.autoplay ?? true,
           next: command.next,
           playlist: command.playlist,
+          sound: command.sound,
         });
+      case 'sound':
+        return player.setSound(command.sound);
       case 'next':
         return player.setUpcoming({
           next: command.next,

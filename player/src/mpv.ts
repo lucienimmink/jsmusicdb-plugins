@@ -40,8 +40,8 @@ export type Target = Pick<Output, 'device' | 'shared'>;
 
 /**
  * Nothing that touches the sound: no volume, no ReplayGain, no filters, and
- * straight to the device. Shared, the player gives each track its ReplayGain. `weak` keeps the device open from track to track,
- * and opens it anew for another sample rate. Shared, the system's mixer sets
+ * straight to the device. Shared, the player gives each track its ReplayGain.
+ * `weak` keeps the device open from track to track, and opens it anew for another sample rate. Shared, the system's mixer sets
  * the rate anyway: `yes` keeps it open then too, so there is never a gap.
  */
 export const mpvArguments = (

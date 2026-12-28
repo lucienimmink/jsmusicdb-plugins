@@ -114,10 +114,20 @@ export class Server {
   }
 
   /** The server as one device of this player sees it. */
-  output({ clientId, name }: Output): ReceiverServer {
+  output({ clientId, name, shared = false }: Output): ReceiverServer {
+    let sound = shared;
     return {
-      events: signal => this.#events(clientId, signal),
-      register: () => this.#register(clientId, name),
+      events: signal => {
+        // the server may be a newer one by now
+        sound = shared;
+        return this.#events(clientId, signal);
+      },
+      register: async () => {
+        // a server from before 8.9.0 refuses what it does not know
+        if (sound && (await this.#register(clientId, name, true))) return;
+        sound = false;
+        await this.#register(clientId, name);
+      },
       unregister: () => this.#unregister(clientId),
       report: report => this.#report(clientId, report),
     };
@@ -149,16 +159,33 @@ export class Server {
     throw new Error(`${what} (${response.status}).`);
   }
 
-  /** Lets the account's devices play here; again every 20 seconds, to stay. */
-  async #register(clientId: string, name: string): Promise<void> {
+  /**
+   * Lets the account's devices play here; again every 20 seconds, to stay.
+   * With `sound` the app may say how it sounds: false when the server refuses
+   * that.
+   */
+  async #register(
+    clientId: string,
+    name: string,
+    sound = false,
+  ): Promise<boolean> {
     const response = await this.#fetch(`/api/playback/clients/${clientId}`, {
       method: 'PUT',
-      body: JSON.stringify({ name, kind: 'computer' }),
+      body: JSON.stringify({
+        name,
+        kind: 'computer',
+        ...(sound && { sound }),
+      }),
     });
+    if (sound && response.status === 400) {
+      await response.body?.cancel();
+      return false;
+    }
     await this.#expect(
       response,
       'The server does not let this player be played on',
     );
+    return true;
   }
 
   async #unregister(clientId: string): Promise<void> {

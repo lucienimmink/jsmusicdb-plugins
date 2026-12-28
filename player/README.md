@@ -79,7 +79,7 @@ Choose the other device and give it a name. You need not sign in again. Start th
 By default the device is the player's alone while it plays. If you want to hear other programs too, answer `y` when `setup` or `add` asks whether to share it:
 
 - **Always gapless**, also between two tracks with another sample rate: the device stays open.
-- **With ReplayGain**, so that all your music is about as loud. An album or a playlist of one album keeps its own differences, with the album gain; other tracks have their track gain. A track without ReplayGain plays 11 dB softer, as in the app. This is always on, whatever the app has in its Preferences.
+- **With ReplayGain**, so that all your music is about as loud. An album or a playlist of one album keeps its own differences, with the album gain; other tracks have their track gain. A track without ReplayGain plays 11 dB softer, as in the app. The player follows the ReplayGain preference of the app that plays on it, also when you change it while the music plays. That needs a JSMusicDB and a node-mp3stream (8.9 or later) that pass it on; with older ones ReplayGain is always on.
 - **Not bit for bit**: the sound goes through the mixer of your system, which may resample it, and the volume of your system counts. What follows a track plays at the sample rate of the first one.
 - The default device of your system is in the list too.
 

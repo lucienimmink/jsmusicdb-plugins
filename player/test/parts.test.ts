@@ -250,3 +250,41 @@ test('signs in anew once for calls at the same time, and keeps its own address f
     server.close();
   }
 });
+
+test('says that the app may set the sound, on a shared device and to a server that knows it', async () => {
+  let knows = false;
+  const bodies: unknown[] = [];
+  const server = http.createServer(async (request, response) => {
+    if (request.method !== 'PUT') return response.end();
+    let text = '';
+    for await (const part of request) text += part;
+    const body = JSON.parse(text) as { sound?: boolean };
+    bodies.push(body.sound);
+    response.writeHead(body.sound && !knows ? 400 : 204).end();
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const { port } = server.address() as AddressInfo;
+    const api = new Server(
+      { server: `http://127.0.0.1:${port}`, jwt: 'j', refreshToken: 'r' },
+      async () => {},
+    );
+    const output = { name: 'Desk', device: 'auto', clientId: 'c' };
+    await api.output(output).register();
+    assert.deepEqual(bodies.splice(0), [undefined], 'a device of its own');
+
+    const shared = api.output({ ...output, shared: true });
+    await shared.register();
+    await shared.register();
+    assert.deepEqual(bodies.splice(0), [true, undefined, undefined]);
+
+    // the server was updated, which closed the connection
+    knows = true;
+    for await (const _ of shared.events(new AbortController().signal));
+    await shared.register();
+    assert.deepEqual(bodies.splice(0), [true]);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});

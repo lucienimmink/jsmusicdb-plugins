@@ -96,3 +96,14 @@ test('stops when the server signs it out', async () => {
   );
   await settle();
 });
+
+test('passes the sound on, and one for music that is gone is no problem', async () => {
+  const { receiver, reports } = make();
+  const sound = { replayGain: false };
+  await receiver.handle(command('sound', { sound }));
+  assert.equal(reports.at(-1)?.error, undefined);
+  await receiver.handle(command('load', { trackId: 'a', sound }));
+  await receiver.handle(command('sound', { sound: { replayGain: true } }));
+  assert.equal(reports.at(-1)?.requestId, 'sound');
+  assert.equal(reports.at(-1)?.error, undefined);
+});

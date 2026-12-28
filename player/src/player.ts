@@ -4,6 +4,7 @@ import {
   type HandoverPlaylist,
   type PlaybackState,
   PlayerError,
+  type Sound,
 } from './types.ts';
 
 /** Where the player gets its music. */
@@ -23,8 +24,8 @@ export interface PlayerOptions {
   aheadMs?: number;
   /** How long a track may take to start: the server waits 5 seconds. */
   startMs?: number;
-  /** Plays each track at its ReplayGain: no longer bit for bit. */
-  replayGain?: boolean;
+  /** The sound may be changed, as with ReplayGain: no longer bit for bit. */
+  shared?: boolean;
 }
 
 /** A track as mpv has it in its list. */
@@ -32,6 +33,10 @@ interface Entry {
   track: Track;
   /** Tries after it broke off, since it last played well. */
   retries: number;
+  /** What it plays at, in dB. */
+  gain: number;
+  /** Its gain changed while it played: the filter still has the fade. */
+  faded?: boolean;
 }
 
 interface Upcoming {
@@ -44,6 +49,8 @@ const START_MS = 4000;
 const PLAYED_WELL_MS = 5000;
 /** The gain for a track without ReplayGain, in dB: the same as in the app. */
 const UNTAGGED_GAIN = -11;
+/** This close to the end of a track, the next one stays with mpv as it is. */
+const KEEP_NEXT_MS = 5000;
 
 /**
  * Plays tracks through mpv, one after the other without a gap: mpv gets the
@@ -63,6 +70,8 @@ export class Player {
   #queueing = false;
   /** The album that plays as a whole, at its album gain. */
   #album: string | undefined;
+  /** As the app has it; one that doesn't say gets ReplayGain. */
+  #sound: Sound | undefined;
   /** The current track ended before the next one was there. */
   #over = false;
   #paused = false;
@@ -82,7 +91,7 @@ export class Player {
       log: () => {},
       aheadMs: AHEAD_MS,
       startMs: START_MS,
-      replayGain: false,
+      shared: false,
       ...options,
     };
     options.mpv.onevent = event => this.#onevent(event);
@@ -135,14 +144,20 @@ export class Player {
     {
       positionMs = 0,
       autoplay = true,
+      sound,
       ...upcoming
-    }: { positionMs?: number; autoplay?: boolean } & Upcoming = {},
+    }: {
+      positionMs?: number;
+      autoplay?: boolean;
+      sound?: Sound | undefined;
+    } & Upcoming = {},
   ): Promise<void> {
     this.#generation++;
     this.#over = false;
     const track = await this.#find(id);
     const url = await this.#options.library.mediaUrl(track.path);
     this.#album = await this.#wholeAlbum(track, upcoming);
+    this.#sound = sound;
     await this.#ensureMpv();
     this.#follow(id, upcoming);
     this.#deviceErrors = [];
@@ -176,13 +191,60 @@ export class Player {
     this.#generation++;
     this.#follow(current.track.id, upcoming);
     if (this.#upcoming[0] === before) return;
-    if (this.#nextId !== undefined) {
-      this.#entries.delete(this.#nextId);
-      this.#nextId = undefined;
-      // all but the current one
-      await this.#options.mpv.command(['playlist-clear']);
-    }
+    await this.#dropNext();
     this.#queueNext();
+  }
+
+  /** How the music sounds from now on, on a shared device. */
+  async setSound(sound: Sound | undefined): Promise<void> {
+    if (!this.#options.shared || !this.#current) return;
+    this.#sound = sound;
+    await this.#adjust();
+    const next =
+      this.#nextId === undefined ? undefined : this.#entries.get(this.#nextId);
+    if (!next || next.gain === this.#gain(next.track)) return;
+    const { durationMs = 0, positionMs = 0 } = this.state();
+    // too late to hand it over anew without a gap: it changes once it plays
+    if (durationMs - positionMs < KEEP_NEXT_MS) return;
+    await this.#dropNext();
+    this.#queueNext();
+  }
+
+  /** Fades the current track to the gain it should have by now. */
+  async #adjust(): Promise<void> {
+    const id = this.#currentId;
+    const entry = this.#current;
+    if (!entry) return;
+    const { gain: from } = entry;
+    const to = this.#gain(entry.track);
+    if (from === to) return;
+    entry.gain = to;
+    entry.faded = true;
+    await this.#filter(fade(from, to));
+    // mpv was at the next track already: that one got it
+    const now = this.#current;
+    if (now && this.#currentId !== id) await this.#filter(volume(now.gain));
+  }
+
+  /** For the file that plays only: the next one has its own. */
+  async #filter(filter: string): Promise<void> {
+    await this.#options.mpv.command([
+      'set_property',
+      'file-local-options/af',
+      filter,
+    ]);
+  }
+
+  /** Takes the next track back from mpv, unless it just started. */
+  async #dropNext(): Promise<void> {
+    const id = this.#nextId;
+    if (id === undefined) return;
+    // all but the current one
+    await this.#options.mpv.command(['playlist-clear'], () => {
+      if (this.#nextId !== id) return;
+      this.#entries.delete(id);
+      this.#nextId = undefined;
+    });
   }
 
   async play(): Promise<void> {
@@ -202,8 +264,14 @@ export class Player {
   }
 
   async seek(positionMs: number): Promise<void> {
-    const track = this.#current?.track;
-    if (!track) return;
+    const current = this.#current;
+    if (!current) return;
+    const { track } = current;
+    if (current.faded) {
+      // mpv makes its filters anew after this, and would fade again
+      current.faded = false;
+      await this.#filter(volume(current.gain));
+    }
     const seconds = (track.start ?? 0) + positionMs / 1000;
     await this.#options.mpv.command(['seek', seconds, 'absolute+exact']);
     this.#time = seconds;
@@ -264,7 +332,7 @@ export class Player {
     { next, playlist }: Upcoming,
   ): Promise<string | undefined> {
     const { album } = track;
-    if (!this.#options.replayGain || album === undefined) return undefined;
+    if (!this.#options.shared || album === undefined) return undefined;
     const ids = new Set(playlist?.trackIds ?? next);
     ids.delete(track.id);
     // the last one of an album stays as loud as the rest of it
@@ -277,7 +345,7 @@ export class Player {
 
   /** In dB, and never louder than the file, as in the app. */
   #gain({ album, albumGain, trackGain }: Track): number {
-    if (!this.#options.replayGain) return 0;
+    if (!this.#options.shared || this.#sound?.replayGain === false) return 0;
     const whole = album !== undefined && album === this.#album;
     return Math.min((whole ? albumGain : trackGain) || UNTAGGED_GAIN, 0);
   }
@@ -294,7 +362,7 @@ export class Player {
       ...(track.end !== undefined ? [`end=${cut(track.end)}`] : []),
       // a filter, not mpv's volume: that one also changes what is still in the
       // buffer of the track before
-      ...(gain ? [`af=lavfi=[volume=${gain.toFixed(2)}dB]`] : []),
+      ...(gain ? [`af=${volume(gain)}`] : []),
     ];
     return this.#options.mpv.command(
       [
@@ -318,7 +386,7 @@ export class Player {
         } else {
           this.#nextId = id;
         }
-        this.#entries.set(id, { track, retries: 0 });
+        this.#entries.set(id, { track, retries: 0, gain });
         if (mode === 'replace') this.#changed();
       },
     );
@@ -483,6 +551,10 @@ export class Player {
     this.#time = this.#current?.track.start ?? 0;
     this.#startedAt = this.#time;
     this.#changed();
+    // the sound changed when it was with mpv already
+    void this.#adjust().catch((error: Error) =>
+      this.#options.log(error.message),
+    );
   }
 
   #ended({ reason, file_error }: MpvEvent): void {
@@ -517,8 +589,8 @@ export class Player {
   #goOn(): void {
     const [next, ...upcoming] = this.#upcoming;
     if (next !== undefined) {
-      void this.load(next, { next: upcoming }).catch((error: Error) =>
-        this.#broken(error),
+      void this.load(next, { next: upcoming, sound: this.#sound }).catch(
+        (error: Error) => this.#broken(error),
       );
       return;
     }
@@ -566,6 +638,21 @@ export class Player {
  * microsecond later, less than half a sample, it cannot.
  */
 const cut = (seconds: number) => (seconds + 1e-6).toFixed(9);
+
+/** mpv's filter for a gain in dB; none for 0. */
+const volume = (gain: number) =>
+  gain ? `lavfi=[volume=${gain.toFixed(2)}dB]` : '';
+
+/**
+ * From one gain to another in 50 ms, as a jump gives a click. `t` goes on from
+ * wherever the track is: ld(0) keeps where the fade began. It is no number yet
+ * when mpv makes the filter. In small blocks, as the volume is the same within
+ * one.
+ */
+const fade = (from: number, to: number) => {
+  const dB = `${from.toFixed(2)}+(${(to - from).toFixed(2)})*if(ld(1),clip((t-ld(0))/0.05,0,1),0)`;
+  return `lavfi=[asetnsamples=n=64:p=0,volume='st(0,if(ld(1),ld(0),t));st(1,not(isnan(t)));pow(10,(${dB})/20)':eval=frame]`;
+};
 
 /** ALSA says "Device or resource busy", Windows AUDCLNT_E_DEVICE_IN_USE. */
 function deviceMessage(errors: string): string {

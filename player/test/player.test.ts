@@ -260,7 +260,7 @@ const album = (id: string, trackGain: number) =>
 
 test('with ReplayGain, an album plays at its album gain to the last track', async () => {
   const { mpv, player } = makeWith(
-    { replayGain: true },
+    { shared: true },
     album('a', -5),
     album('b', -9),
   );
@@ -279,7 +279,7 @@ test('with ReplayGain, an album plays at its album gain to the last track', asyn
 
 test('with ReplayGain, other tracks play at their own, never louder', async () => {
   const { mpv, player } = makeWith(
-    { replayGain: true },
+    { shared: true },
     album('a', -5),
     track('b', { album: 'y', trackGain: 3 }),
     track('c', { album: 'z' }),
@@ -298,5 +298,65 @@ test('with ReplayGain, other tracks play at their own, never louder', async () =
 test('without it, a track is left as it is', async () => {
   const { mpv, player } = make(album('a', -5));
   await player.load('a');
+  assert.equal(mpv.list[0]?.options, '');
+});
+
+test('follows the ReplayGain of the app, also while it plays', async () => {
+  const { mpv, player } = makeWith(
+    { shared: true },
+    album('a', -5),
+    track('b', { album: 'y', trackGain: -3 }),
+    track('c', { album: 'z' }),
+  );
+  const filters = () =>
+    mpv.commands
+      .filter(([, name]) => name === 'file-local-options/af')
+      .map(([, , value]) => String(value));
+  const options = () => mpv.list.map(({ options }) => options);
+  await player.load('a', { next: ['b', 'c'], sound: { replayGain: false } });
+  mpv.at(150);
+  await settle();
+  assert.deepEqual(options(), ['', '']);
+
+  await player.setSound({ replayGain: true });
+  await settle();
+  assert.match(filters().at(-1)!, /pow\(10,\(0\.00\+\(-5\.00\)/);
+  assert.deepEqual(options(), ['', gain('-3.00')], 'the next one has it too');
+  await player.setSound({ replayGain: true });
+  assert.equal(filters().length, 1, 'the same again changes nothing');
+
+  // a seek does not fade again
+  await player.seek(197_000);
+  assert.equal(filters().at(-1), 'lavfi=[volume=-5.00dB]');
+  mpv.at(197);
+
+  // too late for the next one: it changes once it plays
+  await player.setSound({ replayGain: false });
+  await settle();
+  assert.deepEqual(options(), ['', gain('-3.00')]);
+  mpv.end();
+  await settle();
+  assert.match(filters().at(-1)!, /pow\(10,\(-3\.00\+\(3\.00\)/);
+
+  // an app that does not say it
+  await player.load('c');
+  assert.deepEqual(options(), [gain('-11.00')]);
+});
+
+test('keeps the sound when the next track comes late', async () => {
+  const { mpv, player } = makeWith({ shared: true });
+  await player.load('a', { next: ['b'], sound: { replayGain: false } });
+  mpv.end();
+  await settle();
+  assert.equal(player.state().trackId, 'b');
+  assert.equal(mpv.list[0]?.options, '');
+});
+
+test('a device of its own is never touched', async () => {
+  const { mpv, player } = make(album('a', -5));
+  await player.load('a', { sound: { replayGain: true } });
+  const { length } = mpv.commands;
+  await player.setSound({ replayGain: true });
+  assert.equal(mpv.commands.length, length);
   assert.equal(mpv.list[0]?.options, '');
 });
