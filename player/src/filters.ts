@@ -103,7 +103,11 @@ const sides = (balance: number) => {
   return [balance > 0 ? far : 1, balance < 0 ? far : 1] as const;
 };
 
-/** Mono goes to both sides, as mpv does it; more channels become two. */
+/**
+ * Mono goes to both sides, as mpv does it; more channels become two. That is
+ * aformat's work: aeval loses the end of a track in mpv 0.37 when it has to
+ * give another number of channels than `same`.
+ */
 const balanced = (from: number, to: number) => {
   if (!from && !to) return '';
   const [left, right] = sides(to).map((end, i) => {
@@ -113,9 +117,7 @@ const balanced = (from: number, to: number) => {
       : `(${start.toFixed(6)}+(${(end - start).toFixed(6)})*ld(2))`;
   });
   const fade = from === to ? '' : FADE;
-  const mono = 'eq(nb_in_channels,1)';
-  const level = `if(${mono},${Math.SQRT1_2.toFixed(6)},1)`;
-  return `@balance:lavfi=[aformat=channel_layouts=mono|stereo,aeval='${fade}val(0)*${level}*${left}|${fade}val(if(${mono},0,1))*${level}*${right}':c=stereo]`;
+  return `@balance:lavfi=[aformat=channel_layouts=stereo,aeval='${fade}val(0)*${left}|${fade}val(1)*${right}':c=same]`;
 };
 
 /** A frequency from half the sample rate on is an error to the filters. */

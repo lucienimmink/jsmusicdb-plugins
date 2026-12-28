@@ -556,6 +556,36 @@ test(
   },
 );
 
+test(
+  'shared, a mono track with a balance is as loud on the near side, to its end',
+  options,
+  async () => {
+    const rate = 48_000;
+    const [plain, balanced] = await Promise.all(
+      [0, -0.5].map(balance =>
+        played(
+          {
+            '/1.wav': tones(rate, 3, 440, [0.5]),
+            '/2.wav': tones(rate, 3, 440, [0.5, 0.5]),
+          },
+          // stereo first: what is written stays stereo
+          ['/2.wav', '/1.wav'].map(file =>
+            track(file, file, { durationMs: 3000 }),
+          ),
+          true,
+          [{ replayGain: false, ...(balance && { balance }) }],
+        ),
+      ),
+    );
+    assert.equal(balanced!.length, 6 * rate * FRAME);
+    const near = peak(plain!, rate, 4, 0);
+    assert.ok(Math.abs(peak(balanced!, rate, 4, 0) - near) < 0.001);
+    assert.ok(
+      Math.abs(peak(balanced!, rate, 4, 1) - near * Math.SQRT1_2) < 0.001,
+    );
+  },
+);
+
 test('starts again with another device, and goes on', options, async () => {
   const mpv = new MpvProcess({ device: 'auto' }, ['--ao=null']);
   let stopped = 0;
