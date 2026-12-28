@@ -76,13 +76,13 @@ Choose the other device and give it a name. Each device is in the list once, als
 
 ## Share the device
 
-By default the device is **exclusive**: the player's alone while it plays. If you want to hear other programs too, make it **shared**, with the switch next to the device under **Play on** in JSMusicDB. Music that plays goes on after a short silence, and the player remembers it. The switch needs node-mp3stream 8.10 and a JSMusicDB later than 5.9.3.
+By default the device is **exclusive**: the player's alone while it plays. If you want to hear other programs too, make it **shared**, with the switch next to the device under **Play on** in JSMusicDB. Music that plays goes on after a short silence, and the player remembers it. The switch needs node-mp3stream 8.10 and JSMusicDB 5.10, or later.
 
 Shared, the music plays:
 
 - **Always gapless**, also between two tracks with another sample rate: the device stays open.
 - **With ReplayGain**, so that all your music is about as loud. An album or a playlist of one album keeps its own differences, with the album gain; other tracks have their track gain. A track without ReplayGain plays 11 dB softer, as in the app. The player follows the ReplayGain preference of the app that plays on it, also when you change it while the music plays. That needs node-mp3stream 8.9 and JSMusicDB 5.9.3, or later; with older ones ReplayGain is always on.
-- **With the equalizer and the balance** of the app, when you turn on **Use on** with the name of the device there, in **Preferences › Playback** while the music plays on it. That needs node-mp3stream 8.10 and a JSMusicDB later than 5.9.3. With the balance, surround music plays in stereo.
+- **With the equalizer and the balance** of the app, when you turn on **Use on** with the name of the device there, in **Preferences › Playback** while the music plays on it. That needs node-mp3stream 8.10 and JSMusicDB 5.10, or later. With the balance, surround music plays in stereo.
 - **Not bit for bit**: the sound goes through the mixer of your system, which may resample it, and the volume of your system counts. What follows a track plays at the sample rate of the first one.
 
 On Linux, the system can hold on to a device for some seconds after it was shared. The player waits up to 8 seconds for it. When the device stays in use, by the sound of another program for instance, the player goes back to shared and the app says why.
