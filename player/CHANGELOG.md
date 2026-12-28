@@ -1,0 +1,53 @@
+# Changelog of the player
+
+What changed for those who use [the player](https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/player), in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). JSMusicDB itself has [its own](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/CHANGELOG.md).
+
+## [Unreleased]
+
+### Added
+
+- This changelog, also in the download.
+
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- **The player updates itself.** It looks for a new version when it starts and every six hours, checks it and puts it in the place of the old one. The new version starts once nothing plays. An older player you replace by hand once more.
+- **`update`** gets the newest version at once, while the player does not run. `update off` stops the player from doing it by itself, and `update on` undoes that.
+
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- **ReplayGain on a shared device**, so that all your music is about as loud: the album gain for an album, the track gain for other tracks. Your music plays softer there than before. A device that is the player's alone still gets every bit as it is.
+
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- **Share the device with other programs**: `setup` and `add` ask for it. The sound goes through the mixer of your system then, and is always gapless, also between two tracks with another sample rate.
+- `devices` lists the devices to share too.
+
+## [0.1.2] - 2026-12-26
+
+### Removed
+
+- **No download for macOS any more**: it could not be built reliably. The player still runs there from its source. Nothing else changed; 0.1.1 was never released.
+
+## [0.1.0] - 2026-12-26
+
+The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry Pi.
+
+### Added
+
+- **Plays JSMusicDB on a DAC**, with the app as its remote control, under _Play on_: gapless, at the file's own sample rate, and without a change to the sound.
+- **Goes on by itself**: it has the playlist, so the phone can go to sleep.
+- **More than one DAC**, each with a name of its own: `add` and `remove`.
+- **Starts with the computer**: `autostart`.
+
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.4.0...main
+[0.4.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.3.0...player@0.4.0
+[0.3.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.2.0...player@0.3.0
+[0.2.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.1.2...player@0.2.0
+[0.1.2]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.1.0...player@0.1.2
+[0.1.0]: https://github.com/lucienimmink/jsmusicdb-plugins/releases/tag/player@0.1.0

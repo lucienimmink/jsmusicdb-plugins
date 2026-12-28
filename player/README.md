@@ -53,6 +53,8 @@ On Linux it is a service of systemd. On a computer without a screen, let it star
 
 ## Updates
 
+[CHANGELOG.md](CHANGELOG.md) says what is new in each version.
+
 The player looks for a new version when it starts, and every six hours after that. It downloads it, checks that it is whole and that it runs, and puts it in the place of the old one. Your settings stay. The new version starts once nothing has played for half a minute; paused music counts as playing. On Windows it does so in a new, minimised window.
 
 ```sh
@@ -109,4 +111,4 @@ With mpv installed, the tests also play noise through it and compare every bit o
 
 The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/update.ts` gets a new version, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
-`pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/package.json`, push that, and then push the tag `player@` with that version.
+`pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/package.json`, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.

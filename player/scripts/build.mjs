@@ -79,6 +79,10 @@ run(process.execPath, ['--build-sea', config]);
 // macOS starts nothing without a signature; this one names nobody
 if (mac) run('codesign', ['--force', '--sign', '-', program]);
 
+await copyFile(
+  path.join(player, 'CHANGELOG.md'),
+  path.join(folder, 'CHANGELOG.md'),
+);
 await copyFile(path.join(root, 'LICENSE'), path.join(folder, 'LICENSE.txt'));
 await download(
   `https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`,
