@@ -123,3 +123,8 @@ jobs:
           release "$TAG" "$title"
           release player 'The player to download'
           gh release edit player --notes "The newest version, ${TAG#player@}. $notes" --latest=false
+          # its tag goes along, for the source next to the downloads; those are
+          # there by now, so a refusal (see above) does not fail the release
+          gh api --silent -X PATCH "repos/$GH_REPO/git/refs/tags/player" \
+            -f sha="$GITHUB_SHA" -F force=true ||
+            echo "::warning::The tag player could not be moved to $GITHUB_SHA."
