@@ -7,3 +7,5 @@ Licence: [LGPL 3](https://www.gnu.org/licenses/lgpl-3.0.html), also for the icon
 The icon of Play on was drawn for this skin, as that of Breeze looks like a computer. The filled heart is the theme's open one, filled. Same licence.
 
 The licence is in icons-license.txt.
+
+The icon of a DAC was drawn for this skin, in the style of the theme: it has none of its own. Same licence.

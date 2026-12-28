@@ -9,3 +9,5 @@ Apple's own SF Symbols are not here: their licence is for apps on Apple's system
 The icon of Play on was drawn for this skin, as that of Framework7 looks like a computer. Same licence.
 
 The licence is in icons-license.txt.
+
+The icon of a DAC was drawn for this skin, in the style of the theme: it has none of its own. Same licence.
