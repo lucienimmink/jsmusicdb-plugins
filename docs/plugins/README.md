@@ -15,9 +15,9 @@ that kept an id sees a new one; the
 [webhook scrobbler](../../plugins/webhook-scrobbler/README.md#track-ids) shows
 how to convert one.
 
-| Plugin                                    | What it does                                                                           | Status                           |
-| ----------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------- |
-| [Manual scrobbling](manual-scrobbling.md) | Saves Last.fm scrobbles on the device and sends them when you choose.                  | Removed from the app after 4.5.1 |
-| [Listening history](history.md)           | What you listened to last week, last month or last year, from Last.fm or ListenBrainz. | Built into the app               |
-| [Lyrics](lyrics.md)                       | The lyrics of the playing track over the album art, karaoke style when timed.          | Idea                             |
-| [Biography](biography.md)                 | A button on the artist and album pages that opens their biography in a dialog.         | Idea                             |
+| Plugin                                    | What it does                                                                           | Status                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------- |
+| [Manual scrobbling](manual-scrobbling.md) | Saves Last.fm scrobbles on the device and sends them when you choose.                  | Removed from the app in 4.6 |
+| [Listening history](history.md)           | What you listened to last week, last month or last year, from Last.fm or ListenBrainz. | Built into the app          |
+| [Lyrics](lyrics.md)                       | The lyrics of the playing track over the album art, karaoke style when timed.          | Idea                        |
+| [Biography](biography.md)                 | A button on the artist and album pages that opens their biography in a dialog.         | Idea                        |

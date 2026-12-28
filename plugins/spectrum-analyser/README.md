@@ -37,7 +37,7 @@ second and then fall.
   </tr>
 </table>
 
-Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
+Needs JSMusicDB 4.16, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer. Until then the bars and the LEDs were part of the
 app.
 

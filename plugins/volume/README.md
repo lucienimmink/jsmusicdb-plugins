@@ -3,7 +3,7 @@
 A volume slider with a mute button on Now playing: for this device, and for
 the TV or speaker the music plays on, if that allows it.
 
-Needs JSMusicDB 5.6, the first that lets a plugin set the volume.
+Needs JSMusicDB 5.9, the first that lets a plugin set the volume.
 
 <table>
   <tr>

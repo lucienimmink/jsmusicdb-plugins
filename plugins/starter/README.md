@@ -4,7 +4,7 @@ The parts of a plugin in one example, to copy from. It only adds to the app:
 it changes nothing the app already does, and turned off it leaves no trace but
 what it stored.
 
-Needs JSMusicDB 4.12 or newer.
+Needs JSMusicDB 4.16 or newer.
 
 <table>
   <tr>

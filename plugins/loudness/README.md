@@ -4,7 +4,7 @@ A Now playing button that turns a loudness curve on and off: more bass and
 treble, as the loudness button on an amplifier, for listening quietly. An
 example of the equalizer API, `host.equalizer`.
 
-Needs JSMusicDB 4.9, the first with the equalizer.
+Needs JSMusicDB 4.10, the first with the equalizer.
 
 <table>
   <tr>

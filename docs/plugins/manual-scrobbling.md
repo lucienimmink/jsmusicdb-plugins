@@ -3,7 +3,7 @@
 **Status:** built as a plugin, in the
 [jsmusicdb-plugins](https://github.com/lucienimmink/jsmusicdb-plugins)
 repository, on the plugin host of 4.7, which added what it needs (see the
-end of this page). Removed from the app itself after 4.5.1.
+end of this page). Removed from the app itself in 4.6.
 
 This page describes what the built-in feature did, so it can be rebuilt as a
 plugin on the [plugin host](../JSMusicDB/PLUGINS.md). The plugin does

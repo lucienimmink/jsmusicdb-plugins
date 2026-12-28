@@ -29,7 +29,7 @@ one for your system is missing, JSMusicDB says so in a toast and has its own
 look, until the skin is there.
 
 Turn the plugin on, then choose _System_ in Preferences › Appearance. It needs
-JSMusicDB 5.6 or later.
+JSMusicDB 5.9 or later.
 
 ## Settings
 

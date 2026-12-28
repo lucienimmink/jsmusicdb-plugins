@@ -61,7 +61,7 @@ lost.
 
 ## The old list
 
-JSMusicDB kept held-back Last.fm scrobbles itself until 4.5.1, and never
+JSMusicDB kept held-back Last.fm scrobbles itself until 4.6, and never
 sent them. The plugin takes that list over the first time it runs, for
 Last.fm, and the app removes it.
 

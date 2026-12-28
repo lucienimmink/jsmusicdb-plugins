@@ -56,7 +56,7 @@ your collection, or left out with _Only your collection_.
 
 _Source_ only shows when both accounts are linked.
 
-Until JSMusicDB 4.12 listening history was part of the app. What you had set
+Until JSMusicDB 4.16 listening history was part of the app. What you had set
 there moves to the plugin, and old addresses such as `/history/month` open it.
 
 ## Cache

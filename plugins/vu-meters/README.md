@@ -27,7 +27,7 @@ Both take 300 ms to follow a change, as a VU meter should.
   </tr>
 </table>
 
-Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
+Needs JSMusicDB 4.16, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 
 ## How to use it

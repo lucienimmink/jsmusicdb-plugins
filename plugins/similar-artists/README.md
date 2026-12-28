@@ -4,7 +4,7 @@ A button on the artist page that opens a dialog with the artists Last.fm
 finds similar, as far as they are in your collection. Each one links to its
 artist page, with the number of albums you have of it.
 
-Needs JSMusicDB 4.12 or newer.
+Needs JSMusicDB 4.16 or newer.
 
 <table>
   <tr>

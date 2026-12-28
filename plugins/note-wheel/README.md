@@ -23,7 +23,7 @@ music that is tuned a quarter tone off lights up the wrong notes.
   </tr>
 </table>
 
-Needs JSMusicDB 4.15, the first with visualizers as plugins, and a server whose
+Needs JSMusicDB 4.16, the first with visualizers as plugins, and a server whose
 API spec is 6.4 or newer.
 
 ## How to use it

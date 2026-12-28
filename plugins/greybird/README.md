@@ -23,7 +23,7 @@ The chosen row, the scroll bars, the loading indicator, the motion and the place
 </table>
 
 Turn the plugin on, then choose the skin in Preferences › Appearance, where
-_Default_ is the app's own look. It needs JSMusicDB 5.6 or later.
+_Default_ is the app's own look. It needs JSMusicDB 5.9 or later.
 
 It is only CSS: `skin.css` gives the app's custom properties other values, for
 light and dark at once. See
