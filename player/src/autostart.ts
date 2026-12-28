@@ -101,6 +101,26 @@ const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 export const windowsCommand = (command: string[]): string =>
   `cmd /c start "${NAME}" /min ${command.map(part => `"${part}"`).join(' ')}`;
 
+/** Starts the player in a window that stays when this one is gone. */
+const startWindow = (line: string) =>
+  spawn('cmd', [line.slice('cmd '.length)], {
+    windowsVerbatimArguments: true,
+    detached: true,
+    stdio: 'ignore',
+  }).unref();
+
+/** Starts the program anew, in the place of this one. */
+export function restart(): never {
+  const [program, ...args] = launcher();
+  if (process.platform === 'win32') {
+    startWindow(windowsCommand([program!, ...args]));
+    process.exit();
+  }
+  // the same process: a terminal and systemd see it go on
+  process.execve!(program!, [program!, ...args], process.env);
+  throw new Error('unreachable');
+}
+
 async function save(file: string, text: string): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, text);
@@ -113,11 +133,7 @@ export async function autostart(): Promise<string> {
     const line = windowsCommand(command);
     // prettier-ignore
     await run('reg', ['add', RUN_KEY, '/v', NAME, '/t', 'REG_SZ', '/d', line, '/f']);
-    spawn('cmd', [line.slice('cmd '.length)], {
-      windowsVerbatimArguments: true,
-      detached: true,
-      stdio: 'ignore',
-    }).unref();
+    startWindow(line);
     return 'The player runs now, in a window of its own, and starts when you sign in to Windows.';
   }
   if (process.platform === 'darwin') {

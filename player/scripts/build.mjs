@@ -139,6 +139,7 @@ Turn your amplifier down before the first track: the volume is always 100%.
 
 In a terminal in this folder:
   ${start} autostart   starts it with the computer
+  ${start} update      gets the newest version; it also does so by itself
   ${start} --help      says what else it can do
 
 https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/player

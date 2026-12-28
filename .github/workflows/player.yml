@@ -109,6 +109,8 @@ jobs:
       - name: Release
         run: |
           (cd files && sha256sum -- * > SHA256SUMS.txt)
+          # what a player that updates itself reads (src/update.ts)
+          node player/scripts/manifest.mjs files "${TAG#player@}"
           page="$GITHUB_SERVER_URL/$GH_REPO/tree/main/player"
           notes="Plays JSMusicDB on a DAC. [How to start it]($page)"
           title="Player ${TAG#player@}"

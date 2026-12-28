@@ -8,7 +8,7 @@ import { configPath } from './config.ts';
  * One player for each settings file: two with the same name in the app would
  * both do what it asks. Returns what lets another one start.
  */
-export async function lock(file = configPath()): Promise<() => void> {
+export async function lock(file = configPath()): Promise<() => Promise<void>> {
   // a socket and not a file with a process id: it is gone with the player
   const address =
     process.platform === 'win32'
@@ -26,7 +26,7 @@ export async function lock(file = configPath()): Promise<() => void> {
     server.listen(address, resolve);
   });
   server.unref();
-  return () => server.close();
+  return () => new Promise(resolve => server.close(() => resolve()));
 }
 
 const answers = (address: string) =>

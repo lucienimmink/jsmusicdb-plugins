@@ -22,6 +22,8 @@ export interface Account {
 export interface Config extends Account {
   /** Each is a player of its own in the app. */
   outputs: Output[];
+  /** False when the program is not to update itself. */
+  autoUpdate?: boolean;
 }
 
 export function configPath(

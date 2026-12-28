@@ -7,6 +7,7 @@ It is not a plugin you upload: a plugin runs in the browser, which cannot play s
 - **Gapless**: the next track is ready before the current one ends, also for an album in one file with a cue sheet.
 - **At the file's own sample rate**: the device switches with the music. No mixer, no resampling, no volume control and no ReplayGain in between, unless you [share the device](#share-the-device).
 - **Goes on by itself**: it has the playlist, so the phone can go to sleep.
+- **Keeps itself up to date**: a new version starts once nothing plays.
 
 Between two tracks with another sample rate the device switches, which takes a moment of silence. [Share the device](#share-the-device) if you would rather have no silence there either.
 
@@ -50,6 +51,17 @@ It starts at once, and each time you sign in. `autostart off` undoes that. On Wi
 
 On Linux it is a service of systemd. On a computer without a screen, let it start without signing in: `loginctl enable-linger`.
 
+## Updates
+
+The player looks for a new version when it starts, and every six hours after that. It downloads it, checks that it is whole and that it runs, and puts it in the place of the old one. Your settings stay. The new version starts once nothing has played for half a minute; paused music counts as playing. On Windows it does so in a new, minimised window.
+
+```sh
+./jsmusicdb-player update       # now, while the player does not run
+./jsmusicdb-player update off   # no longer by itself; `update on` undoes that
+```
+
+The folder of the player has to be one that you can write to. On Linux, mpv is updated by your system, not by the player. The player updates itself from version 0.4.0 on: an older one you replace by hand once more.
+
 ## More than one DAC
 
 ```sh
@@ -91,8 +103,10 @@ pnpm check:player
 node player/src/main.ts
 ```
 
+A player that runs from its source does not update itself.
+
 With mpv installed, the tests also play noise through it and compare every bit of what comes out; GitHub does so on Linux and Windows.
 
-The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
+The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/update.ts` gets a new version, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
 `pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/package.json`, push that, and then push the tag `player@` with that version.

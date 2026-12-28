@@ -1,8 +1,15 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
 import manifest from '../package.json' with { type: 'json' };
-import { autostart, autostartOff } from './autostart.ts';
-import { type Config, type Output, readConfig, saveTokens } from './config.ts';
+import path from 'node:path';
+import { autostart, autostartOff, restart } from './autostart.ts';
+import {
+  type Config,
+  type Output,
+  readConfig,
+  saveTokens,
+  writeConfig,
+} from './config.ts';
 import { ServerLibrary } from './library.ts';
 import { lock } from './lock.ts';
 import { listDevices, MpvProcess } from './mpv.ts';
@@ -10,7 +17,8 @@ import { Player } from './player.ts';
 import { Receiver } from './receiver.ts';
 import { Server } from './server.ts';
 import { add, NOT_SET_UP, remove, setup } from './setup.ts';
-import { isProgram } from './system.ts';
+import { isProgram, launcher } from './system.ts';
+import { autoUpdate, cleanUp, findUpdate, install } from './update.ts';
 
 const USAGE = `Usage: jsmusicdb-player [command]
 
@@ -21,6 +29,8 @@ const USAGE = `Usage: jsmusicdb-player [command]
   devices         List the audio devices
   autostart       Start now, and each time you sign in to this computer
   autostart off   No longer do that
+  update          Get the newest version now
+  update off      No longer update by itself; "update on" undoes that
   --version       Which version this is`;
 
 const log = (message: string) =>
@@ -39,9 +49,45 @@ async function settings(): Promise<Config> {
   return config;
 }
 
+/** Installs a newer version when there is one, and says which. */
+async function update(signal?: AbortSignal): Promise<string | undefined> {
+  const [program] = launcher();
+  const folder = path.dirname(program!);
+  await cleanUp(folder);
+  const release = await findUpdate(manifest.version, signal);
+  if (release) await install(release, folder, path.basename(program!), signal);
+  return release?.version;
+}
+
+async function updateNow(): Promise<string> {
+  if (!isProgram)
+    return 'This player runs from its source: update that with git pull.';
+  const unlock = await lock().catch((error: Error) => {
+    throw new Error(
+      `${error.message} It updates by itself once nothing plays. To do it now, stop it first.`,
+    );
+  });
+  try {
+    const version = await update();
+    return version
+      ? `Updated to version ${version}.`
+      : `Version ${manifest.version} is the newest.`;
+  } finally {
+    await unlock();
+  }
+}
+
+async function setAutoUpdate(on: boolean): Promise<string> {
+  const config = await readConfig();
+  if (!config) throw new Error(NOT_SET_UP);
+  const { autoUpdate: _, ...rest } = config;
+  await writeConfig(on ? rest : { ...rest, autoUpdate: false });
+  return `The player ${on ? 'updates itself' : 'no longer updates itself'}. If it runs, start it again.`;
+}
+
 async function run(): Promise<void> {
   const config = await settings();
-  await lock();
+  const unlock = await lock();
   const { outputs } = config;
   const server = new Server(config, account => saveTokens(account));
   const library = new ServerLibrary(server);
@@ -49,6 +95,7 @@ async function run(): Promise<void> {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
     process.once(signal, () => stop.abort());
   void library.refresh().catch(() => undefined);
+  const players: Player[] = [];
 
   const play = async (output: Output, first: boolean) => {
     const say = (message: string) =>
@@ -63,15 +110,15 @@ async function run(): Promise<void> {
           void library.refresh().catch((error: Error) => log(error.message)),
       }),
     });
-    receiver.attach(
-      new Player({
-        mpv,
-        library,
-        log: say,
-        replayGain: output.shared ?? false,
-        changed: state => receiver.changed(state),
-      }),
-    );
+    const player = new Player({
+      mpv,
+      library,
+      log: say,
+      replayGain: output.shared ?? false,
+      changed: state => receiver.changed(state),
+    });
+    players.push(player);
+    receiver.attach(player);
     log(
       `${output.name} on ${output.device}${output.shared ? ' (shared)' : ''}, for ${config.server}`,
     );
@@ -83,10 +130,26 @@ async function run(): Promise<void> {
       await mpv.close();
     }
   };
+  let updated = false;
+  if (isProgram && config.autoUpdate !== false)
+    void autoUpdate(stop.signal, {
+      update: () => update(stop.signal),
+      busy: () => players.some(({ loaded }) => loaded),
+      log,
+    }).then(ready => {
+      updated = ready;
+      if (ready) stop.abort();
+    });
+  else if (isProgram) void cleanUp(path.dirname(launcher()[0]!));
   const ends = await Promise.allSettled(
     outputs.map((output, i) => play(output, i === 0)),
   );
   for (const end of ends) if (end.status === 'rejected') throw end.reason;
+  if (updated) {
+    log('Starting the new version.');
+    await unlock();
+    restart();
+  }
 }
 
 try {
@@ -109,6 +172,13 @@ try {
         await settings();
         console.log(await autostart());
       }
+      break;
+    case 'update':
+      console.log(
+        process.argv[3] === 'on' || process.argv[3] === 'off'
+          ? await setAutoUpdate(process.argv[3] === 'on')
+          : await updateNow(),
+      );
       break;
     case '--version':
       console.log(manifest.version);
