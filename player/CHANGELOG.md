@@ -4,16 +4,13 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
-### Added
-
-- This changelog, also in the download.
-
 ## [0.4.0] - 2026-12-28
 
 ### Added
 
 - **The player updates itself.** It looks for a new version when it starts and every six hours, checks it and puts it in the place of the old one. The new version starts once nothing plays. An older player you replace by hand once more.
 - **`update`** gets the newest version at once, while the player does not run. `update off` stops the player from doing it by itself, and `update on` undoes that.
+- This changelog, also in the download.
 
 ## [0.3.0] - 2026-12-28
 

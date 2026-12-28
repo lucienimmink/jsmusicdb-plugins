@@ -155,7 +155,7 @@ export async function install(
     await replaceFiles(fresh, folder, path.join(work, 'old'), program);
   } finally {
     // Windows keeps the program that runs: that one goes with the next start
-    await remove(work);
+    await removeOnce(work);
   }
 }
 
@@ -164,14 +164,20 @@ const exists = (file: string) =>
     () => true,
     () => false,
   );
-const remove = (folder: string) =>
-  // the old program may need a moment to stop
-  rm(folder, {
-    recursive: true,
-    force: true,
-    maxRetries: 5,
-    retryDelay: 200,
-  }).catch(() => undefined);
+/** False when something in it is still in use. */
+const removeOnce = (folder: string) =>
+  rm(folder, { recursive: true, force: true }).then(
+    () => true,
+    () => false,
+  );
+/**
+ * The old program may need a moment to stop. Not with `maxRetries`: Node.js
+ * tries again for each folder in the folder, which takes minutes.
+ */
+async function remove(folder: string): Promise<void> {
+  for (let tries = 1; !(await removeOnce(folder)) && tries < 6; tries++)
+    await new Promise(resolve => setTimeout(resolve, tries * 200));
+}
 
 /**
  * Moves every file in `from` to the same place in `to`, and what was there to
