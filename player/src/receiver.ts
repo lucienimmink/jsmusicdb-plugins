@@ -1,3 +1,4 @@
+import { isSound } from './filters.ts';
 import type { Player } from './player.ts';
 import type { SignedOutError } from './server.ts';
 import type { ServerEvent } from './sse.ts';
@@ -131,8 +132,11 @@ export class Receiver {
 
   async #run(command: Command): Promise<void> {
     const player = this.#player!;
+    const { sound } = command;
     let error: Report['error'];
     try {
+      if (sound && !isSound(sound))
+        throw new PlayerError('INTERNAL_ERROR', 'The sound is out of range.');
       if (command.type === 'load') this.#controlled = true;
       if (this.#controlled) await this.#carryOut(player, command);
       // after a restart the server still thinks it plays here

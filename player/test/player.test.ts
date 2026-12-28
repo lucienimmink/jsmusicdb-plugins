@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { Band, Sound } from '../src/filters.ts';
 import { Player, type PlayerOptions } from '../src/player.ts';
 import type { PlaybackState } from '../src/types.ts';
 import { FakeLibrary, FakeMpv, settle, track } from './fakes.ts';
@@ -254,7 +255,9 @@ test('hears of a device in use also when mpv says it late', async () => {
   await assert.rejects(loading, { message: /in use/ });
 });
 
-const gain = (dB: string) => `af=lavfi=[volume=${dB}dB]`;
+const volume = (dB: string) =>
+  `@gain:lavfi=[volume=${dB}dB,aformat=sample_fmts=dblp]`;
+const gain = (dB: string) => `af=%${volume(dB).length}%${volume(dB)}`;
 const album = (id: string, trackGain: number) =>
   track(id, { album: 'x', albumGain: -7, trackGain });
 
@@ -320,14 +323,14 @@ test('follows the ReplayGain of the app, also while it plays', async () => {
 
   await player.setSound({ replayGain: true });
   await settle();
-  assert.match(filters().at(-1)!, /pow\(10,\(0\.00\+\(-5\.00\)/);
+  assert.match(filters().at(-1)!, /\(1\.0+\+\(-0\.43765867\)\*/);
   assert.deepEqual(options(), ['', gain('-3.00')], 'the next one has it too');
   await player.setSound({ replayGain: true });
   assert.equal(filters().length, 1, 'the same again changes nothing');
 
   // a seek does not fade again
   await player.seek(197_000);
-  assert.equal(filters().at(-1), 'lavfi=[volume=-5.00dB]');
+  assert.equal(filters().at(-1), volume('-5.00'));
   mpv.at(197);
 
   // too late for the next one: it changes once it plays
@@ -336,7 +339,7 @@ test('follows the ReplayGain of the app, also while it plays', async () => {
   assert.deepEqual(options(), ['', gain('-3.00')]);
   mpv.end();
   await settle();
-  assert.match(filters().at(-1)!, /pow\(10,\(-3\.00\+\(3\.00\)/);
+  assert.match(filters().at(-1)!, /\(0\.70794578\+\(0\.29205422\)/);
 
   // an app that does not say it
   await player.load('c');
@@ -359,4 +362,43 @@ test('a device of its own is never touched', async () => {
   await player.setSound({ replayGain: true });
   assert.equal(mpv.commands.length, length);
   assert.equal(mpv.list[0]?.options, '');
+});
+
+test('plays with the equalizer and the balance of the app', async () => {
+  const { mpv, player } = makeWith(
+    { shared: true },
+    track('a', { trackGain: -4, sampleRate: 32_000 }),
+    track('b', { trackGain: -4 }),
+  );
+  const commands = () => mpv.commands.splice(0).map(each => each.join(' '));
+  const sound = (more: Partial<Band>): Sound => ({
+    replayGain: true,
+    equalizer: {
+      preamp: -6,
+      bands: [{ type: 'peak', frequency: 20_000, q: 1, gain: 3, ...more }],
+    },
+  });
+  await player.load('a', { next: ['b'], sound: sound({}) });
+  // never at half the sample rate or over: mpv would refuse it
+  const filters =
+    '@gain:lavfi=[volume=-10.00dB,aformat=sample_fmts=dblp],@eq:lavfi=[equalizer@b0=f=15680.000:t=q:w=1:g=3:r=f64]';
+  assert.ok(
+    commands().some(each => each.endsWith(`af=%${filters.length}%${filters}`)),
+  );
+
+  // a value changes in place, and the filter keeps the sound that is in it
+  await player.setSound(sound({ gain: 5 }));
+  const changed = commands();
+  assert.match(changed[0]!, /@eq:lavfi=\[equalizer@b0=.*:g=3:/);
+  assert.equal(changed[1], 'af-command eq g 5 equalizer@b0');
+  // a seek begins with the newest values
+  await player.seek(1000);
+  assert.match(commands()[0]!, /:g=5:/);
+
+  // another type of band: by way of silence
+  await player.setSound(sound({ type: 'notch' }));
+  const swapped = commands();
+  assert.equal(swapped.length, 2);
+  assert.match(swapped[0]!, /equalizer@b0/);
+  assert.match(swapped[1]!, /bandreject@b0/);
 });

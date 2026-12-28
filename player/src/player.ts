@@ -1,10 +1,21 @@
 import type { Track } from './collection.ts';
+import {
+  bandCommands,
+  equalizer,
+  fading,
+  filters,
+  PLAIN,
+  sameBands,
+  sameSettings,
+  type Settings,
+  silent,
+  type Sound,
+} from './filters.ts';
 import { loadfileHasIndex, type Mpv, type MpvEvent } from './mpv.ts';
 import {
   type HandoverPlaylist,
   type PlaybackState,
   PlayerError,
-  type Sound,
 } from './types.ts';
 
 /** Where the player gets its music. */
@@ -33,10 +44,12 @@ interface Entry {
   track: Track;
   /** Tries after it broke off, since it last played well. */
   retries: number;
-  /** What it plays at, in dB. */
-  gain: number;
-  /** Its gain changed while it played: the filter still has the fade. */
-  faded?: boolean;
+  /** What it plays with. */
+  settings: Settings;
+  /** Its equalizer as mpv made it: commands may have changed it since. */
+  eq: string;
+  /** It changed while it played: the filters are not those of `settings`. */
+  changed?: boolean;
 }
 
 interface Upcoming {
@@ -51,6 +64,8 @@ const PLAYED_WELL_MS = 5000;
 const UNTAGGED_GAIN = -11;
 /** This close to the end of a track, the next one stays with mpv as it is. */
 const KEEP_NEXT_MS = 5000;
+/** How long a fade of 50 ms takes to get through mpv's filters. */
+const FADED_MS = 120;
 
 /**
  * Plays tracks through mpv, one after the other without a gap: mpv gets the
@@ -202,7 +217,8 @@ export class Player {
     await this.#adjust();
     const next =
       this.#nextId === undefined ? undefined : this.#entries.get(this.#nextId);
-    if (!next || next.gain === this.#gain(next.track)) return;
+    if (!next || sameSettings(next.settings, this.#settings(next.track)))
+      return;
     const { durationMs = 0, positionMs = 0 } = this.state();
     // too late to hand it over anew without a gap: it changes once it plays
     if (durationMs - positionMs < KEEP_NEXT_MS) return;
@@ -210,20 +226,42 @@ export class Player {
     this.#queueNext();
   }
 
-  /** Fades the current track to the gain it should have by now. */
+  /** Changes the current track to how it should sound by now. */
   async #adjust(): Promise<void> {
     const id = this.#currentId;
     const entry = this.#current;
     if (!entry) return;
-    const { gain: from } = entry;
-    const to = this.#gain(entry.track);
-    if (from === to) return;
-    entry.gain = to;
-    entry.faded = true;
-    await this.#filter(fade(from, to));
+    const { settings: from } = entry;
+    const to = this.#settings(entry.track);
+    if (sameSettings(from, to)) return;
+    const { sampleRate } = entry.track;
+    entry.settings = to;
+    entry.changed = true;
+    if (sameBands(from.bands, to.bands)) {
+      await this.#filter(fading(from, to, entry.eq));
+      for (const command of bandCommands(from.bands, to.bands, sampleRate))
+        if (this.#currentId === id) await this.#options.mpv.command(command);
+    } else {
+      // other filters start from nothing: in silence that is not heard
+      if (!this.#paused) {
+        await this.#filter(fading(from, silent(from), entry.eq));
+        await new Promise(resolve => setTimeout(resolve, FADED_MS));
+      }
+      entry.eq = equalizer(to.bands, sampleRate);
+      if (this.#currentId === id)
+        await this.#filter(fading(silent(to), to, entry.eq));
+    }
     // mpv was at the next track already: that one got it
     const now = this.#current;
-    if (now && this.#currentId !== id) await this.#filter(volume(now.gain));
+    if (now && this.#currentId !== id) await this.#settle(now);
+  }
+
+  /** Gives the current track its filters without what changed them. */
+  async #settle(entry: Entry): Promise<void> {
+    const { settings, track } = entry;
+    entry.changed = false;
+    entry.eq = equalizer(settings.bands, track.sampleRate);
+    await this.#filter(filters(settings, track.sampleRate));
   }
 
   /** For the file that plays only: the next one has its own. */
@@ -267,11 +305,8 @@ export class Player {
     const current = this.#current;
     if (!current) return;
     const { track } = current;
-    if (current.faded) {
-      // mpv makes its filters anew after this, and would fade again
-      current.faded = false;
-      await this.#filter(volume(current.gain));
-    }
+    // mpv makes its filters anew after this, as they were at first
+    if (current.changed) await this.#settle(current);
     const seconds = (track.start ?? 0) + positionMs / 1000;
     await this.#options.mpv.command(['seek', seconds, 'absolute+exact']);
     this.#time = seconds;
@@ -343,9 +378,19 @@ export class Player {
     return album;
   }
 
-  /** In dB, and never louder than the file, as in the app. */
+  #settings(track: Track): Settings {
+    if (!this.#options.shared) return PLAIN;
+    const { balance = 0, equalizer: eq } = this.#sound ?? {};
+    return {
+      gain: this.#gain(track) + (eq?.preamp ?? 0),
+      balance,
+      bands: eq?.bands ?? [],
+    };
+  }
+
+  /** ReplayGain in dB, and never louder than the file, as in the app. */
   #gain({ album, albumGain, trackGain }: Track): number {
-    if (!this.#options.shared || this.#sound?.replayGain === false) return 0;
+    if (this.#sound?.replayGain === false) return 0;
     const whole = album !== undefined && album === this.#album;
     return Math.min((whole ? albumGain : trackGain) || UNTAGGED_GAIN, 0);
   }
@@ -356,13 +401,16 @@ export class Player {
     mode: 'replace' | 'append-play',
     start = track.start ?? 0,
   ): Promise<unknown> {
-    const gain = this.#gain(track);
+    const settings = this.#settings(track);
+    const filter = filters(settings, track.sampleRate);
+    const eq = equalizer(settings.bands, track.sampleRate);
     const options = [
       ...(start > 0 ? [`start=${cut(start)}`] : []),
       ...(track.end !== undefined ? [`end=${cut(track.end)}`] : []),
       // a filter, not mpv's volume: that one also changes what is still in the
       // buffer of the track before
-      ...(gain ? [`af=${volume(gain)}`] : []),
+      // with its length, as it has commas of its own
+      ...(filter ? [`af=%${filter.length}%${filter}`] : []),
     ];
     return this.#options.mpv.command(
       [
@@ -386,7 +434,7 @@ export class Player {
         } else {
           this.#nextId = id;
         }
-        this.#entries.set(id, { track, retries: 0, gain });
+        this.#entries.set(id, { track, retries: 0, settings, eq });
         if (mode === 'replace') this.#changed();
       },
     );
@@ -638,21 +686,6 @@ export class Player {
  * microsecond later, less than half a sample, it cannot.
  */
 const cut = (seconds: number) => (seconds + 1e-6).toFixed(9);
-
-/** mpv's filter for a gain in dB; none for 0. */
-const volume = (gain: number) =>
-  gain ? `lavfi=[volume=${gain.toFixed(2)}dB]` : '';
-
-/**
- * From one gain to another in 50 ms, as a jump gives a click. `t` goes on from
- * wherever the track is: ld(0) keeps where the fade began. It is no number yet
- * when mpv makes the filter. In small blocks, as the volume is the same within
- * one.
- */
-const fade = (from: number, to: number) => {
-  const dB = `${from.toFixed(2)}+(${(to - from).toFixed(2)})*if(ld(1),clip((t-ld(0))/0.05,0,1),0)`;
-  return `lavfi=[asetnsamples=n=64:p=0,volume='st(0,if(ld(1),ld(0),t));st(1,not(isnan(t)));pow(10,(${dB})/20)':eval=frame]`;
-};
 
 /** ALSA says "Device or resource busy", Windows AUDCLNT_E_DEVICE_IN_USE. */
 function deviceMessage(errors: string): string {

@@ -9,6 +9,8 @@ export interface Track {
   start?: number;
   end?: number;
   durationMs?: number;
+  /** In Hz. */
+  sampleRate?: number;
   /** The key of its album. */
   album?: string;
   /** ReplayGain, in dB. */
@@ -23,6 +25,7 @@ interface SourceTrack {
   duration?: number;
   start?: number;
   end?: number;
+  samplerate?: number;
   trackgain?: number;
 }
 interface SourceAlbum {
@@ -53,6 +56,7 @@ export function parseCollection(data: unknown): Map<string, Track> {
         ...(track.start !== undefined && { start: track.start }),
         ...(track.end !== undefined && { end: track.end }),
         ...(track.duration ? { durationMs: Math.round(track.duration) } : {}),
+        ...(track.samplerate && { sampleRate: track.samplerate }),
         album: key,
         ...(track.trackgain && { trackGain: track.trackgain }),
         ...(album.albumgain && { albumGain: album.albumgain }),

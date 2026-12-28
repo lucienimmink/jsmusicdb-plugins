@@ -4,6 +4,14 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Added
+
+- **The equalizer and the balance of the app** on a shared device, also when you change them while the music plays. It needs node-mp3stream 8.9 and a JSMusicDB that sends them: 5.9.3 does not yet. A device that is the player's alone still gets every bit as it is.
+
+### Fixed
+
+- On a shared device, the tracks after one in mono played in mono too.
+
 ## [0.5.0] - 2026-12-28
 
 ### Changed

@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import type { Track } from '../src/collection.ts';
+import type { Band, Sound } from '../src/filters.ts';
 import { MpvProcess } from '../src/mpv.ts';
 import { Player } from '../src/player.ts';
 
@@ -51,7 +52,10 @@ async function played(
   files: Record<string, Buffer>,
   tracks: Track[],
   shared = false,
-  sounds?: [boolean, boolean],
+  /** At the start, and from halfway each next one, a while apart. */
+  sounds: Sound[] = [],
+  /** In how many parts, of 25 ms each, the server gives a file. */
+  parts = 40,
 ): Promise<Buffer> {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'player-test-'));
   const output = path.join(folder, 'out.pcm');
@@ -68,7 +72,7 @@ async function played(
       }),
     });
     // slowly: mpv writes a file as fast as it gets the music
-    const step = Math.ceil(file.length / 40);
+    const step = Math.ceil(file.length / parts);
     for (let at = start; at < file.length && !response.destroyed; at += step) {
       response.write(file.subarray(at, at + step));
       await new Promise(resolve => setTimeout(resolve, 25));
@@ -87,7 +91,8 @@ async function played(
   try {
     const order: (string | undefined)[] = [];
     await new Promise<void>((resolve, reject) => {
-      let changed = false;
+      let [sound, ...changes] = sounds;
+      let changeAt = 1500;
       const player = new Player({
         mpv,
         startMs: 15_000,
@@ -97,9 +102,16 @@ async function played(
           mediaUrl: async file => `http://127.0.0.1:${port}${file}`,
         },
         changed: ({ transport, trackId, positionMs = 0 }) => {
-          if (sounds && !changed && positionMs > 1500) {
-            changed = true;
-            player.setSound({ replayGain: sounds[1] }).catch(reject);
+          if (changes.length && positionMs > changeAt) {
+            changeAt = Infinity;
+            [sound, ...changes] = changes;
+            // one after the other, as the receiver does
+            player
+              .setSound(sound)
+              .then(
+                () => (changeAt = player.state().positionMs! + 1500),
+                reject,
+              );
           }
           if (trackId && order.at(-1) !== trackId) order.push(trackId);
           if (transport === 'stopped') resolve();
@@ -110,7 +122,7 @@ async function played(
       player
         .load(first!, {
           next,
-          ...(sounds && { sound: { replayGain: sounds[0] } }),
+          sound,
         })
         .catch(reject);
     });
@@ -267,7 +279,7 @@ for (const sounds of [
           }),
         ),
         true,
-        sounds,
+        sounds.map(replayGain => ({ replayGain })),
       );
       const music = Object.values(files).map(file => file.subarray(HEADER));
       assert.equal(
@@ -296,3 +308,250 @@ for (const sounds of [
       assert.ok(off(1, 3, sounds[1]) < 4, 'and the next one, at its own gain');
     },
   );
+
+/** A tone of 32 bits for each channel, with these peaks. */
+function tones(rate: number, seconds: number, hertz: number, peaks: number[]) {
+  const channels = peaks.length;
+  const file = Buffer.alloc(HEADER + rate * seconds * channels * 4);
+  wav(rate, 0, 0).copy(file);
+  file.writeUInt32LE(file.length - 8, 4);
+  file.writeUInt16LE(channels, 22);
+  file.writeUInt32LE(rate * channels * 4, 28);
+  file.writeUInt16LE(channels * 4, 32);
+  file.writeUInt16LE(32, 34);
+  file.writeUInt32LE(file.length - HEADER, 40);
+  for (let i = 0; i < rate * seconds; i++)
+    for (const [c, peak] of peaks.entries())
+      file.writeInt32LE(
+        Math.round(peak * 2 ** 31 * Math.sin((2 * Math.PI * hertz * i) / rate)),
+        HEADER + (i * channels + c) * 4,
+      );
+  return file;
+}
+/** The peak of a tone in one second of what was played, left or right. */
+function peak(result: Buffer, rate: number, from: number, side: 0 | 1) {
+  let most = 0;
+  for (let i = from * rate; i < (from + 1) * rate; i++)
+    most = Math.max(most, Math.abs(result.readIntLE(i * FRAME + side * 3, 3)));
+  return most / 2 ** 23;
+}
+/** The largest bend in the wave, over that of the tone itself. */
+function roughest(result: Buffer, rate: number, hertz: number, side: 0 | 1) {
+  const at = (i: number) => result.readIntLE(i * FRAME + side * 3, 3) / 2 ** 23;
+  const turn = 2 * Math.cos((2 * Math.PI * hertz) / rate);
+  let most = 0;
+  // not where it starts and stops
+  for (let i = rate / 2; i < result.length / FRAME - rate / 2; i++)
+    most = Math.max(most, Math.abs(at(i + 1) - turn * at(i) + at(i - 1)));
+  return most;
+}
+const dB = (value: number) => 20 * Math.log10(value);
+
+/** What a band does to a tone, in dB, by the Audio EQ Cookbook. */
+function response(
+  { type, frequency, q, gain = 0 }: Band,
+  at: number,
+  rate: number,
+) {
+  const w0 = (2 * Math.PI * frequency) / rate;
+  const cos = Math.cos(w0);
+  const alpha = Math.sin(w0) / (2 * q);
+  const A = 10 ** (gain / 40);
+  const s = 2 * Math.sqrt(A) * alpha;
+  const shelf = (c: number) => [
+    [
+      A * (A + 1 - (A - 1) * c + s),
+      2 * A * (A - 1 - (A + 1) * c),
+      A * (A + 1 - (A - 1) * c - s),
+    ],
+    [
+      A + 1 + (A - 1) * c + s,
+      -2 * (A - 1 + (A + 1) * c),
+      A + 1 + (A - 1) * c - s,
+    ],
+  ];
+  const poles = [1 + alpha, -2 * cos, 1 - alpha];
+  const flip = (rows: number[][]) => rows.map(([x, y, z]) => [x!, -y!, z!]);
+  const [b, a] = {
+    peak: [
+      [1 + alpha * A, -2 * cos, 1 - alpha * A],
+      [1 + alpha / A, -2 * cos, 1 - alpha / A],
+    ],
+    'low-shelf': shelf(cos),
+    'high-shelf': flip(shelf(-cos)),
+    'low-pass': [[(1 - cos) / 2, 1 - cos, (1 - cos) / 2], poles],
+    'high-pass': [[(1 + cos) / 2, -(1 + cos), (1 + cos) / 2], poles],
+    'band-pass': [[alpha, 0, -alpha], poles],
+    notch: [[1, -2 * cos, 1], poles],
+    'all-pass': [[1 - alpha, -2 * cos, 1 + alpha], poles],
+  }[type] as [number[], number[]];
+  const w = (2 * Math.PI * at) / rate;
+  const size = (row: number[]) =>
+    Math.hypot(
+      row.reduce((sum, value, i) => sum + value * Math.cos(i * w), 0),
+      row.reduce((sum, value, i) => sum + value * Math.sin(i * w), 0),
+    );
+  return dB(size(b) / size(a));
+}
+
+test(
+  'shared, every type of band sounds as in the app, with preamp and balance',
+  options,
+  async () => {
+    const bands: Band[] = [
+      { type: 'peak', frequency: 900, q: 1.4, gain: 6 },
+      { type: 'low-shelf', frequency: 800, q: 0.7, gain: -5 },
+      { type: 'high-shelf', frequency: 1300, q: 0.7, gain: 4 },
+      { type: 'low-pass', frequency: 1500, q: 0.8 },
+      { type: 'high-pass', frequency: 700, q: 0.8 },
+      { type: 'band-pass', frequency: 1200, q: 1.1 },
+      { type: 'notch', frequency: 600, q: 1.2 },
+      { type: 'all-pass', frequency: 1000, q: 1 },
+    ];
+    const rate = 48_000;
+    const file = tones(rate, 3, 1000, [0.25, 0.25]);
+    const results = await Promise.all(
+      [...bands.map(band => [band]), bands].map(async set => {
+        const result = await played(
+          { '/1.wav': file },
+          [track('1', '/1.wav', { durationMs: 3000, sampleRate: rate })],
+          true,
+          [
+            {
+              replayGain: false,
+              balance: -0.5,
+              equalizer: { preamp: -6, bands: set },
+            },
+          ],
+        );
+        assert.equal(result.length, rate * 3 * FRAME);
+        const wanted =
+          dB(0.25) -
+          6 +
+          set.reduce((sum, band) => sum + response(band, 1000, rate), 0);
+        return { set, result, wanted };
+      }),
+    );
+    for (const { set, result, wanted } of results) {
+      const name = set.map(({ type }) => type).join();
+      const left = dB(peak(result, rate, 1, 0));
+      const right = dB(peak(result, rate, 1, 1));
+      assert.ok(
+        Math.abs(left - wanted) < 0.02,
+        `${name}: ${left}, not ${wanted}`,
+      );
+      assert.ok(
+        Math.abs(left - right - 3.0103) < 0.02,
+        `${name}: the right side`,
+      );
+    }
+  },
+);
+
+test(
+  'shared, the sound changes while it plays without a click or a sample lost',
+  options,
+  async () => {
+    const rate = 48_000;
+    const seconds = 12;
+    const peakBand = (gain: number): Band => ({
+      type: 'peak',
+      frequency: 200,
+      q: 1,
+      gain,
+    });
+    const sound = (
+      preamp: number,
+      balance: number,
+      ...bands: Band[]
+    ): Sound => ({
+      replayGain: false,
+      ...(balance && { balance }),
+      ...(bands.length && { equalizer: { preamp, bands } }),
+    });
+    const shelf: Band = { type: 'low-shelf', frequency: 100, q: 0.7, gain: 6 };
+    const cases: Record<
+      string,
+      { sounds: Sound[]; left: number; right?: number }
+    > = {
+      'a band, and then the preamp': {
+        sounds: [
+          sound(-6, 0, peakBand(6)),
+          sound(-6, 0, peakBand(-3)),
+          sound(-9, 0, peakBand(-3)),
+        ],
+        left: -12,
+      },
+      'the balance': {
+        sounds: [sound(0, 0), sound(0, 0.5), sound(0, -1)],
+        left: 0,
+        right: -Infinity,
+      },
+      'the equalizer on, with another band, and off': {
+        sounds: [
+          sound(0, 0),
+          sound(-6, 0, peakBand(6)),
+          sound(-6, 0, peakBand(6), shelf),
+          sound(0, 0),
+        ],
+        left: 0,
+      },
+    };
+    await Promise.all(
+      Object.entries(cases).map(
+        async ([name, { sounds, left, right = left }]) => {
+          const result = await played(
+            { '/1.wav': tones(rate, seconds, 200, [0.25, 0.25]) },
+            [
+              track('1', '/1.wav', {
+                durationMs: seconds * 1000,
+                sampleRate: rate,
+              }),
+            ],
+            true,
+            sounds,
+            160,
+          );
+          assert.equal(
+            result.length / FRAME,
+            rate * seconds,
+            `${name}: every sample`,
+          );
+          for (const [side, wanted] of [left, right].entries()) {
+            const end = dB(
+              peak(result, rate, seconds - 1, side as 0 | 1) / 0.25,
+            );
+            assert.ok(
+              wanted === end ||
+                Math.abs(end - wanted) < 0.05 ||
+                (wanted === -Infinity && end < -100),
+              `${name}: ends at ${end} dB, not ${wanted}`,
+            );
+            const rough = roughest(result, rate, 200, side as 0 | 1);
+            assert.ok(rough < 0.003, `${name}: a jump of ${rough}`);
+          }
+        },
+      ),
+    );
+  },
+);
+
+test(
+  'shared, a mono track does not make those after it mono',
+  options,
+  async () => {
+    const rate = 48_000;
+    const result = await played(
+      {
+        '/1.wav': tones(rate, 3, 440, [0.5]),
+        '/2.wav': tones(rate, 3, 440, [0.5, 0.125]),
+      },
+      ['/1.wav', '/2.wav'].map(file => track(file, file, { durationMs: 3000 })),
+      true,
+      [{ replayGain: false }],
+    );
+    assert.equal(result.length, 6 * rate * FRAME);
+    assert.ok(Math.abs(peak(result, rate, 4, 0) - 0.5) < 0.001);
+    assert.ok(Math.abs(peak(result, rate, 4, 1) - 0.125) < 0.001);
+  },
+);

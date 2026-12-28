@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { Sound } from '../src/filters.ts';
 import { Player } from '../src/player.ts';
 import { Receiver } from '../src/receiver.ts';
 import { SignedOutError } from '../src/server.ts';
@@ -105,5 +106,31 @@ test('passes the sound on, and one for music that is gone is no problem', async 
   await receiver.handle(command('load', { trackId: 'a', sound }));
   await receiver.handle(command('sound', { sound: { replayGain: true } }));
   assert.equal(reports.at(-1)?.requestId, 'sound');
+  assert.equal(reports.at(-1)?.error, undefined);
+});
+
+test('refuses a sound that is out of range, and changes nothing', async () => {
+  const { receiver, reports } = make();
+  await receiver.handle(command('load', { trackId: 'a' }));
+  const band = { type: 'peak', frequency: 100, q: 1, gain: 3 };
+  const equalizer = { preamp: 0, bands: [band] };
+  for (const wrong of [
+    { balance: 2 },
+    { equalizer: { ...equalizer, preamp: 20 } },
+    { equalizer: { preamp: 0, bands: [{ ...band, gain: 300 }] } },
+    { equalizer: { preamp: 0, bands: [{ ...band, frequency: '1],x' }] } },
+    { equalizer: { preamp: 0, bands: [{ ...band, type: 'volume' }] } },
+  ]) {
+    const sound = { replayGain: true, ...wrong } as Sound;
+    await receiver.handle(command('sound', { sound }));
+    assert.ok(reports.at(-1)?.error, JSON.stringify(wrong));
+    assert.equal(reports.at(-1)?.state.transport, 'playing');
+  }
+  const sound = {
+    replayGain: true,
+    balance: 0.5,
+    equalizer,
+  } as Sound;
+  await receiver.handle(command('sound', { sound }));
   assert.equal(reports.at(-1)?.error, undefined);
 });

@@ -1,4 +1,5 @@
 // What the player uses of node-mp3stream's API (its openapi.yaml, 8.3.0 on; `sound` 8.9.0).
+import type { Sound } from './filters.ts';
 
 export type Transport =
   | 'idle'
@@ -30,11 +31,6 @@ export interface HandoverPlaylist {
   name?: string;
   trackIds: string[];
   index: number;
-}
-
-/** How the app that controls the player has its sound; a shared device only. */
-export interface Sound {
-  replayGain: boolean;
 }
 
 /** A `playback.command` event: what another device asks of this one. */
