@@ -242,4 +242,5 @@
   --toggle-selected-bg: var(--primary);
   --toggle-selected-color: var(--letter-color);
   --toggle-selected-shadow: none;
+  --soft-backdrop: 1;
 }

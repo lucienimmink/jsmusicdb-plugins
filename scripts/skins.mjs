@@ -28,7 +28,7 @@ const APPS_OWN =
 
 /** What a skin says yes or no to. */
 const SWITCHES =
-  /^--(frosted-glass|backdrop-greyscale|album-header-art|sticky-headings|heading-glass)$/;
+  /^--(frosted-glass|backdrop-greyscale|album-header-art|soft-backdrop|sticky-headings|heading-glass)$/;
 
 /** What is wrong with the way a skin is written. */
 export function ruleProblems(css) {

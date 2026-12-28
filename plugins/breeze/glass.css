@@ -202,4 +202,5 @@
   --toggle-inner-radius: 0px;
   --toggle-selected-bg: var(--button-active-bg);
   --toggle-selected-shadow: inset 0 0 0 1px var(--primary);
+  --soft-backdrop: 1;
 }

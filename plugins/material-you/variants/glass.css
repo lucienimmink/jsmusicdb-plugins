@@ -1,5 +1,6 @@
 /* What floats is glass, as in the shade and the volume panel of Android 16. */
 :root {
   --frosted-glass: 1;
+  --soft-backdrop: 1;
   --album-header-art: 1;
 }

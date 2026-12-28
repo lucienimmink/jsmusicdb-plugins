@@ -21,6 +21,7 @@
   --text-color: light-dark(#303030, #dadada);
   --border-colour: light-dark(#cacacf, #1f1f23);
   --dim-opacity: 0.75;
+  --soft-backdrop: 1;
 
   --hover-bg: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
   --active-bg: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));

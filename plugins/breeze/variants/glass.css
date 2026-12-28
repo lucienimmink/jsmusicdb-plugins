@@ -1,6 +1,7 @@
 /* What floats is glass, as Plasma's panels with KWin's blur. */
 :root {
   --frosted-glass: 1;
+  --soft-backdrop: 1;
   --backdrop-greyscale: 0;
   --album-header-art: 1;
 }
