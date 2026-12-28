@@ -9,6 +9,11 @@ export interface Track {
   start?: number;
   end?: number;
   durationMs?: number;
+  /** The key of its album. */
+  album?: string;
+  /** ReplayGain, in dB. */
+  trackGain?: number;
+  albumGain?: number;
 }
 
 interface SourceTrack {
@@ -18,10 +23,12 @@ interface SourceTrack {
   duration?: number;
   start?: number;
   end?: number;
+  trackgain?: number;
 }
 interface SourceAlbum {
   credit?: string;
   folder: string;
+  albumgain?: number;
   tracks: SourceTrack[];
 }
 
@@ -36,7 +43,7 @@ export function parseCollection(data: unknown): Map<string, Track> {
       "The server's collection is not in format 2: update node-mp3stream.",
     );
   const tracks = new Map<string, Track>();
-  for (const album of Object.values(source.albums)) {
+  for (const [key, album] of Object.entries(source.albums)) {
     for (const track of album.tracks) {
       tracks.set(track.id, {
         id: track.id,
@@ -46,6 +53,9 @@ export function parseCollection(data: unknown): Map<string, Track> {
         ...(track.start !== undefined && { start: track.start }),
         ...(track.end !== undefined && { end: track.end }),
         ...(track.duration ? { durationMs: Math.round(track.duration) } : {}),
+        album: key,
+        ...(track.trackgain && { trackGain: track.trackgain }),
+        ...(album.albumgain && { albumGain: album.albumgain }),
       });
     }
   }

@@ -68,6 +68,7 @@ async function run(): Promise<void> {
         mpv,
         library,
         log: say,
+        replayGain: output.shared ?? false,
         changed: state => receiver.changed(state),
       }),
     );

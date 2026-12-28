@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Player } from '../src/player.ts';
+import { Player, type PlayerOptions } from '../src/player.ts';
 import type { PlaybackState } from '../src/types.ts';
 import { FakeLibrary, FakeMpv, settle, track } from './fakes.ts';
 
-const make = (...tracks: ReturnType<typeof track>[]) => {
+const make = (...tracks: ReturnType<typeof track>[]) => makeWith({}, ...tracks);
+
+const makeWith = (
+  options: Partial<PlayerOptions>,
+  ...tracks: ReturnType<typeof track>[]
+) => {
   const mpv = new FakeMpv();
   const library = new FakeLibrary(
     ...(tracks.length ? tracks : ['a', 'b', 'c', 'd'].map(id => track(id))),
@@ -15,6 +20,7 @@ const make = (...tracks: ReturnType<typeof track>[]) => {
     library,
     changed: state => states.push(state),
     startMs: 150,
+    ...options,
   });
   const files = () =>
     mpv.list.map(({ url }) => url.replace(/^http:\/\/music\/|\.flac.*$/g, ''));
@@ -246,4 +252,51 @@ test('hears of a device in use also when mpv says it late', async () => {
     text: 'Playback open error: Device or resource busy',
   });
   await assert.rejects(loading, { message: /in use/ });
+});
+
+const gain = (dB: string) => `af=lavfi=[volume=${dB}dB]`;
+const album = (id: string, trackGain: number) =>
+  track(id, { album: 'x', albumGain: -7, trackGain });
+
+test('with ReplayGain, an album plays at its album gain to the last track', async () => {
+  const { mpv, player } = makeWith(
+    { replayGain: true },
+    album('a', -5),
+    album('b', -9),
+  );
+  await player.load('a', { next: ['b'] });
+  mpv.at(190);
+  await settle();
+  assert.deepEqual(
+    mpv.list.map(({ options }) => options),
+    [gain('-7.00'), gain('-7.00')],
+  );
+  mpv.end();
+  await player.setUpcoming({ next: [] });
+  await player.load('b');
+  assert.equal(mpv.list[0]?.options, gain('-7.00'));
+});
+
+test('with ReplayGain, other tracks play at their own, never louder', async () => {
+  const { mpv, player } = makeWith(
+    { replayGain: true },
+    album('a', -5),
+    track('b', { album: 'y', trackGain: 3 }),
+    track('c', { album: 'z' }),
+  );
+  const playlist = (index: number) => ({
+    playlist: { trackIds: ['a', 'b', 'c'], index },
+  });
+  const options: (string | undefined)[] = [];
+  for (const [index, id] of ['a', 'b', 'c'].entries()) {
+    await player.load(id, playlist(index));
+    options.push(mpv.list[0]?.options);
+  }
+  assert.deepEqual(options, [gain('-5.00'), '', gain('-11.00')]);
+});
+
+test('without it, a track is left as it is', async () => {
+  const { mpv, player } = make(album('a', -5));
+  await player.load('a');
+  assert.equal(mpv.list[0]?.options, '');
 });

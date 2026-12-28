@@ -23,6 +23,8 @@ export interface PlayerOptions {
   aheadMs?: number;
   /** How long a track may take to start: the server waits 5 seconds. */
   startMs?: number;
+  /** Plays each track at its ReplayGain: no longer bit for bit. */
+  replayGain?: boolean;
 }
 
 /** A track as mpv has it in its list. */
@@ -40,6 +42,8 @@ interface Upcoming {
 const AHEAD_MS = 60_000;
 const START_MS = 4000;
 const PLAYED_WELL_MS = 5000;
+/** The gain for a track without ReplayGain, in dB: the same as in the app. */
+const UNTAGGED_GAIN = -11;
 
 /**
  * Plays tracks through mpv, one after the other without a gap: mpv gets the
@@ -57,6 +61,8 @@ export class Player {
   /** Counts up when what follows changes: work for the old list stops. */
   #generation = 0;
   #queueing = false;
+  /** The album that plays as a whole, at its album gain. */
+  #album: string | undefined;
   /** The current track ended before the next one was there. */
   #over = false;
   #paused = false;
@@ -76,6 +82,7 @@ export class Player {
       log: () => {},
       aheadMs: AHEAD_MS,
       startMs: START_MS,
+      replayGain: false,
       ...options,
     };
     options.mpv.onevent = event => this.#onevent(event);
@@ -135,6 +142,7 @@ export class Player {
     this.#over = false;
     const track = await this.#find(id);
     const url = await this.#options.library.mediaUrl(track.path);
+    this.#album = await this.#wholeAlbum(track, upcoming);
     await this.#ensureMpv();
     this.#follow(id, upcoming);
     this.#deviceErrors = [];
@@ -157,8 +165,13 @@ export class Player {
 
   /** What plays after the current track, without touching that one. */
   async setUpcoming(upcoming: Upcoming): Promise<void> {
+    const playing = this.#current;
+    if (!playing) return;
+    const album = await this.#wholeAlbum(playing.track, upcoming);
+    // it may have moved on, or stopped
     const current = this.#current;
     if (!current) return;
+    this.#album = album;
     const before = this.#upcoming[0];
     this.#generation++;
     this.#follow(current.track.id, upcoming);
@@ -245,15 +258,43 @@ export class Player {
     if (this.#upcoming[0] === id && !playlist) this.#upcoming.shift();
   }
 
+  /** The album of `track` when all that plays with it is of that one. */
+  async #wholeAlbum(
+    track: Track,
+    { next, playlist }: Upcoming,
+  ): Promise<string | undefined> {
+    const { album } = track;
+    if (!this.#options.replayGain || album === undefined) return undefined;
+    const ids = new Set(playlist?.trackIds ?? next);
+    ids.delete(track.id);
+    // the last one of an album stays as loud as the rest of it
+    if (!ids.size) return this.#album === album ? album : undefined;
+    for (const id of ids)
+      if ((await this.#options.library.track(id))?.album !== album)
+        return undefined;
+    return album;
+  }
+
+  /** In dB, and never louder than the file, as in the app. */
+  #gain({ album, albumGain, trackGain }: Track): number {
+    if (!this.#options.replayGain) return 0;
+    const whole = album !== undefined && album === this.#album;
+    return Math.min((whole ? albumGain : trackGain) || UNTAGGED_GAIN, 0);
+  }
+
   #add(
     track: Track,
     url: string,
     mode: 'replace' | 'append-play',
     start = track.start ?? 0,
   ): Promise<unknown> {
+    const gain = this.#gain(track);
     const options = [
       ...(start > 0 ? [`start=${cut(start)}`] : []),
       ...(track.end !== undefined ? [`end=${cut(track.end)}`] : []),
+      // a filter, not mpv's volume: that one also changes what is still in the
+      // buffer of the track before
+      ...(gain ? [`af=lavfi=[volume=${gain.toFixed(2)}dB]`] : []),
     ];
     return this.#options.mpv.command(
       [

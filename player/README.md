@@ -5,7 +5,7 @@ A program that plays [JSMusicDB](https://github.com/lucienimmink/JSMusicDB) on a
 It is not a plugin you upload: a plugin runs in the browser, which cannot play straight to a DAC. You start this one on the computer itself.
 
 - **Gapless**: the next track is ready before the current one ends, also for an album in one file with a cue sheet.
-- **At the file's own sample rate**: the device switches with the music. No mixer, no resampling, no volume control and no ReplayGain in between.
+- **At the file's own sample rate**: the device switches with the music. No mixer, no resampling, no volume control and no ReplayGain in between, unless you [share the device](#share-the-device).
 - **Goes on by itself**: it has the playlist, so the phone can go to sleep.
 
 Between two tracks with another sample rate the device switches, which takes a moment of silence. [Share the device](#share-the-device) if you would rather have no silence there either.
@@ -65,6 +65,7 @@ Choose the other device and give it a name. You need not sign in again. Start th
 By default the device is the player's alone while it plays. If you want to hear other programs too, answer `y` when `setup` or `add` asks whether to share it:
 
 - **Always gapless**, also between two tracks with another sample rate: the device stays open.
+- **With ReplayGain**, so that all your music is about as loud. An album or a playlist of one album keeps its own differences, with the album gain; other tracks have their track gain. A track without ReplayGain plays 11 dB softer, as in the app. This is always on, whatever the app has in its Preferences.
 - **Not bit for bit**: the sound goes through the mixer of your system, which may resample it, and the volume of your system counts. What follows a track plays at the sample rate of the first one.
 - The default device of your system is in the list too.
 
@@ -75,7 +76,7 @@ A shared device is a player of its own. To change one you have, `add` it again a
 - Your password is only used to sign in, and is not kept. The sign-in is saved in your own account: in `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows and `~/Library/Application Support/jsmusicdb-player` on macOS.
 - **The device is the player's alone while it plays**, unless you [share it](#share-the-device). When another program uses it, the app says so. Choose another device for the sound of your system.
 - **The volume of the player is always 100%.** Set it on the DAC or the amplifier. Turn that down before the first track.
-- **The equalizer, the balance and ReplayGain** of the app do not work on the player: they would change the sound.
+- **The equalizer and the balance** of the app do not work on the player. **ReplayGain** does on a device that you [share](#share-the-device); on one that is the player's alone it would change the sound.
 - `./jsmusicdb-player devices` lists the audio devices.
 - `JSMUSICDB_PLAYER_CONFIG` names another settings file, for a player with another account.
 - **On Windows**, the device must allow programs to have it to themselves. That is on by default, in the advanced sound settings of the device.

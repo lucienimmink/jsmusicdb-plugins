@@ -89,6 +89,7 @@ async function played(
       const player = new Player({
         mpv,
         startMs: 15_000,
+        replayGain: shared,
         library: {
           track: async id => tracks.find(track => track.id === id),
           mediaUrl: async file => `http://127.0.0.1:${port}${file}`,
@@ -172,13 +173,16 @@ test(
   'shared, another sample rate does not open the device anew',
   options,
   async () => {
+    // louder than they may be: left as they are
     const files = {
       '/1.wav': wav(48_000, 4 * 48_000, 5),
       '/2.wav': wav(96_000, 4 * 96_000, 6),
     };
     const result = await played(
       files,
-      Object.keys(files).map(file => track(file, file, { durationMs: 4000 })),
+      Object.keys(files).map(file =>
+        track(file, file, { durationMs: 4000, trackGain: 1 }),
+      ),
       true,
     );
     // the pcm output starts its file anew when it is opened again
@@ -189,5 +193,41 @@ test(
     );
     const frames = result.length / FRAME;
     assert.ok(Math.abs(frames - 8 * 48_000) < 100, `${frames} frames`);
+  },
+);
+
+test(
+  'shared, each track has its own ReplayGain, from its first sample',
+  options,
+  async () => {
+    const rate = 48_000;
+    const files = {
+      '/1.wav': wav(rate, 4 * rate + 1, 7),
+      '/2.wav': wav(rate, 4 * rate + 7, 8),
+    };
+    const gains = [-6, -12];
+    const result = await played(
+      files,
+      Object.keys(files).map((file, i) =>
+        track(file, file, {
+          album: file,
+          durationMs: 4000,
+          trackGain: gains[i]!,
+        }),
+      ),
+      true,
+    );
+    let at = 0;
+    for (const [i, file] of Object.values(files).entries()) {
+      const factor = 10 ** (gains[i]! / 20);
+      let off = 0;
+      for (let from = HEADER; from < file.length; from += 3, at += 3)
+        off = Math.max(
+          off,
+          Math.abs(result.readIntLE(at, 3) - file.readIntLE(from, 3) * factor),
+        );
+      assert.ok(off < 4, `track ${i + 1} is ${off} off`);
+    }
+    assert.equal(at, result.length);
   },
 );

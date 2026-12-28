@@ -45,8 +45,15 @@ test('reads the collection, with the tracks of a cue sheet', () => {
       x: {
         credit: 'Band',
         folder: 'Band/Album',
+        albumgain: -7.4,
         tracks: [
-          { id: '1', title: 'One', file: '01.flac', duration: 1000.4 },
+          {
+            id: '1',
+            title: 'One',
+            file: '01.flac',
+            duration: 1000.4,
+            trackgain: -6.1,
+          },
           {
             id: '2',
             title: 'Two',
@@ -65,6 +72,9 @@ test('reads the collection, with the tracks of a cue sheet', () => {
     artist: 'Band',
     path: '/Band/Album/01.flac',
     durationMs: 1000,
+    album: 'x',
+    trackGain: -6.1,
+    albumGain: -7.4,
   });
   assert.equal(tracks.get('2')?.end, 4.5);
   assert.throws(() => parseCollection([]), /format 2/);
