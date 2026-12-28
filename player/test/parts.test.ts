@@ -20,6 +20,7 @@ import {
 } from '../src/config.ts';
 import { ServerLibrary } from '../src/library.ts';
 import {
+  freeDevice,
   mpvArguments,
   pairDevices,
   parseDevices,
@@ -399,4 +400,31 @@ test('says how the device is used, as far as the server knows that', async () =>
     server.closeAllConnections();
     server.close();
   }
+});
+
+test('has PipeWire let go of a device that nothing plays on', async () => {
+  const calls = async (device: string, ...states: string[]) => {
+    const asked: string[] = [];
+    await freeDevice(device, async (...args) => {
+      if (args[0] === 'suspend-sink') asked.push(args.join(' '));
+      const state = states.length > 1 ? states.shift() : states[0];
+      return JSON.stringify([
+        { name: 'other', state: 'IDLE' },
+        { name: 'dac', state },
+      ]);
+    });
+    return asked;
+  };
+  // the stream of the player itself is just gone
+  assert.deepEqual(await calls('pipewire/dac', 'RUNNING', 'IDLE'), [
+    'suspend-sink dac 1',
+  ]);
+  assert.deepEqual(await calls('pipewire/dac', 'SUSPENDED'), []);
+  // another program plays on it
+  assert.deepEqual(await calls('pipewire/dac', 'RUNNING'), []);
+  // it would stay suspended there
+  assert.deepEqual(await calls('pulse/dac', 'IDLE'), []);
+  await freeDevice('pipewire/dac', async () => {
+    throw new Error('no pactl');
+  });
 });

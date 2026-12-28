@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Changed
+
+- **From shared to exclusive takes a moment, not 5 seconds**, on Linux with PipeWire. The player asks it to let go of the device at once, unless another program plays on it. It needs `pactl`, which most systems have.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

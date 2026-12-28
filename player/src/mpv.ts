@@ -197,12 +197,14 @@ export class MpvProcess implements Mpv {
   retarget(target: Target): Promise<void> {
     const starting = this.#starting;
     const { onexit } = this;
+    const before = this.#target;
     this.#target = target;
     this.#retargeting = true;
     // at once: a start from here on waits for it
     this.#closing = (async () => {
       await starting?.catch(() => undefined);
       await this.close();
+      if (before.shared && !target.shared) await freeDevice(before.device);
       this.onexit = onexit;
       this.#retargeting = false;
     })();
@@ -236,6 +238,42 @@ async function connect(address: string): Promise<net.Socket> {
         throw new Error('mpv did not start in time.', { cause: error });
       await new Promise(resolve => setTimeout(resolve, 50));
     }
+  }
+}
+
+/** How long a stream that just stopped may still count as one that plays. */
+const IDLE_MS = 300;
+
+const pactl = async (...args: string[]) =>
+  (
+    await promisify(execFile)('pactl', args, {
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: 2000,
+    })
+  ).stdout;
+
+/**
+ * Has PipeWire let go of a device that nothing plays on any more: by itself
+ * that takes it 5 seconds, in which nobody can have the device alone. One that
+ * another program plays on stays as it is. PipeWire opens it again for who
+ * plays on it next; PulseAudio would not, so that one is left to itself.
+ */
+export async function freeDevice(device: string, run = pactl): Promise<void> {
+  const [mixer, name] = device.split('/', 2);
+  if (mixer !== 'pipewire' || !name) return;
+  try {
+    for (const until = Date.now() + IDLE_MS; ;) {
+      const sinks = JSON.parse(await run('-f', 'json', 'list', 'sinks')) as {
+        name: string;
+        state: string;
+      }[];
+      const state = sinks.find(sink => sink.name === name)?.state;
+      if (state === 'IDLE') await run('suspend-sink', name, '1');
+      if (state !== 'RUNNING' || Date.now() > until) return;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+  } catch {
+    // no pactl: the player tries until the device is free
   }
 }
 
