@@ -9,7 +9,7 @@ export default {
     {
       name: 'elementary',
       route: 'album',
-      settings: { skin: 'elementary/elementary' },
+      settings: { skin: 'elementary/elementary', dynamicTheme: false },
     },
   ],
 };

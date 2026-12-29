@@ -9,7 +9,7 @@ export default {
     {
       name: 'menta',
       route: 'album',
-      settings: { skin: 'menta/menta' },
+      settings: { skin: 'menta/menta', dynamicTheme: false },
     },
   ],
 };

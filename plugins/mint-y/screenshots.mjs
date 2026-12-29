@@ -9,7 +9,7 @@ export default {
     {
       name: 'mint-y',
       route: 'album',
-      settings: { skin: 'mint-y/mint-y' },
+      settings: { skin: 'mint-y/mint-y', dynamicTheme: false },
     },
   ],
 };

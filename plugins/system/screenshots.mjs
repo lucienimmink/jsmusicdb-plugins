@@ -4,12 +4,13 @@
  * of the plugin's zip.
  */
 export default {
+  // without the album art's accent, to show the theme's own
   shots: [
     {
       name: 'system',
       route: '/',
       sizes: ['wide'],
-      settings: { skin: 'system/system' },
+      settings: { skin: 'system/system', dynamicTheme: false },
       prepare: async ({ page, click, sleep }) => {
         await page.evaluate(() =>
           document.querySelector('lit-musicdb')._openDialog('preferences'),

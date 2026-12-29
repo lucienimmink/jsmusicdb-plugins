@@ -9,7 +9,7 @@ export default {
     {
       name: 'adwaita',
       route: 'album',
-      settings: { skin: 'adwaita/adwaita' },
+      settings: { skin: 'adwaita/adwaita', dynamicTheme: false },
     },
   ],
 };

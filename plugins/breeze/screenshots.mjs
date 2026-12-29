@@ -4,7 +4,12 @@
  * of the plugin's zip.
  */
 export default {
+  // without the album art's accent, to show the theme's own
   shots: [
-    { name: 'breeze', route: 'album', settings: { skin: 'breeze/breeze' } },
+    {
+      name: 'breeze',
+      route: 'album',
+      settings: { skin: 'breeze/breeze', dynamicTheme: false },
+    },
   ],
 };

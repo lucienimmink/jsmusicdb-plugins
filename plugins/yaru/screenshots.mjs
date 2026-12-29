@@ -9,7 +9,7 @@ export default {
     {
       name: 'yaru',
       route: 'album',
-      settings: { skin: 'yaru/yaru' },
+      settings: { skin: 'yaru/yaru', dynamicTheme: false },
     },
   ],
 };
