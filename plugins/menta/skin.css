@@ -237,4 +237,8 @@
       color-mix(in srgb, var(--primary), black 25%),
       var(--button-border)
     );
+
+  /* the names of albums and artists below their art, as in the icon view of Caja */
+  --tile-text: below;
+  --tile-align: center;
 }

@@ -192,4 +192,8 @@
   --jump: popover;
   --jump-cell: 2.5rem;
   --jump-text: 1rem;
+
+  /* the names of albums and artists below their art, as in GNOME Music */
+  --tile-text: below;
+  --tile-align: center;
 }

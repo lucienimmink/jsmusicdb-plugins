@@ -13,4 +13,9 @@ export function activate(host) {
     stylesheet: 'glass.css',
     modern: true,
   });
+  host.skins.define('expressive', {
+    title: 'Material 3 Expressive',
+    stylesheet: 'expressive.css',
+    modern: true,
+  });
 }

@@ -317,4 +317,7 @@
   --toggle-selected-bg: var(--primary);
   --toggle-selected-color: var(--letter-color);
   --toggle-selected-shadow: none;
+
+  /* the names of albums and artists below their art, as in YouTube Music */
+  --tile-text: below;
 }

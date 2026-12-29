@@ -8,6 +8,33 @@ Without album art that colour is the accent you chose in your system, if the bro
 
 The plugin also has _Material You Glass_: the same skin with frosted glass, a player that floats and the album art behind the header of an album.
 
+## Material 3 Expressive
+
+_Material 3 Expressive_ is the design of Android since 16 QPR1, and a skin of its
+own in this plugin. It has more colour, larger corners, bolder titles, frosted
+glass and motion on springs, with the sizes and springs of Jetpack Compose's
+Material 3. The [System](../system/) skin uses it on Android and ChromeOS.
+
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/material-expressive-light.webp" width="480" alt="An album page with the Material 3 Expressive skin, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/material-expressive-dark.webp" width="480" alt="An album page with the Material 3 Expressive skin, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/material-expressive-light-xs.webp" width="200" alt="An album on a phone with the Material 3 Expressive skin, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/material-expressive-dark-xs.webp" width="200" alt="An album on a phone with the Material 3 Expressive skin, in dark mode" /></td>
+  </tr>
+</table>
+
+## Material You
+
 <table>
   <tr>
     <th></th>

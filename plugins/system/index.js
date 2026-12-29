@@ -1,6 +1,9 @@
 const FLUENT = { key: 'fluent/fluent', name: 'Fluent' };
 const AQUA = { key: 'aqua/aqua', name: 'Aqua' };
-const MATERIAL_YOU = { key: 'material-you/material-you', name: 'Material You' };
+const MATERIAL = {
+  key: 'material-you/expressive',
+  name: 'Material 3 Expressive',
+};
 /** By desktop. */
 const LINUX = {
   GNOME: { key: 'adwaita/adwaita', name: 'Adwaita' },
@@ -35,7 +38,7 @@ export function skinFor(system, linuxOption) {
   switch (system) {
     case 'android':
     case 'chromeos':
-      return MATERIAL_YOU;
+      return MATERIAL;
     case 'windows':
       return FLUENT;
     case 'apple':

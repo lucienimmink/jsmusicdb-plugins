@@ -189,4 +189,8 @@
     oklch(from var(--seed) max(l, 0.87) min(c, 0.12) h)
   );
   --toggle-selected-shadow: none;
+
+  /* the names of albums and artists below their art, as in the grid of COSMIC Files */
+  --tile-text: below;
+  --tile-align: center;
 }

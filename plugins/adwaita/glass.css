@@ -124,5 +124,7 @@
   --jump: popover;
   --jump-cell: 2.5rem;
   --jump-text: 1rem;
+  --tile-text: below;
+  --tile-align: center;
   --soft-backdrop: 1;
 }

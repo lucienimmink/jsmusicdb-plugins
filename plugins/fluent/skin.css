@@ -312,4 +312,7 @@
   --toggle-selected-bg: light-dark(#ffffff, rgb(255 255 255 / 8%));
   --toggle-selected-shadow: inset 0 0 0 1px var(--button-border);
   --toggle-selected-line: var(--primary);
+
+  /* the names of albums and artists below their art, as in Media Player */
+  --tile-text: below;
 }
