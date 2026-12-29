@@ -36,6 +36,7 @@ the layout, controls and forms of its system too, for wide and narrow windows.
 | [Breeze](plugins/breeze/)                      | A skin after KDE Plasma, with cool greys and thin frames                                          |
 | [COSMIC](plugins/cosmic/)                      | A skin after COSMIC on Pop!_OS, with calm greys, round shapes and a teal accent                   |
 | [elementary](plugins/elementary/)              | A skin after Pantheon on elementary OS, with bright surfaces, soft shadows and a blueberry accent |
+| [Firefox and Thunderbird](plugins/mozilla/)    | Two skins in one plugin, of which the second is a variant with icons of its own                   |
 | [Fluent](plugins/fluent/)                      | A skin after Windows 11, with a background that takes a little of the accent colour               |
 | [Greybird](plugins/greybird/)                  | A skin after Xfce, as in Xubuntu, with middle greys, clear lines and a blue accent                |
 | [Material 3 Expressive](plugins/material-you/) | A skin after Android, by Google: every surface is made from the colour of the album art, in CSS   |
@@ -351,6 +352,8 @@ MIT.
 A skin can have a variant, such as _Breeze Glass_: `plugins/{skin}/variants/`
 has only what differs, and `pnpm variants {skin}` makes a whole stylesheet of it
 with `skin.css`. Run it after changing either. The folder stays out of the zip.
+Icons that only the variant has go in `plugins/{skin}/icons/{variant}/`: run
+`pnpm icons` first, as in [mozilla](plugins/mozilla/).
 
 A skin with frosted glass has `modern: true` in `host.skins.define`: JSMusicDB
 5.6 lists those apart from the classic ones. The tests compare it with the
