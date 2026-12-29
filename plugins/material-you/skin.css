@@ -389,7 +389,9 @@
   --toggle-selected-bg: var(--primary);
   --toggle-selected-color: var(--letter-color);
   --toggle-selected-shadow: none;
-  --toggle-selected-radius: 9999px;
+  /* as the ends of the row: with a larger one, such as 9999px, the browser
+     makes all corners of the button smaller, and those at the end square */
+  --toggle-selected-radius: var(--radius-button);
 
   /* the names of albums and artists below their art, as in YouTube Music */
   --tile-text: below;
