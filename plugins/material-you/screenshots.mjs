@@ -10,10 +10,5 @@ export default {
       route: 'album',
       settings: { skin: 'material-you/material-you' },
     },
-    {
-      name: 'material-expressive',
-      route: 'album',
-      settings: { skin: 'material-you/expressive' },
-    },
   ],
 };

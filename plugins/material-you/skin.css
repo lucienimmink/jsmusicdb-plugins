@@ -1,9 +1,11 @@
 /*
- * Material You: every surface takes a little of one colour, the seed. That is
- * the album art's colour (--dynamic-accent, with "Dynamic accent colour" on),
- * or else the system's accent, where the browser tells it, or Material's own
- * purple. The lightness of each surface is that of
- * Material 3's tones, so text keeps its contrast whatever the art is.
+ * Material 3 Expressive, the design of Android since 16 QPR1: every surface
+ * takes a little of one colour, the seed. That is the album art's colour
+ * (--dynamic-accent, with "Dynamic accent colour" on), or else the system's
+ * accent, where the browser tells it, or Material's own purple. The lightness
+ * of each surface is that of Material 3's tones, so text keeps its contrast
+ * whatever the art is. Corners are large, titles bold, and motion is on
+ * springs: the tokens of Jetpack Compose's Material 3.
  */
 :root {
   --seed: var(--dynamic-accent, var(--system-accent, #6750a4));
@@ -15,16 +17,16 @@
 
   /* surface, surface container and surface container low */
   --background: light-dark(
-    oklch(from var(--seed) 0.985 min(c, 0.008) h),
-    oklch(from var(--seed) 0.185 min(c, 0.012) h)
+    oklch(from var(--seed) 0.98 min(c, 0.014) h),
+    oklch(from var(--seed) 0.18 min(c, 0.02) h)
   );
   --background2: light-dark(
-    oklch(from var(--seed) 0.94 min(c, 0.022) h),
-    oklch(from var(--seed) 0.27 min(c, 0.02) h)
+    oklch(from var(--seed) 0.93 min(c, 0.038) h),
+    oklch(from var(--seed) 0.27 min(c, 0.036) h)
   );
   --background3: light-dark(
-    oklch(from var(--seed) 0.96 min(c, 0.016) h),
-    oklch(from var(--seed) 0.235 min(c, 0.016) h)
+    oklch(from var(--seed) 0.955 min(c, 0.026) h),
+    oklch(from var(--seed) 0.23 min(c, 0.028) h)
   );
   --headerbar-bg: var(--background2);
   --sidebar-bg: var(--background2);
@@ -60,24 +62,27 @@
   --headerbar-soft-shade: transparent;
   --sidebar-shade: transparent;
 
-  /* no blur: a scrim behind dialogs, and a header in the tone of the seed */
-  --frosted-glass: 0;
+  /* what floats is glass, as in Android's shade, and the player floats as
+     the toolbars of Expressive do */
+  --frosted-glass: 1;
   --backdrop-greyscale: 0;
-  --album-header-art: 0;
+  --album-header-art: 1;
+  --soft-backdrop: 1;
 
   --radius-small: 8px;
-  --radius-medium: 12px;
-  --radius-large: 16px;
+  --radius-medium: 16px;
+  --radius-large: 20px;
   --radius-button: 1.25rem;
   --radius-dialog: 28px;
 
-  --title-weight: 500;
-  --strong-weight: 500;
+  --title-weight: 700;
+  --strong-weight: 600;
+  --control-weight: 500;
 
   /* secondary container */
   --tab-selected-bg: light-dark(
-    oklch(from var(--seed) 0.89 min(c, 0.05) h),
-    oklch(from var(--seed) 0.4 min(c, 0.05) h)
+    oklch(from var(--seed) 0.87 min(c, 0.085) h),
+    oklch(from var(--seed) 0.4 min(c, 0.085) h)
   );
   --tab-selected-color: light-dark(
     oklch(from var(--seed) 0.27 min(c, 0.05) h),
@@ -127,15 +132,81 @@
   --switch-thumb-size: 24px;
   --switch-thumb-off-scale: 0.667;
 
-  /* the pace of Material 3 */
+  /* its springs: fast and default spatial. What comes from an edge does not
+     go too far, or there would be a gap behind it. */
   --motion-colour: 0.15s;
   --motion-fast: 0.3s;
-  --motion: 0.3s;
-  --motion-dialog: 0.5s;
-  --state-easing: cubic-bezier(0.2, 0, 0, 1);
+  --motion: 0.4s;
+  --motion-dialog: 0.4s;
+  --state-easing: linear(
+    0,
+    0.132,
+    0.381,
+    0.616,
+    0.793,
+    0.907,
+    0.972,
+    1.003,
+    1.014,
+    1.015,
+    1.012,
+    1.008,
+    1.005,
+    1.002,
+    1
+  );
   --fade-easing: linear;
-  --open-easing: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --edge-easing: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --open-easing: linear(
+    0,
+    0.185,
+    0.527,
+    0.827,
+    1.011,
+    1.086,
+    1.091,
+    1.063,
+    1.031,
+    1.007,
+    0.995,
+    0.991,
+    0.992,
+    0.995,
+    1
+  );
+  --edge-easing: linear(
+    0,
+    0.108,
+    0.306,
+    0.498,
+    0.652,
+    0.766,
+    0.846,
+    0.901,
+    0.937,
+    0.96,
+    0.975,
+    0.984,
+    0.99,
+    0.994,
+    1
+  );
+  --slide-easing: linear(
+    0,
+    0.108,
+    0.306,
+    0.498,
+    0.652,
+    0.766,
+    0.846,
+    0.901,
+    0.937,
+    0.96,
+    0.975,
+    0.984,
+    0.99,
+    0.994,
+    1
+  );
 
   /* the circular progress indicator: an arc in the accent, without a track */
   --spinner-color: var(--primary);
@@ -154,7 +225,7 @@
   /* a small top app bar: title large, at the start */
   --window-title-align: start;
   --window-title-size: 1.375rem;
-  --window-title-weight: 400;
+  --window-title-weight: 500;
   --dialog-tab-radius: 0;
   --dialog-tab-selected-bg: transparent;
   --dialog-tab-selected-color: var(--primary);
@@ -177,7 +248,7 @@
   --progress-pulse: progress-run 1.75s cubic-bezier(0.2, 0, 0, 1);
   --ring-width: 2;
   --ring-gap: 6;
-  --popover-motion: var(--motion-colour);
+  --popover-motion: 0.35s;
   --popover-scale: 0.8;
   --popover-padding: 16px;
   --drop-border: 0 solid transparent;
@@ -199,6 +270,7 @@
   --track-padding-block: 0.75rem;
   --track-padding-inline: 1rem 0.5rem;
   --track-line: transparent;
+  --track-radius: 16px;
 
   /* the system's own icons, by `pnpm icons`; see ICONS.md */
   --icon-albums: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 -960 960 960'%3E%3Cpath d='M480-300q75 0 127.5-52.5T660-480t-52.5-127.5T480-660t-127.5 52.5T300-480t52.5 127.5T480-300m0-140q-17 0-28.5-11.5T440-480t11.5-28.5T480-520t28.5 11.5T520-480t-11.5 28.5T480-440m0 360q-83 0-156-31.5T197-197t-85.5-127T80-480t31.5-156T197-763t127-85.5T480-880t156 31.5T763-763t85.5 127T880-480t-31.5 156T763-197t-127 85.5T480-80m0-80q134 0 227-93t93-227-93-227-227-93-227 93-93 227 93 227 227 93m0-320'/%3E%3C/svg%3E");
@@ -303,8 +375,8 @@
   --jump-bg: var(--button-bg);
   --jump-current-color: var(--letter-color);
 
-  /* buttons to choose one of: a connected button group. The chosen one keeps
-     the corners of its place, so that the row stays one shape. */
+  /* buttons to choose one of: a connected button group. The chosen one
+     turns into a pill. */
   --toggle-group-bg: transparent;
   --toggle-group-padding: 0px;
   --toggle-group-height: 40px;
@@ -313,10 +385,11 @@
   --toggle-bg: var(--button-bg);
   --toggle-hover-bg: var(--button-hover-bg);
   --toggle-active-bg: var(--button-active-bg);
-  --toggle-inner-radius: 4px;
+  --toggle-inner-radius: 8px;
   --toggle-selected-bg: var(--primary);
   --toggle-selected-color: var(--letter-color);
   --toggle-selected-shadow: none;
+  --toggle-selected-radius: 9999px;
 
   /* the names of albums and artists below their art, as in YouTube Music */
   --tile-text: below;

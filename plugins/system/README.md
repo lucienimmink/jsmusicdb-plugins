@@ -16,13 +16,13 @@ own: it chooses one of the other skins.
   </tr>
 </table>
 
-| System             | Skin                                                                    |
-| ------------------ | ----------------------------------------------------------------------- |
-| Windows            | [Fluent](../fluent/)                                                    |
-| macOS, iOS, iPadOS | [Aqua](../aqua/)                                                        |
-| Android, ChromeOS  | [Material 3 Expressive](../material-you/), from the Material You plugin |
-| Linux              | By desktop: see [Settings](#settings)                                   |
-| Anything else      | _Default_, the app's own look                                           |
+| System             | Skin                                      |
+| ------------------ | ----------------------------------------- |
+| Windows            | [Fluent](../fluent/)                      |
+| macOS, iOS, iPadOS | [Aqua](../aqua/)                          |
+| Android, ChromeOS  | [Material 3 Expressive](../material-you/) |
+| Linux              | By desktop: see [Settings](#settings)     |
+| Anything else      | _Default_, the app's own look             |
 
 Install the skins for the systems you use as well, and turn them on. When the
 one for your system is missing, JSMusicDB says so in a toast and has its own

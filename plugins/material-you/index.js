@@ -4,18 +4,11 @@
  * Preferences › Appearance.
  */
 export function activate(host) {
+  // the id is that of the skin after Material You, which this one replaced: who
+  // had chosen it has this one now
   host.skins.define('material-you', {
-    title: 'Material You',
-    stylesheet: 'skin.css',
-  });
-  host.skins.define('glass', {
-    title: 'Material You Glass',
-    stylesheet: 'glass.css',
-    modern: true,
-  });
-  host.skins.define('expressive', {
     title: 'Material 3 Expressive',
-    stylesheet: 'expressive.css',
+    stylesheet: 'skin.css',
     modern: true,
   });
 }

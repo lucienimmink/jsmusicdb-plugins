@@ -1,7 +1,7 @@
 const FLUENT = { key: 'fluent/fluent', name: 'Fluent' };
 const AQUA = { key: 'aqua/aqua', name: 'Aqua' };
 const MATERIAL = {
-  key: 'material-you/expressive',
+  key: 'material-you/material-you',
   name: 'Material 3 Expressive',
 };
 /** By desktop. */
