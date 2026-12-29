@@ -56,8 +56,8 @@ export async function pluginFiles(folder) {
     .filter(
       entry =>
         !(entry.parentPath === dir && repositoryFiles.includes(entry.name)) &&
-        !['icons', 'variants'].some(
-          name => entry.parentPath === path.join(dir, name),
+        !['icons', 'variants'].includes(
+          path.relative(dir, entry.parentPath).split(path.sep)[0],
         ),
     )
     .map(entry =>

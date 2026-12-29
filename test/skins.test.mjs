@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { withIcons } from '../scripts/icons.mjs';
+import { iconSheets } from '../scripts/icons.mjs';
 import {
   addsSkin,
   pluginFolders,
@@ -162,10 +162,12 @@ describe('the check of a skin', { concurrency: true }, () => {
 
   it('has the icons of its folder in its stylesheet', async () => {
     for (const folder of await pluginFolders()) {
-      const css = await withIcons(folder);
-      if (css === null) continue;
-      const file = path.join(pluginsDir, folder, 'skin.css');
-      assert.ok(css === (await readFile(file, 'utf8')), `pnpm icons ${folder}`);
+      for (const { file, css } of await iconSheets(folder)) {
+        assert.ok(
+          css === (await readFile(file, 'utf8')),
+          `pnpm icons ${folder}`,
+        );
+      }
     }
   });
 });

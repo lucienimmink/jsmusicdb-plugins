@@ -6,7 +6,8 @@
  *
  * plugins/{skin}/icons/{name}.svg becomes `--icon-{name}` in skin.css, between
  * two comments at the end of its rule. The names are those of JSMusicDB's
- * docs/PLUGINS.md; an icon without a file keeps the app's own. Run it after
+ * docs/PLUGINS.md; an icon without a file keeps the app's own. What is in
+ * icons/{variant}/ goes in variants/{variant}.css the same way. Run it after
  * changing an icon: the tests compare the two.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
@@ -32,19 +33,36 @@ export const dataUrl = svg => {
   return `url("data:image/svg+xml,${code.replace(/\\/g, '%5C')}")`;
 };
 
-/** The stylesheet of a skin with the icons in its folder, or null without. */
-export async function withIcons(folder) {
+/** The stylesheets of a skin that have icons: that of the skin and its variants. */
+export async function iconSheets(folder) {
   const dir = path.join(pluginsDir, folder);
-  const files = await readdir(path.join(dir, 'icons')).catch(() => []);
+  const entries = await readdir(path.join(dir, 'icons'), {
+    withFileTypes: true,
+  }).catch(() => []);
+  const variants = entries.filter(entry => entry.isDirectory());
+  const sheets = await Promise.all([
+    withIcons(path.join(dir, 'icons'), path.join(dir, 'skin.css')),
+    ...variants.map(({ name }) =>
+      withIcons(
+        path.join(dir, 'icons', name),
+        path.join(dir, 'variants', `${name}.css`),
+      ),
+    ),
+  ]);
+  return sheets.filter(Boolean);
+}
+
+/** A stylesheet with the icons of a folder, or null when that has none. */
+async function withIcons(dir, file) {
+  const files = await readdir(dir).catch(() => []);
   const icons = files.filter(file => file.endsWith('.svg')).sort();
   if (!icons.length) return null;
   const lines = await Promise.all(
     icons.map(async file => {
-      const svg = await readFile(path.join(dir, 'icons', file), 'utf8');
+      const svg = await readFile(path.join(dir, file), 'utf8');
       return `  --icon-${path.basename(file, '.svg')}: ${dataUrl(svg)};\n`;
     }),
   );
-  const file = path.join(dir, 'skin.css');
   const css = await readFile(file, 'utf8');
   const start = css.indexOf(START);
   const end = css.indexOf(END);
@@ -53,14 +71,15 @@ export async function withIcons(folder) {
   const after =
     start < 0 ? css.slice(css.lastIndexOf('}')) : css.slice(end + END.length);
   const text = `${before}${START}${lines.join('')}${END}${after}`;
-  return format(text, { ...(await resolveConfig(file)), parser: 'css' });
+  const config = await resolveConfig(file);
+  return { file, css: await format(text, { ...config, parser: 'css' }) };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const folder of await pluginFolders(process.argv.slice(2))) {
-    const css = await withIcons(folder);
-    if (css === null) continue;
-    await writeFile(path.join(pluginsDir, folder, 'skin.css'), css);
-    console.log(`Wrote the icons of ${folder}`);
+    for (const { file, css } of await iconSheets(folder)) {
+      await writeFile(file, css);
+      console.log(`Wrote the icons of ${path.relative(pluginsDir, file)}`);
+    }
   }
 }
