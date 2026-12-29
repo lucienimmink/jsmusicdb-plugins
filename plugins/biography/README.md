@@ -15,13 +15,13 @@ actions, `host.dialog`, `host.lastfm` and `host.musicbrainz`.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/biography-light.webp" width="480" alt="The biography of Ayreon in a dialog over the artist page, with facts from MusicBrainz above the text, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/biography-dark.webp" width="480" alt="The biography of Ayreon in a dialog over the artist page, with facts from MusicBrainz above the text, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/biography-light.webp" width="480" alt="The biography of Epica in a dialog over the artist page, with facts from MusicBrainz above the text, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/biography-dark.webp" width="480" alt="The biography of Epica in a dialog over the artist page, with facts from MusicBrainz above the text, in dark mode" /></td>
   </tr>
   <tr>
     <th>Mobile</th>
-    <td align="center"><img src="../../docs/screenshots/biography-light-xs.webp" width="200" alt="The biography of Ayreon on a phone, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/biography-dark-xs.webp" width="200" alt="The biography of Ayreon on a phone, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/biography-light-xs.webp" width="200" alt="The biography of Epica on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/biography-dark-xs.webp" width="200" alt="The biography of Epica on a phone, in dark mode" /></td>
   </tr>
 </table>
 

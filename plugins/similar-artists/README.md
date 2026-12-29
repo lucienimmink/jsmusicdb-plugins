@@ -14,13 +14,13 @@ Needs JSMusicDB 4.16 or newer.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/similar-artists-light.webp" width="480" alt="Artists similar to Ayreon in a dialog over the artist page, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/similar-artists-dark.webp" width="480" alt="Artists similar to Ayreon in a dialog over the artist page, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/similar-artists-light.webp" width="480" alt="Artists similar to Epica in a dialog over the artist page, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/similar-artists-dark.webp" width="480" alt="Artists similar to Epica in a dialog over the artist page, in dark mode" /></td>
   </tr>
   <tr>
     <th>Mobile</th>
-    <td align="center"><img src="../../docs/screenshots/similar-artists-light-xs.webp" width="200" alt="Artists similar to Ayreon on a phone, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/similar-artists-dark-xs.webp" width="200" alt="Artists similar to Ayreon on a phone, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/similar-artists-light-xs.webp" width="200" alt="Artists similar to Epica on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/similar-artists-dark-xs.webp" width="200" alt="Artists similar to Epica on a phone, in dark mode" /></td>
   </tr>
 </table>
 

@@ -9,15 +9,15 @@
 // some that are not, which the dialog leaves out. Cut down to what the plugin
 // reads.
 const similar = [
-  'Star One',
-  'Threshold',
-  'Epica',
+  'After Forever',
   'Nightwish',
   'Within Temptation',
-  'Devin Townsend',
+  'Delain',
+  'Visions of Atlantis',
   'Sirenia',
-  'Machine Head',
-  'Metallica',
+  'Kamelot',
+  'Xandria',
+  'Ayreon',
 ];
 
 export default {
@@ -26,7 +26,7 @@ export default {
       url: [
         'https://ws.audioscrobbler.com/',
         'method=artist.getsimilar',
-        'artist=Ayreon',
+        'artist=Epica',
       ],
       json: {
         similarartists: { artist: similar.map(name => ({ name })) },

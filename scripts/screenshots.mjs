@@ -93,9 +93,9 @@ const { values: options, positionals } = parseArgs({
       default: path.join(root, 'docs', 'screenshots'),
     },
     // what plays: an album by its name, and the track to start at
-    album: { type: 'string', default: 'The Source' },
-    artist: { type: 'string', default: 'Ayreon' },
-    track: { type: 'string', default: 'Star of Sirrah' },
+    album: { type: 'string', default: 'Aspiral' },
+    artist: { type: 'string', default: 'Epica' },
+    track: { type: 'string', default: 'Arcana' },
     chrome: { type: 'string', default: process.env.CHROME_PATH },
     animations: { type: 'boolean', default: true },
     // wide or narrow, to take only the screenshots of that size

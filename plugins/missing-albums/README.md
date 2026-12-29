@@ -15,13 +15,13 @@ MusicBrainz IDs: look up missing ones in Preferences › Collection.
   </tr>
   <tr>
     <th>Desktop</th>
-    <td align="center"><img src="../../docs/screenshots/missing-albums-light.webp" width="480" alt="Albums by Ayreon that are not in the collection, in a dialog over the artist page, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/missing-albums-dark.webp" width="480" alt="Albums by Ayreon that are not in the collection, in a dialog over the artist page, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/missing-albums-light.webp" width="480" alt="Albums by Epica that are not in the collection, in a dialog over the artist page, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/missing-albums-dark.webp" width="480" alt="Albums by Epica that are not in the collection, in a dialog over the artist page, in dark mode" /></td>
   </tr>
   <tr>
     <th>Mobile</th>
-    <td align="center"><img src="../../docs/screenshots/missing-albums-light-xs.webp" width="200" alt="Albums by Ayreon that are not in the collection, on a phone, in light mode" /></td>
-    <td align="center"><img src="../../docs/screenshots/missing-albums-dark-xs.webp" width="200" alt="Albums by Ayreon that are not in the collection, on a phone, in dark mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/missing-albums-light-xs.webp" width="200" alt="Albums by Epica that are not in the collection, on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/missing-albums-dark-xs.webp" width="200" alt="Albums by Epica that are not in the collection, on a phone, in dark mode" /></td>
   </tr>
 </table>
 
