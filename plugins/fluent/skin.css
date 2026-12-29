@@ -120,6 +120,8 @@
   --open-easing: cubic-bezier(0, 0, 0, 1);
   --edge-easing: cubic-bezier(0, 0, 0, 1);
   --slide-easing: cubic-bezier(0, 0, 0, 1);
+  /* a row of a list slides into its place */
+  --row-shift: -1rem;
   --dialog-scale: 1.05;
 
   /* the progress ring: an arc in the accent, without a track */

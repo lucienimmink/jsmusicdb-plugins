@@ -207,6 +207,8 @@
     0.994,
     1
   );
+  /* a row of a list grows into its place */
+  --row-scale: 0.9;
 
   /* the circular progress indicator: an arc in the accent, without a track */
   --spinner-color: var(--primary);
@@ -382,9 +384,18 @@
   --toggle-group-height: 40px;
   --toggle-group-gap: 2px;
   --toggle-separator: transparent;
-  --toggle-bg: var(--button-bg);
-  --toggle-hover-bg: var(--button-hover-bg);
-  --toggle-active-bg: var(--button-active-bg);
+  /* the others in surface container, as a toggle button that is off */
+  --toggle-bg: var(--background2);
+  --toggle-hover-bg: color-mix(
+    in srgb,
+    var(--text-color) 8%,
+    var(--background2)
+  );
+  --toggle-active-bg: color-mix(
+    in srgb,
+    var(--text-color) 10%,
+    var(--background2)
+  );
   --toggle-inner-radius: 8px;
   --toggle-selected-bg: var(--primary);
   --toggle-selected-color: var(--letter-color);

@@ -102,6 +102,8 @@
   --state-easing: ease-in-out;
   --open-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
   --edge-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  /* a row of a list slides out from under the one above */
+  --row-shift: -1rem;
 
   /* eight spokes that go round */
   --spinner-turn: 0.8s steps(8);
