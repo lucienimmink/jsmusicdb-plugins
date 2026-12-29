@@ -123,6 +123,12 @@
   /* the views along the side of the window */
   --navigation: sidebar;
 
+  /* headings in lists: those of iOS, in a bar as low */
+  --heading-size: 1.0625rem;
+  --heading-weight: 600;
+  --heading-height: 40px;
+  --heading-gap: 6px;
+
   /* the title beside the sidebar on a Mac, in the centre on an iPhone */
   --window-title-align: start-wide;
 

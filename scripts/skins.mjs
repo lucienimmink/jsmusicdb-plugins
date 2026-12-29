@@ -156,6 +156,7 @@ function measure(base, css) {
           'dimmed text (--dim-opacity)',
         );
         on('var(--primary)', 4.5, '--primary');
+        on('var(--heading-color, var(--text-color))', 4.5, '--heading-color');
         on('var(--error-color)', 4.5, '--error-color');
         on('var(--focus-ring)', 3, '--focus-ring');
         // the chosen row, and what is dimmed in it

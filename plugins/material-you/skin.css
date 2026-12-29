@@ -124,6 +124,15 @@
   --selected-color: var(--tab-selected-color);
   --selected-dim-opacity: 0.85;
 
+  /* headings in lists: small, in the accent colour, on the plain surface */
+  --heading-glass: 0;
+  --heading-size: 0.875rem;
+  --heading-weight: 600;
+  --heading-color: var(--primary);
+  --heading-height: 44px;
+  --heading-gap: 8px;
+  --heading-radius: 0px;
+
   /* titles at the start, and the sizes of Material 3 */
   --title-align: start;
   --dialog-header-columns: auto 1fr auto;

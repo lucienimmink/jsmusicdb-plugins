@@ -82,6 +82,13 @@
 
   /* headings scroll along with their list */
   --sticky-headings: 0;
+  /* as Kirigami's: bold, in the size of the text, and a line next to it */
+  --heading-size: 1rem;
+  --heading-weight: 700;
+  --heading-color: rgb(from var(--text-color) r g b / 75%);
+  --heading-height: 44px;
+  --heading-gap: 6px;
+  --heading-side-line: var(--border-colour);
 
   /* the pace of Kirigami and Breeze; dialogs only fade */
   --motion-colour: 0.1s;

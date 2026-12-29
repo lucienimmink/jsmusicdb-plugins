@@ -69,6 +69,11 @@
 
   /* headings scroll along with their list */
   --sticky-headings: 0;
+  /* and are bold, in the size of the text */
+  --heading-size: 1rem;
+  --heading-weight: 700;
+  --heading-height: 46px;
+  --heading-gap: 8px;
 
   /* the ring of libcosmic, in the accent */
   --spinner-color: var(--primary);

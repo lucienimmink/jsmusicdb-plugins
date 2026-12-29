@@ -110,6 +110,14 @@
 
   /* headings stay in sight, but solid: acrylic is for what floats */
   --heading-glass: 0;
+  /* as those of a ListView: large, not bold, and with a line below */
+  --heading-size: 1.25rem;
+  --heading-weight: 400;
+  --heading-height: 48px;
+  --heading-gap: 8px;
+  --heading-line: light-dark(rgb(0 0 0 / 20%), rgb(255 255 255 / 20%));
+  --heading-stuck-line: transparent;
+  --heading-radius: 0px;
 
   /* the pace of WinUI; a dialog shrinks into place */
   --motion-colour: 0.083s;

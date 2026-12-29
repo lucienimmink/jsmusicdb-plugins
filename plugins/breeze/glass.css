@@ -54,6 +54,12 @@
   --switch-thumb-size: 16px;
   --field-bg: var(--background3);
   --sticky-headings: 0;
+  --heading-size: 1rem;
+  --heading-weight: 700;
+  --heading-color: rgb(from var(--text-color) r g b / 75%);
+  --heading-height: 44px;
+  --heading-gap: 6px;
+  --heading-side-line: var(--border-colour);
   --motion-colour: 0.1s;
   --motion-fast: 0.1s;
   --state-easing: cubic-bezier(0.33, 1, 0.68, 1);

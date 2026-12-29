@@ -24,6 +24,10 @@
   --scrollbar-thumb: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 50%));
   --scrollbar-track: transparent;
   --sticky-headings: 0;
+  --heading-size: 1rem;
+  --heading-weight: 700;
+  --heading-height: 48px;
+  --heading-gap: 6px;
   --state-easing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --edge-easing: ease;
   --motion-dialog: 0.45s;
