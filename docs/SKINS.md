@@ -51,6 +51,9 @@ what should fade to `none`:
 }
 ```
 
+The player goes first and is back before the rest: it takes half the time, or
+what you set `--playing-player-motion` to.
+
 Older versions ignore these. All of them are in the
 [plugin docs](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md#skins-hostskins).
 
