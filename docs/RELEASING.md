@@ -18,6 +18,9 @@ have no release yet ([scripts/release.mjs](../scripts/release.mjs)). For each it
 - replaces `{id}.zip` in the [downloads](https://github.com/lucienimmink/jsmusicdb-plugins/releases/latest), which always have the newest
   version of every plugin.
 
+So a push with a new version is the release: there is no step after it. Hold back
+the version, or the push, when it has to wait for a JSMusicDB release.
+
 A change without a new version is not published. `pnpm release --dry-run` says
 what is new; it needs the [GitHub CLI](https://cli.github.com).
 

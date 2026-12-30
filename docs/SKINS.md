@@ -4,6 +4,7 @@
 
 - [A skin's icons](#a-skins-icons)
 - [A variant of a skin](#a-variant-of-a-skin)
+- [The seek bar and what moves](#the-seek-bar-and-what-moves)
 - [Checking a skin](#checking-a-skin)
 
 ## A skin's icons
@@ -25,6 +26,32 @@ Icons that only the variant has go in `plugins/{skin}/icons/{variant}/`: run
 A skin with frosted glass has `modern: true` in `host.skins.define`: JSMusicDB
 5.6 lists those apart from the classic ones. The tests compare it with the
 stylesheet.
+
+## The seek bar and what moves
+
+With `--seek: slider` the seek bar is a slider of the system, with the
+`--slider-*` values of the skin. From JSMusicDB 5.15 on that is so on the player
+bar as well as on Now playing, and `--seek-buffered` is the colour of what has
+loaded: give it one when the track is dark, as [fluent](../plugins/fluent/)
+does.
+
+From 5.15 on the art, the seek bar, the titles and the buttons move from the
+player to their places on Now playing, and back. A skin needs nothing for it:
+they take its `--motion` and `--slide-easing`. For a system that moves less, set
+what should fade to `none`:
+
+```css
+:root {
+  --playing-title: none;
+  --playing-artist: none;
+  /* and the player itself fades instead of sliding away */
+  --playing-player-out: fade-out;
+  --playing-player-in: fade-in;
+}
+```
+
+Older versions ignore these. All of them are in the
+[plugin docs](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md#skins-hostskins).
 
 ## Checking a skin
 
