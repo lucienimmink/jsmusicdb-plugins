@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitsDisabled"],
+  "enabledManagers": ["github-actions"],
+  "internalChecksFilter": "strict",
+  "packageRules": [
+    {
+      "description": "GitHub Actions are pinned to a commit: wait a week, so that a hijacked release is found before it gets here",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true,
+      "minimumReleaseAge": "7 days"
+    }
+  ]
+}
