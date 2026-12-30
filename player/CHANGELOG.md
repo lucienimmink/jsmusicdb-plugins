@@ -4,6 +4,8 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
 ### Added
 
 - **The app shows how much of the track has loaded**, in the seek bar, as it does for music that plays in the browser. It needs node-mp3stream 9.1 and a JSMusicDB later than 5.15.0.
@@ -73,7 +75,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.1...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.7.0...main
+[0.7.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.1...player@0.7.0
 [0.6.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.0...player@0.6.1
 [0.6.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.5.0...player@0.6.0
 [0.5.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.4.0...player@0.5.0
