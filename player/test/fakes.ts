@@ -76,6 +76,13 @@ export class FakeMpv implements Mpv {
   at(seconds: number): void {
     this.emit({ event: 'property-change', name: 'time-pos', data: seconds });
   }
+  cachedTo(seconds: number | undefined): void {
+    this.emit({
+      event: 'property-change',
+      name: 'demuxer-cache-time',
+      data: seconds,
+    });
+  }
   /** The file ends, and the next in the list starts. */
   end(reason = 'eof', file_error?: string): void {
     const [ended] = this.list.splice(0, 1);

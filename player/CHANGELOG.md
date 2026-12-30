@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Added
+
+- **The app shows how much of the track has loaded**, in the seek bar, as it does for music that plays in the browser. It needs node-mp3stream 9.1 and a JSMusicDB later than 5.15.0.
+
 ## [0.6.1] - 2026-12-28
 
 ### Changed

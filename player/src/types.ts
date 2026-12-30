@@ -1,4 +1,5 @@
-// What the player uses of node-mp3stream's API (its openapi.yaml, 8.3.0 on; `sound` 8.9.0, `output` 8.10.0).
+// What the player uses of node-mp3stream's API (its openapi.yaml, 8.3.0 on; `sound` 8.9.0, `output` 8.10.0,
+// `bufferedMs` 9.1.0).
 import type { Sound } from './filters.ts';
 
 export type Transport =
@@ -25,6 +26,8 @@ export interface PlaybackState {
   /** In ms from the start of the track. */
   positionMs?: number;
   durationMs?: number;
+  /** How far the track has loaded, from its start (9.1.0). */
+  bufferedMs?: number;
 }
 
 export interface HandoverPlaylist {

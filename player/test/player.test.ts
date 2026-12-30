@@ -96,6 +96,29 @@ test('a playlist from before it moved on goes on from the track that plays', asy
   assert.deepEqual(files(), ['b', 'd']);
 });
 
+test('tells how far the track has loaded, from its own start', async () => {
+  const { mpv, player } = make(
+    track('a', { start: 60, end: 90, durationMs: 30_000 }),
+    track('b'),
+  );
+  const loaded = () => player.state().bufferedMs;
+  await player.load('a', { next: ['b'] });
+  assert.equal(loaded(), undefined);
+  mpv.cachedTo(70);
+  assert.equal(loaded(), 10_000);
+  // mpv loads the whole file
+  mpv.cachedTo(300);
+  assert.equal(loaded(), 30_000);
+  mpv.at(89);
+  await settle();
+  mpv.cachedTo(undefined);
+  mpv.end();
+  assert.equal(player.state().trackId, 'b');
+  assert.equal(loaded(), undefined);
+  mpv.cachedTo(199.8);
+  assert.equal(loaded(), 200_000);
+});
+
 test('a track of a cue sheet counts from its own start', async () => {
   const { mpv, player } = make(
     track('a', { start: 60, end: 90, durationMs: 30_000 }),

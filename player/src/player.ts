@@ -83,6 +83,7 @@ interface LoadOptions extends Upcoming {
 const AHEAD_MS = 60_000;
 const START_MS = 4000;
 const PLAYED_WELL_MS = 5000;
+const LAST_PACKET_MS = 500;
 /** The gain for a track without ReplayGain, in dB: the same as in the app. */
 const UNTAGGED_GAIN = -11;
 /** This close to the end of a track, the next one stays with mpv as it is. */
@@ -121,6 +122,8 @@ export class Player {
   #failed = false;
   /** In the file, in seconds. */
   #time = 0;
+  /** How far mpv has loaded the file, in seconds. */
+  #cached: number | undefined;
   #startedAt = 0;
   #waiting: { resolve: () => void; reject: (error: Error) => void } | undefined;
   /** What mpv said went wrong with the audio device, since the track started. */
@@ -181,6 +184,7 @@ export class Player {
       0,
       Math.round((this.#time - (track.start ?? 0)) * 1000),
     );
+    const bufferedMs = this.#loadedMs(track.start ?? 0, durationMs);
     return {
       transport: this.#paused
         ? 'paused'
@@ -193,7 +197,16 @@ export class Player {
           ? positionMs
           : Math.min(positionMs, durationMs),
       ...(durationMs !== undefined && { durationMs }),
+      ...(bufferedMs !== undefined && { bufferedMs }),
     };
+  }
+
+  /** How far the track has loaded; mpv tells it for the file. */
+  #loadedMs(start: number, durationMs = Infinity): number | undefined {
+    if (this.#cached === undefined) return undefined;
+    const ms = Math.max(0, Math.round((this.#cached - start) * 1000));
+    // mpv's is where the last packet starts, a bit before the end
+    return ms > durationMs - LAST_PACKET_MS ? durationMs : ms;
   }
 
   /** Resolves once it plays, or is ready when it is not to start. */
@@ -466,6 +479,7 @@ export class Player {
     try {
       await mpv.start();
       await mpv.command(['observe_property', 1, 'time-pos']);
+      await mpv.command(['observe_property', 2, 'demuxer-cache-time']);
       await mpv.command(['request_log_messages', 'error']);
       this.#loadfileHasIndex = loadfileHasIndex(
         await mpv.command(['get_property', 'mpv-version']),
@@ -571,6 +585,7 @@ export class Player {
           this.#nextId = undefined;
           this.#ready = false;
           this.#time = start;
+          this.#cached = undefined;
           this.#startedAt = start;
           this.#currentId = id;
         } else {
@@ -682,6 +697,7 @@ export class Player {
       case 'property-change':
         if (event.name === 'time-pos' && typeof event.data === 'number')
           this.#moved(event.data);
+        if (event.name === 'demuxer-cache-time') this.#loadedTo(event.data);
         return;
       case 'log-message':
         if (event.prefix?.startsWith('ao') && event.text)
@@ -728,6 +744,13 @@ export class Player {
     this.#queueNext();
   }
 
+  #loadedTo(time: unknown): void {
+    // it has none between two files
+    this.#cached = typeof time === 'number' ? time : undefined;
+    if (this.#cached !== undefined && this.#current && this.#ready)
+      this.#changed();
+  }
+
   /** mpv went on to the next track by itself, without a gap. */
   #movedOn(id: number): void {
     this.#over = false;
@@ -739,6 +762,7 @@ export class Player {
     this.#ready = true;
     this.#deviceErrors = [];
     this.#time = this.#current?.track.start ?? 0;
+    this.#cached = undefined;
     this.#startedAt = this.#time;
     this.#changed();
     // the sound changed when it was with mpv already

@@ -122,10 +122,13 @@ export class Server {
     // an older server refuses what it does not know: `output` is from 8.10.0,
     // `sound` from 8.9.0
     let known = 2;
+    // `bufferedMs` is from 9.1.0
+    let takesBuffered = true;
     return {
       events: signal => {
         // the server may be a newer one by now
         known = 2;
+        takesBuffered = true;
         return this.#events(clientId, signal);
       },
       register: async () => {
@@ -141,7 +144,15 @@ export class Server {
         }
       },
       unregister: () => this.#unregister(clientId),
-      report: report => this.#report(clientId, report),
+      report: async ({ state: { bufferedMs, ...state }, ...rest }) => {
+        const older = { ...rest, state };
+        if (bufferedMs !== undefined && takesBuffered) {
+          const report = { ...rest, state: { ...state, bufferedMs } };
+          if (await this.#report(clientId, report)) return;
+          takesBuffered = false;
+        }
+        await this.#report(clientId, older);
+      },
     };
   }
 
@@ -203,7 +214,8 @@ export class Server {
     );
   }
 
-  async #report(clientId: string, report: Report): Promise<void> {
+  /** False when the server refuses `bufferedMs`. */
+  async #report(clientId: string, report: Report): Promise<boolean> {
     const response = await this.#fetch(
       `/api/playback/clients/${clientId}/reports`,
       {
@@ -211,7 +223,12 @@ export class Server {
         body: JSON.stringify(report),
       },
     );
+    if (response.status === 400 && report.state.bufferedMs !== undefined) {
+      await response.body?.cancel();
+      return false;
+    }
     await this.#expect(response, 'The server did not take the report');
+    return true;
   }
 
   async collection(): Promise<Map<string, Track>> {

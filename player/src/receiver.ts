@@ -119,8 +119,12 @@ export class Receiver {
   changed(state: PlaybackState): void {
     if (!this.#controlled) return;
     const last = this.#sent;
+    const loadedAll = ({ bufferedMs, durationMs }: PlaybackState) =>
+      bufferedMs !== undefined && bufferedMs === durationMs;
     if (
       last &&
+      // often within a second: not 5 seconds late
+      loadedAll(last.state) === loadedAll(state) &&
       last.state.transport === state.transport &&
       last.state.trackId === state.trackId &&
       Date.now() - last.at < this.#options.reportEveryMs

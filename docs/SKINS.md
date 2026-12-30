@@ -33,7 +33,8 @@ With `--seek: slider` the seek bar is a slider of the system, with the
 `--slider-*` values of the skin. From JSMusicDB 5.15 on that is so on the player
 bar as well as on Now playing, and `--seek-buffered` is the colour of what has
 loaded: give it one when the track is dark, as [fluent](../plugins/fluent/)
-does.
+does. It shows for music that plays in the browser, and with DAC player 0.7 on
+a DAC player.
 
 From 5.15 on the art, the seek bar, the titles and the buttons move from the
 player to their places on Now playing, and back. A skin needs nothing for it:

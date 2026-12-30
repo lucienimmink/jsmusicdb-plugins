@@ -402,6 +402,46 @@ test('says how the device is used, as far as the server knows that', async () =>
   }
 });
 
+test('says how far the track has loaded, as far as the server knows that', async () => {
+  let knows = false;
+  const bodies: unknown[] = [];
+  const server = http.createServer(async (request, response) => {
+    if (request.method !== 'POST') return response.end();
+    let text = '';
+    for await (const part of request) text += part;
+    bodies.push(JSON.parse(text));
+    response.writeHead(knows || !text.includes('bufferedMs') ? 204 : 400).end();
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const { port } = server.address() as AddressInfo;
+    const api = new Server(
+      { server: `http://127.0.0.1:${port}`, jwt: 'j', refreshToken: 'r' },
+      async () => {},
+    );
+    const dac = api.output({ name: 'Desk', clientId: 'c' }, () => ({
+      mode: 'exclusive',
+    }));
+    const older = { requestId: 'r1', state: { transport: 'playing' as const } };
+    const report = {
+      ...older,
+      state: { ...older.state, bufferedMs: 5000 },
+    };
+    await dac.report(report);
+    await dac.report(report);
+    assert.deepEqual(bodies.splice(0), [report, older, older]);
+
+    // the server was updated, which closed the connection
+    knows = true;
+    for await (const _ of dac.events(new AbortController().signal));
+    await dac.report(report);
+    assert.deepEqual(bodies.splice(0), [report]);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
 test('has PipeWire let go of a device that nothing plays on', async () => {
   const calls = async (device: string, ...states: string[]) => {
     const asked: string[] = [];

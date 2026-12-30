@@ -110,6 +110,19 @@ test('passes the sound on, and one for music that is gone is no problem', async 
   assert.equal(reports.at(-1)?.error, undefined);
 });
 
+test('reports how far the track has loaded, at once when that is all of it', async () => {
+  const { mpv, receiver, reports } = make();
+  await receiver.handle(command('load', { trackId: 'a' }));
+  const { length } = reports;
+  mpv.cachedTo(50);
+  assert.equal(reports.length, length, 'not for every moment');
+  mpv.cachedTo(199.9);
+  assert.equal(reports.length, length + 1);
+  assert.equal(reports.at(-1)?.state.bufferedMs, 200_000);
+  mpv.at(1);
+  assert.equal(reports.length, length + 1);
+});
+
 test('refuses a sound that is out of range, and changes nothing', async () => {
   const { receiver, reports } = make();
   await receiver.handle(command('load', { trackId: 'a' }));
