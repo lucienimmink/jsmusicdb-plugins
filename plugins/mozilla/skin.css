@@ -110,6 +110,7 @@
 
   /* Firefox has the font of the system */
   --font: system-ui, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  --font-mono: ui-monospace, monospace;
 
   --error-bg: #c52d4f;
   --error-color: light-dark(#ad2243, #ffb6bf);

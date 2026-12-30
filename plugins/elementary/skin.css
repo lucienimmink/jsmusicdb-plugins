@@ -87,6 +87,7 @@
   --spinner-fade: 1;
 
   --font: Inter, 'Open Sans', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
 
   --error-bg: #b3202c;
   --error-color: light-dark(#a10705, #ff9a91);

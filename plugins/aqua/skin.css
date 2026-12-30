@@ -135,6 +135,9 @@
   --font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', Inter,
     'Helvetica Neue', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  /* body: 17 on 22 */
+  --text-line-height: 1.3;
 
   --error-bg: light-dark(#d70015, #c9252d);
   --error-color: light-dark(#c80014, #ff6961);

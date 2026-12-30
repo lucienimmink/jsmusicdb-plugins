@@ -108,6 +108,7 @@
   /* thin lines with square ends */
 
   --font: 'Ubuntu Sans', Ubuntu, system-ui, sans-serif;
+  --font-mono: 'Ubuntu Sans Mono', 'Ubuntu Mono', monospace;
 
   --error-bg: #b3202c;
   --error-color: light-dark(#b8112b, #ff8a94);

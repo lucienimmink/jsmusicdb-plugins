@@ -246,6 +246,9 @@
   --font:
     'Google Sans Flex', 'Google Sans', 'Roboto Flex', Roboto, system-ui,
     sans-serif;
+  --font-mono: 'Google Sans Code', 'Roboto Mono', monospace;
+  /* body large: 16 on 24 */
+  --text-line-height: 1.5;
 
   --error-bg: light-dark(#ba1a1a, #93000a);
   --error-color: light-dark(#ba1a1a, #ffb4ab);

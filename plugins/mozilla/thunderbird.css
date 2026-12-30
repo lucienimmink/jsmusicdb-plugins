@@ -85,6 +85,7 @@
   --spinner-color: var(--primary);
   --progress-height: 4px;
   --font: system-ui, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  --font-mono: ui-monospace, monospace;
   --error-bg: #b91c1c;
   --error-color: light-dark(#991b1b, #fca5a5);
   --drop-border: 2px solid var(--primary);

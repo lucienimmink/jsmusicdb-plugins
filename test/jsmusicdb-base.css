@@ -6,6 +6,13 @@
   inherits: false;
   initial-value: 33;
 }
+/* The room the connection banner takes under the top bars
+   (styles/lit-musicdb.ts): a length, so that it can grow and shrink. */
+@property --banner-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 /*
  * The accent colour of the system, only where the browser gives the real one:
@@ -150,6 +157,16 @@
   --font:
     'Adwaita Sans', Cantarell, system-ui, 'Segoe UI', Roboto, Helvetica, Arial,
     sans-serif;
+
+  /* Text to read, such as What's New: how far its lines are apart; code in it,
+     with its font, background and corners; and the line under a link:
+     underline, or none until the pointer is on it. */
+  --text-line-height: 1.4;
+  --font-mono:
+    'Adwaita Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --code-bg: var(--button-bg);
+  --code-radius: min(var(--radius-small), 4px);
+  --link-line: underline;
 
   /* libadwaita-style state layers, mixed from the element's own text colour */
   --hover-bg: color-mix(in srgb, currentColor 7%, transparent);

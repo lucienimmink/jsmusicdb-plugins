@@ -130,6 +130,7 @@
   --dialog-tab-line-position: top;
 
   --font: 'Noto Sans', system-ui, sans-serif;
+  --font-mono: Hack, 'Noto Sans Mono', monospace;
 
   --error-bg: light-dark(#bf2b3a, #c93a4a);
   --error-color: light-dark(#b02433, #ff8f9a);

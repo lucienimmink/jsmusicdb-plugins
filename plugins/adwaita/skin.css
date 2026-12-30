@@ -86,6 +86,7 @@
   /* symbolic icons have bolder lines */
 
   --font: 'Adwaita Sans', Cantarell, Inter, system-ui, sans-serif;
+  --font-mono: 'Adwaita Mono', 'Source Code Pro', monospace;
 
   /* its progress bar and popover; Loupe's place to drop a file */
   --progress-height: 8px;

@@ -82,6 +82,7 @@
   --dialog-tab-line-size: 100% 3px;
 
   --font: Ubuntu, 'Ubuntu Sans', 'Noto Sans', system-ui, sans-serif;
+  --font-mono: 'DejaVu Sans Mono', monospace;
 
   /* its progress bar, popover and place to drop */
   --progress-radius: 2px;

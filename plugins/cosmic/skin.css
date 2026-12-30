@@ -89,6 +89,7 @@
   --window-subtitle: none;
 
   --font: 'Open Sans', system-ui, sans-serif;
+  --font-mono: 'Noto Sans Mono', monospace;
 
   --error-bg: #b3202c;
   --error-color: light-dark(#78292e, #fda1a0);
