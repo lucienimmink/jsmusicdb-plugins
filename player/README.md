@@ -15,6 +15,16 @@ Between two tracks with another sample rate the device switches, which takes a m
 
 You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) server, 8.2 or later, and an account on it.
 
+## Contents
+
+- [Install it](#install-it)
+- [Start it with the computer](#start-it-with-the-computer)
+- [Updates](#updates)
+- [More than one DAC](#more-than-one-dac)
+- [Share the device](#share-the-device)
+- [Good to know](#good-to-know)
+- [Development](#development)
+
 ## Install it
 
 The first time the player starts, it asks for the address of your server, your account, the audio device and a name. After that, choose it in JSMusicDB under **Play on**, signed in with the same account.
