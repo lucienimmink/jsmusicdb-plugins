@@ -164,15 +164,17 @@
   --preferences: sidebar;
 
   /* sliders */
-  --slider-track: 3px;
-  --slider-thumb-width: 15px;
-  --slider-thumb-height: 15px;
-  --slider-thumb: light-dark(#ffffff, #4a4a52);
-  --slider-thumb-hover: light-dark(#f4f4f5, #56565f);
+  --slider-track: 5px;
+  --slider-track-color: light-dark(#c8c8ce, #222226);
+  --slider-thumb-width: 17px;
+  --slider-thumb-height: 17px;
+  --slider-thumb-radius: 50%;
+  --slider-thumb: light-dark(#fefefe, #38383e);
   --slider-thumb-active: var(--primary);
   --slider-thumb-shadow: inset 0 0 0 1px
-    light-dark(rgb(0 0 0 / 30%), rgb(255 255 255 / 30%));
+    light-dark(rgb(133 133 145 / 50%), #1b1b1e);
   --seek: slider;
+  --seek-buffered: color-mix(in srgb, var(--primary) 50%, transparent);
   /* a message in the app hangs from the header bar */
   --toast-side: top;
   --toast-margin: 0px;

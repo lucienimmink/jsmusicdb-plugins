@@ -275,6 +275,8 @@
     light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
   --slider-track-color: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 54%));
   --seek: slider;
+  /* its track is dark: what has loaded has to stand out from it */
+  --seek-buffered: color-mix(in srgb, var(--primary) 65%, transparent);
   /* a question: the action, then Cancel */
   --alert-action: first;
   /* the two lines of Windows around what has the focus */
