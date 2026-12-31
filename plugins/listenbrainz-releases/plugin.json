@@ -1,7 +1,7 @@
 {
   "id": "listenbrainz-releases",
   "name": "New releases",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "New releases by artists in your collection, from ListenBrainz, on the home page and the artist pages. No account needed.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/listenbrainz-releases",

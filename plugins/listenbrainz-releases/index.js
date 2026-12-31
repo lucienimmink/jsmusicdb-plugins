@@ -71,21 +71,41 @@ export async function readReleases(
       album: release.release_name,
       link: linkOf(release.release_mbid),
       type: typeOf(release),
+      date: release.release_date,
     }));
 }
 
-/** Each once: other editions are left out, a single of the same name is not. */
+/**
+ * Each once, newest first: of its editions the first that came out, and a
+ * single of the same name apart.
+ */
 const distinct = releases =>
   [
     ...new Map(
-      releases
-        .toReversed()
-        .map(release => [
-          `${release.path}\n${release.album.toLowerCase()}\n${release.type}`,
-          release,
-        ]),
+      releases.map(release => [
+        `${release.path}\n${release.album.toLowerCase()}\n${release.type}`,
+        release,
+      ]),
     ).values(),
-  ].toReversed();
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+/** When it came or comes out, such as `Tomorrow` or `8 Jan 2027`. */
+export const dateText = (date, language, now = new Date()) => {
+  const [year, month, dayOfMonth] = date.split('-').map(Number);
+  const then = new Date(year, month - 1, dayOfMonth);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // rounded, as a day in which the clock changes is not 24 hours
+  const away = Math.round((then - today) / DAY);
+  if (Math.abs(away) > 1) {
+    return new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(
+      then,
+    );
+  }
+  const text = new Intl.RelativeTimeFormat(language, {
+    numeric: 'auto',
+  }).format(away, 'day');
+  return text[0].toUpperCase() + text.slice(1);
+};
 
 export function activate(host) {
   const { html, nothing, render } = host.lit;
@@ -127,7 +147,7 @@ export function activate(host) {
     );
   };
 
-  const row = ({ artist, album, link, type }) => {
+  const row = ({ artist, album, link, type, date }) => {
     const text = html`<album-art
         artist=${artist}
         album=${album}
@@ -141,7 +161,10 @@ export function activate(host) {
           >${artist}
           ${type ? html`<span class="tag">${type}</span>` : nothing}</span
         >
-      </span>`;
+      </span>
+      <time class="row-suffix small muted" datetime=${date}
+        >${dateText(date, host.language)}</time
+      >`;
     return link
       ? html`<li>
           <a

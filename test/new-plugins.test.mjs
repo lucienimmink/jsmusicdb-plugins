@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe('new releases', async () => {
-  const { activate, readReleases } =
+  const { activate, dateText, readReleases } =
     await import('../plugins/listenbrainz-releases/index.js');
   const release = (name, date, type = 'Album') => ({
     artist_credit_name: 'Band',
@@ -56,12 +56,14 @@ describe('new releases', async () => {
         album: 'New',
         link: 'https://musicbrainz.org/release/id-New',
         type: 'Album',
+        date: '2020-01-02',
       },
       {
         artist: 'Band',
         album: 'Old',
         link: 'https://musicbrainz.org/release/id-Old',
         type: 'Album',
+        date: '2020-01-01',
       },
     ]);
     assert.equal(asked.searchParams.get('days'), '14');
@@ -89,6 +91,7 @@ describe('new releases', async () => {
     };
     const host = fakeHost({
       ...dom,
+      language: 'en-GB',
       settings: { days: 14, upcoming: true, singles: true },
       match: async queries =>
         queries.map(({ artist }) =>
@@ -106,12 +109,12 @@ describe('new releases', async () => {
     const home = host.calls.homePanels.fresh;
     const page = host.calls.artistPanels.fresh.render;
     assert.deepEqual(await show(home), [
-      'Title Band Album',
-      'Title Band Single',
-      'Else Other Album',
+      'title Band Album 3 Jan 2020',
+      'Title Band Single 2 Jan 2020',
+      'Else Other Album 1 Jan 2020',
     ]);
     assert.deepEqual(await show(page, { path: '/Other' }), [
-      'Else Other Album',
+      'Else Other Album 1 Jan 2020',
     ]);
     assert.deepEqual(await show(page, { path: '/None' }), []);
     assert.equal(asked, 1);
@@ -148,6 +151,15 @@ describe('new releases', async () => {
       );
     assert.deepEqual(await names(false), ['Own']);
     assert.deepEqual(await names(true), ['Own', 'Best of', 'Hits', 'Sampler']);
+  });
+
+  it('says when it comes out', () => {
+    const now = new Date(2026, 11, 31, 23, 30);
+    const says = date => dateText(date, 'en-GB', now);
+    assert.equal(says('2026-12-30'), 'Yesterday');
+    assert.equal(says('2026-12-31'), 'Today');
+    assert.equal(says('2027-01-01'), 'Tomorrow');
+    assert.equal(says('2027-01-08'), '8 Jan 2027');
   });
 
   it('says what each release is', async () => {
