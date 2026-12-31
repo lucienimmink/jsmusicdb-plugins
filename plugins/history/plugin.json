@@ -1,7 +1,7 @@
 {
   "id": "history",
   "name": "Listening history",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "What you listened to over a week, a month, a year or all time, from Last.fm or ListenBrainz.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/history",
@@ -46,6 +46,13 @@
         "title": "Only your collection",
         "subtitle": "Leave out music that is not in your collection",
         "default": false
+      },
+      {
+        "key": "ownNames",
+        "type": "boolean",
+        "title": "Artist names from your collection",
+        "subtitle": "When Last.fm changed one to another artist, such as Kalandra to Petr Kalandra",
+        "default": true
       }
     ]
   }

@@ -36,9 +36,16 @@ const clock = () => ({
 });
 
 /** A host, and data whose views are what `views` gives. */
-const setup = ({ views = {}, settings = {}, accounts, match } = {}) => {
+const setup = ({
+  views = {},
+  settings = {},
+  accounts,
+  match,
+  ...more
+} = {}) => {
   const host = fakeHost({
     ...dom,
+    ...more,
     plugin,
     settings: {
       source: 'Last.fm',
@@ -164,6 +171,19 @@ describe('<history-page>', () => {
     assert.equal(page.shadowRoot.querySelector('.ranking a'), null);
     answer([undefined, undefined]);
     await until(() => assert.equal(art().getAttribute('artist'), 'Sirenia'));
+  });
+
+  it('shows an artist by its own name, unless that is turned off', async () => {
+    const { page, host } = await open({
+      artists: async () => [{ name: 'Unknow' }],
+      lastfm: async () => ({
+        corrections: { correction: { artist: { name: 'Unknown' } } },
+      }),
+    });
+    const names = () => text(page, '.ranking .name');
+    await until(() => assert.deepEqual(names(), ['Sirenia', 'Unknow']));
+    await host.settings.set('ownNames', false);
+    await until(() => assert.deepEqual(names(), ['Sirenia', 'Unknown']));
   });
 
   it('looks in the collection again when it was loaded again', async () => {

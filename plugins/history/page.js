@@ -92,7 +92,14 @@ export function define(host, data) {
       this._listening = new AbortController();
       const { host } = current;
       const signal = AbortSignal.any([this._listening.signal, host.signal]);
-      host.settings.on('change', () => this.requestUpdate(), { signal });
+      host.settings.on(
+        'change',
+        ({ key }) => {
+          if (key === 'ownNames') this._lookedUp = undefined;
+          this.requestUpdate();
+        },
+        { signal },
+      );
       host.on(
         'account-change',
         ({ account }) => {
@@ -162,7 +169,7 @@ export function define(host, data) {
       if (!history) return;
       let found = new Map();
       try {
-        found = await current.data.find(history);
+        found = await current.data.find(history, this._source);
       } catch (error) {
         // without the collection, nothing links to it
         console.warn('Listening history: no collection to look in', error);
@@ -177,6 +184,13 @@ export function define(host, data) {
     /** The item's page in the collection, or undefined when not there. */
     _collectionPath(item) {
       return this._found?.get(item)?.path;
+    }
+
+    /** The item's name and artist, as the collection has the artist. */
+    _names(item) {
+      const { name = item.name, artist = item.artist } =
+        this._found?.get(item) ?? {};
+      return { name, artist };
     }
 
     /* Nothing until it was looked up, so no art is asked for twice. */
@@ -310,13 +324,14 @@ export function define(host, data) {
       return html`<ul class="highlights">
         ${shown.map(({ label, ranking, item }) => {
           const path = this._collectionPath(item);
+          const { name, artist } = this._names(item);
           const content = html`${this._renderArt(ranking, item, 96)}
             <span class="text">
               <span class="small muted">${label}</span>
-              <span class="name">${item.name}</span>
+              <span class="name">${name}</span>
               ${
-                item.artist
-                  ? html`<span class="small muted">${item.artist}</span>`
+                artist
+                  ? html`<span class="small muted">${artist}</span>`
                   : nothing
               }
               <span class="tag plays muted"
@@ -484,15 +499,12 @@ export function define(host, data) {
     }
 
     _renderRow(ranking, item, rank, most, path) {
+      const { name, artist } = this._names(item);
       const content = html`<span class="rank" aria-hidden="true">${rank}</span>
         ${this._renderArt(ranking, item)}
         <span class="text">
-          <span class="name">${item.name}</span>
-          ${
-            item.artist
-              ? html`<span class="small muted">${item.artist}</span>`
-              : nothing
-          }
+          <span class="name">${name}</span>
+          ${artist ? html`<span class="small muted">${artist}</span>` : nothing}
         </span>
         <span class="tag plays muted"
           >${plural(item.plays, 'play', 'plays')}</span

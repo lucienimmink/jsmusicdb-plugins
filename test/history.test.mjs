@@ -528,3 +528,54 @@ describe('listening history: activate', () => {
     assert.equal(host.calls.hidden['this-week'], true);
   });
 });
+
+describe('listening history: names Last.fm changed', () => {
+  const OWN = ['Cenobia', 'Kalandra', 'Epica'];
+  const setup = () =>
+    fakeHost({
+      artists: async () => OWN.map(name => ({ name })),
+      match: async queries =>
+        queries.map(({ artist, album }) =>
+          OWN.includes(artist) && album !== 'Else'
+            ? { name: album ?? artist, artist, path: `/${artist}` }
+            : undefined,
+        ),
+      lastfm: async (method, { artist }) => {
+        assert.equal(method, 'artist.getcorrection');
+        const name = { Cenobia: 'Cenobita', Kalandra: 'Petr Kalandra' }[artist];
+        return {
+          corrections: { correction: { artist: { name: name ?? artist } } },
+        };
+      },
+    });
+  const [cenobita, epics, petr, other] = [
+    { name: 'Cenobita', plays: 3, mbid: 'wrong' },
+    { name: 'Epics', plays: 2 },
+    { name: 'The Line', artist: 'Petr Kalandra', plays: 2, mbid: 'x' },
+    { name: 'Else', artist: 'Petr Kalandra', plays: 1, mbid: 'y' },
+  ];
+  const history = {
+    artists: [cenobita, epics],
+    albums: [petr, other],
+    tracks: [],
+  };
+
+  it('gives the names of the collection back', async () => {
+    const found = await findInCollection(setup(), history, true);
+    assert.equal(found.get(cenobita).name, 'Cenobia');
+    assert.equal(found.get(cenobita).path, '/Cenobia');
+    assert.equal(found.get(petr).artist, 'Kalandra');
+    assert.equal(found.get(petr).path, '/Kalandra');
+    // an album that is not there still has the right artist
+    assert.equal(found.get(other).artist, 'Kalandra');
+    assert.equal(found.get(other).path, undefined);
+    assert.equal(found.get(other).art.artist, 'Kalandra');
+    assert.equal(found.get(other).art.mbid, undefined);
+    // alike, but Last.fm does not make the one of the other
+    assert.equal(found.has(epics), false);
+  });
+
+  it('leaves them when it is turned off', async () => {
+    assert.equal((await findInCollection(setup(), history)).size, 0);
+  });
+});

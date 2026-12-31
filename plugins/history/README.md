@@ -45,14 +45,21 @@ hold the same scrobbles.
 Music in your collection links to its page. The rest is marked as not in
 your collection, or left out with _Only your collection_.
 
+Last.fm corrects the artists of scrobbles, now and then to another artist: it
+makes _Kalandra_ of your collection _Petr Kalandra_. For an artist you do not
+have, the plugin looks for one with a name like it in your collection, and asks
+Last.fm whether it corrects that name to this one. If so, you see your own.
+Your scrobbles at Last.fm stay as they are.
+
 ## Settings
 
-| Setting              | Default |
-| -------------------- | ------- |
-| Source               | Last.fm |
-| Period to open with  | Week    |
-| This week            | On      |
-| Only your collection | Off     |
+| Setting                           | Default |
+| --------------------------------- | ------- |
+| Source                            | Last.fm |
+| Period to open with               | Week    |
+| This week                         | On      |
+| Only your collection              | Off     |
+| Artist names from your collection | On      |
 
 _Source_ only shows when both accounts are linked.
 

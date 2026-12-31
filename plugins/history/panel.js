@@ -50,7 +50,9 @@ function define(host) {
           ></album-art>
           <span class="text">
             <span class="small muted">${label}</span>
-            <span class="name">${item.name}</span>
+            <span class="name"
+              >${this.found?.get(item)?.name ?? item.name}</span
+            >
             <span class="small muted">${plays}</span>
           </span>
         </a>
@@ -111,7 +113,7 @@ function define(host) {
                 'albums',
                 album,
                 'Top album',
-                `${album.artist} · ${plural(album.plays, 'play', 'plays')}`,
+                `${this.found?.get(album)?.artist ?? album.artist} · ${plural(album.plays, 'play', 'plays')}`,
               )
             : nothing
         }
@@ -152,13 +154,18 @@ export function renderWeek(host, data, container, signal) {
     }
     week.history = history;
     week.found = undefined;
-    const found = await data.find(history).catch(() => new Map());
+    const found = await data
+      .sources()
+      .then(sources => data.find(history, data.pick(sources)))
+      .catch(() => new Map());
     if (!stale()) week.found = found;
   };
 
   host.on('account-change', () => void update(), { signal });
-  host.settings.on('change', ({ key }) => key === 'source' && void update(), {
-    signal,
-  });
+  host.settings.on(
+    'change',
+    ({ key }) => ['source', 'ownNames'].includes(key) && void update(),
+    { signal },
+  );
   void update();
 }

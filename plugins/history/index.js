@@ -12,6 +12,7 @@ export function activate(host) {
   const follow = () => {
     const { lastfm, listenbrainz } = host.accounts;
     host.settings.setHidden('source', !(lastfm && listenbrainz));
+    host.settings.setHidden('ownNames', !lastfm);
     host.homePanels.setHidden(
       'this-week',
       !host.settings.get('homePanel') || !(lastfm || listenbrainz),

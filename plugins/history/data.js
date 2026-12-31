@@ -21,7 +21,13 @@ export function createData(host) {
     cache,
     sources: () => linkedSources(host),
     pick: sources => pickSource(sources, preferred()),
-    find: history => findInCollection(host, history),
+    /** What is in the collection; only Last.fm gives artists other names. */
+    find: (history, source) =>
+      findInCollection(
+        host,
+        history,
+        source?.kind === 'lastfm' && host.settings.get('ownNames') !== false,
+      ),
     /** Forgets what is shared in memory, for Try again. */
     forget: () => services.listenbrainz.clear(),
 
