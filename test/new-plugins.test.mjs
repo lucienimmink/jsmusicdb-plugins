@@ -120,7 +120,51 @@ describe('new releases', async () => {
     assert.equal(asked, 1);
     await host.settings.set('singles', false);
     assert.equal((await show(home)).length, 2);
-    assert.equal(asked, 2);
+    // the types are picked from what is there already
+    assert.equal(asked, 1);
+  });
+
+  it('follows a setting while it shows', async () => {
+    const asked = [];
+    globalThis.fetch = async url => {
+      const days = new URL(url).searchParams.get('days');
+      asked.push(days);
+      return Response.json({
+        payload: {
+          releases: [
+            release('Song', '2020-01-03', 'Single'),
+            ...(days === '30' ? [release('Older', '2020-01-02')] : []),
+          ],
+        },
+      });
+    };
+    const host = fakeHost({
+      ...dom,
+      settings: { days: 14, upcoming: true, singles: false },
+      match: async queries => queries.map(() => ({ path: '/band' })),
+    });
+    activate(host);
+    const container = document.createElement('div');
+    const gone = new AbortController();
+    await host.calls.homePanels.fresh(container, gone.signal);
+    const titles = () =>
+      [...container.querySelectorAll('.row-title')].map(
+        ({ textContent }) => textContent,
+      );
+    const shows = expected => until(() => assert.deepEqual(titles(), expected));
+    assert.equal(container.childNodes.length, 0);
+    await host.settings.set('singles', true);
+    await shows(['Song']);
+    await host.settings.set('days', 29);
+    await host.settings.set('days', 30);
+    await shows(['Song', 'Older']);
+    assert.deepEqual(asked, ['14', '30']);
+    await host.settings.set('singles', false);
+    await shows(['Older']);
+    gone.abort();
+    await host.settings.set('singles', true);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.deepEqual(titles(), ['Older']);
   });
 
   it('leaves out compilations and various artists, unless asked', async () => {

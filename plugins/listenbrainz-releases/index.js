@@ -6,6 +6,8 @@ const API = 'https://api.listenbrainz.org/1/explore/fresh-releases/';
 const DAY = 86_400_000;
 /** How long what was read is used before it is asked again. */
 const FRESH = 3_600_000;
+/** How long to wait for another step of the number of days. */
+const STEPS = 300;
 /** The rows look like the app's, link or not. */
 const LINK = 'color: inherit; text-decoration: none';
 
@@ -42,10 +44,8 @@ const typeOf = release => {
   return primary === 'Other' ? undefined : (primary ?? undefined);
 };
 
-export async function readReleases(
-  { days, upcoming, singles, compilations },
-  signal,
-) {
+/** Everything ListenBrainz has for these days, newest first. */
+async function fetchReleases({ days, upcoming }, signal) {
   const url = new URL(API);
   url.search = new URLSearchParams({
     release_date: day(Date.now()),
@@ -59,13 +59,18 @@ export async function readReleases(
   const { payload } = await response.json();
   const until = upcoming ? undefined : day(Date.now() + DAY);
   return (payload?.releases ?? [])
+    .filter(release => !(until && release.release_date >= until))
+    .sort((a, b) => b.release_date.localeCompare(a.release_date));
+}
+
+/** Those of the types to show, as the rows need them. */
+const pick = (releases, { singles, compilations }) =>
+  releases
     .filter(
       release =>
         (singles || release.release_group_primary_type !== 'Single') &&
-        (compilations || !isCompilation(release)) &&
-        !(until && release.release_date >= until),
+        (compilations || !isCompilation(release)),
     )
-    .sort((a, b) => b.release_date.localeCompare(a.release_date))
     .map(release => ({
       artist: release.artist_credit_name,
       album: release.release_name,
@@ -73,7 +78,9 @@ export async function readReleases(
       type: typeOf(release),
       date: release.release_date,
     }));
-}
+
+export const readReleases = async (settings, signal) =>
+  pick(await fetchReleases(settings, signal), settings);
 
 /**
  * Each once, newest first: of its editions the first that came out, and a
@@ -111,26 +118,28 @@ export function activate(host) {
   const { html, nothing, render } = host.lit;
   let last;
 
-  /** All releases, read once an hour, and again after a setting changed. */
-  const read = () => {
-    if (last && Date.now() - last.at < FRESH) return last.releases;
+  /** All releases for the days that are set, asked for once an hour. */
+  const read = async () => {
     const settings = Object.fromEntries(
       ['days', 'upcoming', 'singles', 'compilations'].map(key => [
         key,
         host.settings.get(key),
       ]),
     );
-    const mine = {
-      at: Date.now(),
-      releases: readReleases(settings, host.signal),
-    };
-    last = mine;
-    mine.releases.catch(() => {
-      if (last === mine) last = undefined;
-    });
-    return mine.releases;
+    const span = `${settings.days} ${settings.upcoming}`;
+    if (last?.span !== span || Date.now() - last.at >= FRESH) {
+      const mine = {
+        span,
+        at: Date.now(),
+        releases: fetchReleases(settings, host.signal),
+      };
+      last = mine;
+      mine.releases.catch(() => {
+        if (last === mine) last = undefined;
+      });
+    }
+    return pick(await last.releases, settings);
   };
-  host.settings.on('change', () => (last = undefined));
 
   /** Those by artists in the collection, with the artist's page. */
   const readOwn = async () => {
@@ -179,26 +188,55 @@ export function activate(host) {
       : html`<li class="row">${text}</li>`;
   };
 
-  const draw = async (container, signal, artist) => {
-    let releases;
-    try {
-      releases = await readOwn();
-    } catch (error) {
-      if (!signal.aborted) console.error('Unable to read new releases:', error);
-      return;
-    }
-    if (artist) releases = releases.filter(({ path }) => path === artist.path);
-    if (signal.aborted || !releases.length) return;
-    render(
-      html`<ul class="boxed-list">
-        ${releases.map(row)}
-      </ul>`,
-      container,
-    );
+  /** The panels on show, each with how to draw it again. */
+  const shown = new Set();
+
+  const show = async (container, signal, artist) => {
+    let latest = 0;
+    let filled = false;
+    const draw = async () => {
+      const mine = ++latest;
+      let releases;
+      try {
+        releases = await readOwn();
+      } catch (error) {
+        if (!signal.aborted)
+          console.error('Unable to read new releases:', error);
+        return;
+      }
+      // a setting changed meanwhile: that draw has the newer list
+      if (signal.aborted || mine !== latest) return;
+      if (artist)
+        releases = releases.filter(({ path }) => path === artist.path);
+      if (!releases.length && !filled) return;
+      filled = true;
+      render(
+        releases.length
+          ? html`<ul class="boxed-list">
+              ${releases.map(row)}
+            </ul>`
+          : nothing,
+        container,
+      );
+    };
+    shown.add(draw);
+    signal.addEventListener('abort', () => shown.delete(draw));
+    await draw();
   };
 
+  // what shows follows the settings at once; the days wait for the last step,
+  // as each number of days is asked for anew
+  let waiting;
+  host.settings.on('change', ({ key }) => {
+    clearTimeout(waiting);
+    waiting = setTimeout(
+      () => shown.forEach(draw => void draw()),
+      key === 'days' ? STEPS : 0,
+    );
+  });
+
   host.homePanels.define('fresh', (container, signal) =>
-    draw(container, signal),
+    show(container, signal),
   );
-  host.artistPanels.define('fresh', { title: 'New releases', render: draw });
+  host.artistPanels.define('fresh', { title: 'New releases', render: show });
 }

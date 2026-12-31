@@ -24,7 +24,7 @@ Needs JSMusicDB 5.17 or newer.
 
 ## Settings
 
-In Preferences › Plugins › New releases.
+In Preferences › Plugins › New releases. The list follows a change at once.
 
 | Setting           | Default |                                                                 |
 | ----------------- | ------- | --------------------------------------------------------------- |
