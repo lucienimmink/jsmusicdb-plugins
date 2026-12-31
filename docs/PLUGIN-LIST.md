@@ -93,7 +93,7 @@ More about your artists and albums, and what is not there.
 | [Biography](../plugins/biography/)                | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                |
 | [Collection check](../plugins/collection-check/)  | A page with a check in its address, reading the whole collection                                                                                          |
 | [Missing albums](../plugins/missing-albums/)      | An artist page button that opens a dialog, MusicBrainz through the host, comparing a discography with the collection, a cache in storage, settings, tests |
-| [New releases](../plugins/listenbrainz-releases/) | A release source, defined again after a setting changed                                                                                                   |
+| [New releases](../plugins/listenbrainz-releases/) | A home panel and a panel on the page of an artist, finding artists in the collection                                                                      |
 | [Own album art](../plugins/own-art/)              | An art source that shows from its own address, text settings                                                                                              |
 | [Similar artists](../plugins/similar-artists/)    | An artist page button that opens a dialog, Last.fm through the host, finding artists in the collection, tests                                             |
 

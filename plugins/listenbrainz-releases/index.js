@@ -1,9 +1,13 @@
 /**
- * New releases: gives the app the releases ListenBrainz knows of, which come
- * from MusicBrainz. The app shows those by artists in the collection.
+ * New releases: those ListenBrainz knows of, which come from MusicBrainz, by
+ * artists in the collection. On the home page, and on the page of an artist.
  */
 const API = 'https://api.listenbrainz.org/1/explore/fresh-releases/';
 const DAY = 86_400_000;
+/** How long what was read is used before it is asked again. */
+const FRESH = 3_600_000;
+/** The rows look like the app's, link or not. */
+const LINK = 'color: inherit; text-decoration: none';
 
 const day = time => new Date(time).toISOString().slice(0, 10);
 
@@ -17,6 +21,26 @@ const isCompilation = release =>
   release.release_group_secondary_type === 'Compilation' ||
   !!release.artist_mbids?.includes(VARIOUS_ARTISTS) ||
   /^various artists$/i.test(release.artist_credit_name);
+
+/** What MusicBrainz calls it, where that is not what people do. */
+const NAMES = {
+  Live: 'Live album',
+  Remix: 'Remix album',
+  'Mixtape/Street': 'Mixtape',
+  'DJ-mix': 'DJ mix',
+  Spokenword: 'Spoken word',
+};
+
+/** What a release is, in a word or two; undefined when nobody knows. */
+const typeOf = release => {
+  const primary = release.release_group_primary_type;
+  const secondary = release.release_group_secondary_type;
+  // a live single is a single first
+  if (primary === 'Single' || primary === 'EP') return primary;
+  if (secondary) return NAMES[secondary] ?? secondary;
+  if (isCompilation(release)) return 'Compilation';
+  return primary === 'Other' ? undefined : (primary ?? undefined);
+};
 
 export async function readReleases(
   { days, upcoming, singles, compilations },
@@ -46,23 +70,112 @@ export async function readReleases(
       artist: release.artist_credit_name,
       album: release.release_name,
       link: linkOf(release.release_mbid),
+      type: typeOf(release),
     }));
 }
 
+/** Each once: other editions are left out, a single of the same name is not. */
+const distinct = releases =>
+  [
+    ...new Map(
+      releases
+        .toReversed()
+        .map(release => [
+          `${release.path}\n${release.album.toLowerCase()}\n${release.type}`,
+          release,
+        ]),
+    ).values(),
+  ].toReversed();
+
 export function activate(host) {
-  // defined anew, the app asks again
-  const define = () => {
-    const settings = {
-      days: host.settings.get('days'),
-      upcoming: host.settings.get('upcoming'),
-      singles: host.settings.get('singles'),
-      compilations: host.settings.get('compilations'),
+  const { html, nothing, render } = host.lit;
+  let last;
+
+  /** All releases, read once an hour, and again after a setting changed. */
+  const read = () => {
+    if (last && Date.now() - last.at < FRESH) return last.releases;
+    const settings = Object.fromEntries(
+      ['days', 'upcoming', 'singles', 'compilations'].map(key => [
+        key,
+        host.settings.get(key),
+      ]),
+    );
+    const mine = {
+      at: Date.now(),
+      releases: readReleases(settings, host.signal),
     };
-    host.releaseSources.define('fresh', {
-      title: 'ListenBrainz',
-      read: () => readReleases(settings, host.signal),
+    last = mine;
+    mine.releases.catch(() => {
+      if (last === mine) last = undefined;
     });
+    return mine.releases;
   };
-  define();
-  host.settings.on('change', define);
+  host.settings.on('change', () => (last = undefined));
+
+  /** Those by artists in the collection, with the artist's page. */
+  const readOwn = async () => {
+    const releases = (await read()).filter(
+      ({ artist, album }) => artist && album,
+    );
+    const names = [...new Set(releases.map(({ artist }) => artist))];
+    const found = await host.library.match(names.map(artist => ({ artist })));
+    const paths = new Map(names.map((name, i) => [name, found[i]?.path]));
+    return distinct(
+      releases
+        .map(release => ({ ...release, path: paths.get(release.artist) }))
+        .filter(({ path }) => path),
+    );
+  };
+
+  const row = ({ artist, album, link, type }) => {
+    const text = html`<album-art
+        artist=${artist}
+        album=${album}
+        dimension="48"
+        static
+        style="flex: none; width: 48px; height: 48px"
+      ></album-art>
+      <span class="row-text">
+        <span class="row-title">${album}</span>
+        <span class="row-subtitle"
+          >${artist}
+          ${type ? html`<span class="tag">${type}</span>` : nothing}</span
+        >
+      </span>`;
+    return link
+      ? html`<li>
+          <a
+            class="row"
+            style=${LINK}
+            href=${link}
+            target="_blank"
+            rel="noopener"
+            >${text}</a
+          >
+        </li>`
+      : html`<li class="row">${text}</li>`;
+  };
+
+  const draw = async (container, signal, artist) => {
+    let releases;
+    try {
+      releases = await readOwn();
+    } catch (error) {
+      if (!signal.aborted) console.error('Unable to read new releases:', error);
+      return;
+    }
+    if (artist) releases = releases.filter(({ path }) => path === artist.path);
+    if (signal.aborted || !releases.length) return;
+    render(
+      html`<ul class="boxed-list">
+        ${releases.map(row)}
+      </ul>`,
+      container,
+    );
+  };
+
+  host.homePanels.define('fresh', (container, signal) =>
+    draw(container, signal),
+  );
+  host.artistPanels.define('fresh', { title: 'New releases', render: draw });
 }

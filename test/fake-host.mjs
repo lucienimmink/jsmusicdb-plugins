@@ -106,7 +106,7 @@ export function fakeHost({
     albumActions: {},
     trackActions: {},
     artSources: {},
-    releaseSources: {},
+    artistPanels: {},
     queueProviders: {},
     paused: 0,
     dialogs: [],
@@ -239,8 +239,8 @@ export function fakeHost({
     artSources: {
       define: (id, source) => void (calls.artSources[id] = source),
     },
-    releaseSources: {
-      define: (id, source) => void (calls.releaseSources[id] = source),
+    artistPanels: {
+      define: (id, panel) => void (calls.artistPanels[id] = panel),
     },
     queueProviders: {
       define: (id, provider) => void (calls.queueProviders[id] = provider),

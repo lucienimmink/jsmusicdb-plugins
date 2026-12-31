@@ -35,7 +35,10 @@ In Preferences › Plugins › New releases.
 
 ## How it works
 
-`host.releaseSources` gives the app every release ListenBrainz lists; the app
-shows those by artists in your collection. A release links to its page on
-MusicBrainz, where ListenBrainz has it from. It is read at most once an hour. ListenBrainz only
+The plugin reads what ListenBrainz lists, at most once an hour, and shows what is
+by artists in your collection (`host.library.match`): in a panel on the home
+page (`host.homePanels`) and under the albums of an artist (`host.artistPanels`).
+A tag says what each one is: _Album_, _EP_, _Single_, _Compilation_, _Live album_,
+_Soundtrack_ and so on, as MusicBrainz has it. A release links to its page on
+MusicBrainz, where ListenBrainz has it from. ListenBrainz only
 learns that somebody asks for new releases, not what is in your collection.

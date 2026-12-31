@@ -36,10 +36,10 @@ describe('new releases', async () => {
     release_group_primary_type: type,
   });
 
-  it('gives albums, newest first, and asks anew after a setting', async () => {
-    const urls = [];
+  it('gives albums, newest first', async () => {
+    let asked;
     globalThis.fetch = async url => {
-      urls.push(new URL(url));
+      asked = new URL(url);
       return Response.json({
         payload: {
           releases: [
@@ -50,28 +50,74 @@ describe('new releases', async () => {
         },
       });
     };
-    const host = fakeHost({
-      settings: { days: 14, upcoming: true, singles: false },
-    });
-    activate(host);
-    const first = host.calls.releaseSources.fresh;
-    assert.deepEqual(await first.read(), [
+    assert.deepEqual(await readReleases({ days: 14, upcoming: true }), [
       {
         artist: 'Band',
         album: 'New',
         link: 'https://musicbrainz.org/release/id-New',
+        type: 'Album',
       },
       {
         artist: 'Band',
         album: 'Old',
         link: 'https://musicbrainz.org/release/id-Old',
+        type: 'Album',
       },
     ]);
-    assert.equal(urls[0].searchParams.get('days'), '14');
-    await host.settings.set('singles', true);
-    const second = host.calls.releaseSources.fresh;
-    assert.notEqual(second, first);
-    assert.equal((await second.read()).length, 3);
+    assert.equal(asked.searchParams.get('days'), '14');
+  });
+
+  it('shows those by own artists, each once, at home and with the artist', async () => {
+    let asked = 0;
+    const by = (artist, ...rest) => ({
+      ...release(...rest),
+      artist_credit_name: artist,
+    });
+    globalThis.fetch = async () => {
+      asked++;
+      return Response.json({
+        payload: {
+          releases: [
+            by('Band', 'Title', '2020-01-04'),
+            by('Band', 'title', '2020-01-03'),
+            by('Band', 'Title', '2020-01-02', 'Single'),
+            by('Other', 'Else', '2020-01-01'),
+            by('Stranger', 'Unknown', '2020-01-05'),
+          ],
+        },
+      });
+    };
+    const host = fakeHost({
+      ...dom,
+      settings: { days: 14, upcoming: true, singles: true },
+      match: async queries =>
+        queries.map(({ artist }) =>
+          artist === 'Stranger' ? undefined : { path: `/${artist}` },
+        ),
+    });
+    activate(host);
+    const show = async (panel, artist) => {
+      const container = document.createElement('div');
+      await panel(container, host.signal, artist);
+      return [...container.querySelectorAll('.row')].map(({ textContent }) =>
+        textContent.replace(/\s+/g, ' ').trim(),
+      );
+    };
+    const home = host.calls.homePanels.fresh;
+    const page = host.calls.artistPanels.fresh.render;
+    assert.deepEqual(await show(home), [
+      'Title Band Album',
+      'Title Band Single',
+      'Else Other Album',
+    ]);
+    assert.deepEqual(await show(page, { path: '/Other' }), [
+      'Else Other Album',
+    ]);
+    assert.deepEqual(await show(page, { path: '/None' }), []);
+    assert.equal(asked, 1);
+    await host.settings.set('singles', false);
+    assert.equal((await show(home)).length, 2);
+    assert.equal(asked, 2);
   });
 
   it('leaves out compilations and various artists, unless asked', async () => {
@@ -102,6 +148,33 @@ describe('new releases', async () => {
       );
     assert.deepEqual(await names(false), ['Own']);
     assert.deepEqual(await names(true), ['Own', 'Best of', 'Hits', 'Sampler']);
+  });
+
+  it('says what each release is', async () => {
+    const types = [
+      ['Album', undefined, 'Album'],
+      ['Album', 'Compilation', 'Compilation'],
+      ['Album', 'Live', 'Live album'],
+      ['Album', 'Soundtrack', 'Soundtrack'],
+      ['Single', 'Remix', 'Single'],
+      ['EP', undefined, 'EP'],
+      [undefined, undefined, undefined],
+    ];
+    globalThis.fetch = async () =>
+      Response.json({
+        payload: {
+          releases: types.map(([primary, secondary], i) => ({
+            ...release(`R${i}`, '2020-01-01'),
+            release_group_primary_type: primary,
+            release_group_secondary_type: secondary,
+          })),
+        },
+      });
+    const all = { days: 14, upcoming: true, singles: true, compilations: true };
+    assert.deepEqual(
+      (await readReleases(all)).map(({ type }) => type),
+      types.map(([, , type]) => type),
+    );
   });
 });
 
