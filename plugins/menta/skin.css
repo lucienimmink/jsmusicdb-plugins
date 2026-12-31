@@ -247,4 +247,9 @@
   /* the names of albums and artists below their art, as in the icon view of Caja */
   --tile-text: below;
   --tile-align: center;
+
+  /* what the system does around an app: another window in use, and more */
+  --headerbar-inactive-bg: light-dark(#e2e2e2, #3a3a3a);
+  --headerbar-inactive-opacity: 0.6;
+  --scrollbar-width: auto;
 }

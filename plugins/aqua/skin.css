@@ -264,4 +264,14 @@
 
   /* the names of albums and artists below their art, as in Apple Music */
   --tile-text: below;
+
+  /* what the system does around an app: another window in use, and more */
+  --headerbar-inactive-bg: light-dark(#f2f2f4, #232325);
+  --headerbar-inactive-opacity: 0.5;
+  --scrollbar-width: auto;
+  --overscroll: contain;
+  --tooltip-radius: 4px;
+  --tooltip-padding: 3px 7px;
+  --tooltip-size: 0.8125rem;
+  --tooltip-delay: 1s;
 }

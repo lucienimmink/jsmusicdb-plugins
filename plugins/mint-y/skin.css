@@ -220,4 +220,8 @@
   /* the names of albums and artists below their art, as in the icon view of Nemo */
   --tile-text: below;
   --tile-align: center;
+
+  /* what the system does around an app: another window in use */
+  --headerbar-inactive-opacity: 0.6;
+  --scrollbar-width: auto;
 }

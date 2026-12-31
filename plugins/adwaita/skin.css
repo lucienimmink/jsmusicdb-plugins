@@ -170,4 +170,8 @@
   /* the names of albums and artists below their art, as in GNOME Music */
   --tile-text: below;
   --tile-align: center;
+
+  /* what the system does around an app: another window in use */
+  --headerbar-inactive-bg: light-dark(#fafafb, #222226);
+  --headerbar-inactive-opacity: 0.5;
 }

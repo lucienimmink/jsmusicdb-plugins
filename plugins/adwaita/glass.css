@@ -131,5 +131,7 @@
   --jump-text: 1rem;
   --tile-text: below;
   --tile-align: center;
+  --headerbar-inactive-bg: light-dark(#fafafb, #222226);
+  --headerbar-inactive-opacity: 0.5;
   --soft-backdrop: 1;
 }

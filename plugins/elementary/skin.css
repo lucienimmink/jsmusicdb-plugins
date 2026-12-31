@@ -221,4 +221,8 @@
 
   /* the names of albums and artists below their art, as in its Music app */
   --tile-text: below;
+
+  /* what the system does around an app: another window in use */
+  --headerbar-inactive-bg: light-dark(#ebebeb, #2d2d2d);
+  --headerbar-inactive-opacity: 0.6;
 }

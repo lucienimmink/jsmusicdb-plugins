@@ -330,4 +330,10 @@
 
   /* the names of albums and artists below their art, as in Media Player */
   --tile-text: below;
+
+  /* what the system does around an app: another window in use, and more */
+  --headerbar-inactive-opacity: 0.6;
+  --tooltip-radius: 4px;
+  --tooltip-padding: 5px 9px;
+  --tooltip-size: 0.75rem;
 }

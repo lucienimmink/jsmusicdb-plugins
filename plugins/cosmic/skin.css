@@ -199,4 +199,7 @@
   /* the names of albums and artists below their art, as in the grid of COSMIC Files */
   --tile-text: below;
   --tile-align: center;
+
+  /* what the system does around an app: another window in use */
+  --headerbar-inactive-opacity: 0.6;
 }

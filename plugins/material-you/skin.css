@@ -418,4 +418,12 @@
 
   /* the names of albums and artists below their art, as in YouTube Music */
   --tile-text: below;
+
+  /* what the system does around an app: another window in use, and more */
+  --headerbar-inactive-opacity: 1;
+  --overscroll: contain;
+  --haptics: 1;
+  --tooltip-radius: 4px;
+  --tooltip-padding: 4px 8px;
+  --tooltip-size: 0.75rem;
 }
