@@ -79,6 +79,7 @@
   --edge-easing: cubic-bezier(0.2, 0, 0, 1);
   --slide-easing: cubic-bezier(0.2, 0, 0, 1);
   --dialog-scale: 0.96;
+  --menu-icons: none;
   --popover-motion: 0.15s;
   --popover-scale: 0.96;
   --popover-shift: -4px;

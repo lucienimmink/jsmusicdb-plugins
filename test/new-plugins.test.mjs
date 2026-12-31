@@ -223,6 +223,234 @@ describe('radio', async () => {
   });
 });
 
+describe('radio by preference and artist radio', async () => {
+  const { activate } = await import('../plugins/radio/index.js');
+  const { createStations, rotationFor } =
+    await import('../plugins/radio/stations.js');
+  // 30 artists with 6 tracks each; Last.fm does not know the last one
+  const names = Array.from({ length: 30 }, (_, i) => `Artist ${i}`);
+  const songs = names.flatMap(artist =>
+    Array.from({ length: 6 }, (_, i) =>
+      track(artist, `Song ${i}`, { duration: i === 5 ? 800 : 200 }),
+    ),
+  );
+  const byId = Object.fromEntries(songs.map(song => [song.id, song]));
+  const artistsOf = ids => ids.map(id => byId[id].artist);
+  const collection = {
+    lastfm: async (method, { artist }) => {
+      if (method === 'user.getTopArtists') {
+        const artists = ['Not here', ...names.slice(0, 25)];
+        return { topartists: { artist: artists.map(name => ({ name })) } };
+      }
+      if (artist === names.at(-1)) throw new Error('unknown artist');
+      if (method === 'artist.getSimilar') {
+        const at = names.indexOf(artist);
+        const near = [1, 2, 3, 4, 5, 6, 7].map(i => names[(at + i) % 29]);
+        return { similarartists: { artist: near.map(name => ({ name })) } };
+      }
+      const own = songs.filter(song => song.artist === artist);
+      return {
+        toptracks: {
+          track: own.map(({ title }) => ({ name: title })),
+        },
+      };
+    },
+    match: async queries =>
+      queries.map(({ artist, track: title }) =>
+        title
+          ? songs.find(song => song.artist === artist && song.title === title)
+          : names.includes(artist)
+            ? { name: artist }
+            : undefined,
+      ),
+    artists: async () => names.map(name => ({ name })),
+    albums: async artist => [{ artist, name: 'Record' }],
+    tracks: async artist => songs.filter(song => song.artist === artist),
+  };
+  const choose = async (host, id, max = 20) => {
+    const container = document.createElement('div');
+    const shown = [];
+    await host.calls.playlistSources[id](container, {
+      signal: host.signal,
+      max,
+      show: async playlist => shown.push(playlist),
+    });
+    return { container, shown };
+  };
+
+  it('gives every third track to the favourites', () => {
+    assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 11].map(rotationFor), [
+      'high',
+      'low',
+      'low',
+      'high',
+      'low',
+      'medium',
+      'high',
+      'medium',
+    ]);
+  });
+
+  it('follows the rotation, without repeats', async () => {
+    const host = fakeHost(collection);
+    const { name, tracks } = await createStations(host).byPreference({
+      max: 20,
+    });
+    assert.equal(name, 'Radio based on what lastfm-user listened to lately');
+    assert.equal(tracks.length, 20);
+    assert.equal(new Set(tracks).size, 20);
+    artistsOf(tracks).forEach((artist, i) => {
+      const at = names.indexOf(artist);
+      const rotation = at < 10 ? 'high' : at < 25 ? 'medium' : 'low';
+      assert.equal(rotation, rotationFor(i + 1));
+      if (rotation !== 'high') assert.ok(byId[tracks[i]].duration <= 360);
+    });
+  });
+
+  it('goes on with other artists once a rotation has no tracks left', async () => {
+    const host = fakeHost(collection);
+    const { tracks } = await createStations(host).byPreference({ max: 1000 });
+    // the long track of medium and low artists does not fit
+    assert.ok(tracks.length > 100 && tracks.length <= 160);
+    assert.equal(new Set(tracks).size, tracks.length);
+  });
+
+  it('starts with the artist, and goes from one to a similar one', async () => {
+    const host = fakeHost(collection);
+    const { name, tracks } = await createStations(host).byArtist('Artist 3', {
+      max: 25,
+    });
+    assert.equal(name, 'Artist radio for Artist 3');
+    assert.equal(tracks.length, 25);
+    const artists = artistsOf(tracks);
+    assert.equal(artists[0], 'Artist 3');
+    artists.slice(1).forEach((artist, i) => {
+      const step = names.indexOf(artist) - names.indexOf(artists[i]);
+      assert.ok((step + 29) % 29 <= 7, `${artists[i]} to ${artist}`);
+      assert.ok(!artists.slice(Math.max(0, i - 4), i + 1).includes(artist));
+    });
+  });
+
+  it('goes back to an earlier artist at a dead end', async () => {
+    const host = fakeHost({
+      ...collection,
+      // everyone is like Artist 1 and 2, who are like no one else
+      lastfm: async (method, params) =>
+        method === 'artist.getSimilar'
+          ? {
+              similarartists: {
+                artist:
+                  params.artist === 'Artist 0'
+                    ? [{ name: 'Artist 1' }, { name: 'Artist 2' }]
+                    : [],
+              },
+            }
+          : collection.lastfm(method, params),
+    });
+    const { tracks } = await createStations(host).byArtist('Artist 0', {
+      max: 25,
+    });
+    // the 5 short tracks of each
+    assert.equal(tracks.length, 11);
+  });
+
+  it('plays an artist Last.fm does not know, and ends there', async () => {
+    const host = fakeHost(collection);
+    const { tracks } = await createStations(host).byArtist('Artist 29', {
+      max: 25,
+    });
+    assert.deepEqual(artistsOf(tracks), ['Artist 29']);
+  });
+
+  it('stops with what it has when it takes too long', async () => {
+    mock.timers.enable({ apis: ['Date'] });
+    const host = fakeHost({
+      ...collection,
+      lastfm: async (...args) => {
+        mock.timers.tick(10_000);
+        return collection.lastfm(...args);
+      },
+    });
+    const { tracks } = await createStations(host).byArtist('Artist 3', {
+      max: 25,
+    });
+    assert.ok(tracks.length > 0 && tracks.length < 6);
+  });
+
+  it('starts artist radio from the menu, and more of it follows', async () => {
+    const host = fakeHost(collection);
+    activate(host);
+    await host.calls.trackActions.artist.run(songs[0]);
+    const [{ ids, options }] = host.calls.played;
+    assert.equal(ids.length, 50);
+    assert.deepEqual(options, {
+      name: 'Artist radio for Artist 0',
+      continueWith: 'artist',
+    });
+    const next = await host.calls.queueProviders.artist.next({
+      tracks: ids.map(id => byId[id]),
+      max: 5,
+    });
+    assert.equal(next.name, 'Artist radio for Artist 0');
+    assert.equal(next.tracks.length, 5);
+  });
+
+  it('shows the radio by preference, and only with a Last.fm account', async () => {
+    const host = fakeHost({ ...dom, ...collection });
+    activate(host);
+    assert.deepEqual(host.calls.hidden, { artist: false, preference: false });
+    const { shown, container } = await choose(host, 'preference');
+    assert.equal(shown[0].tracks.length, 20);
+    assert.equal(shown[0].continueWith, 'preference');
+    assert.match(container.textContent, /20 tracks from your collection/);
+
+    const without = fakeHost({ ...collection, accounts: { lastfm: false } });
+    activate(without);
+    assert.equal(without.calls.hidden.preference, true);
+  });
+
+  it('makes the radio of the artist chosen last', async () => {
+    const host = fakeHost({ ...dom, ...collection });
+    activate(host);
+    const { shown, container } = await choose(host, 'artist');
+    assert.equal(shown.length, 0);
+    const select = container.querySelector('select');
+    assert.equal(select.options.length, 31);
+    for (const artist of ['Artist 1', 'Artist 2']) {
+      select.value = artist;
+      select.dispatchEvent(new window.Event('change'));
+    }
+    await until(() => assert.ok(shown.length));
+    assert.deepEqual(
+      shown.map(({ name }) => name),
+      ['Artist radio for Artist 2'],
+    );
+    assert.match(container.textContent, /20 tracks from your collection/);
+  });
+
+  it('offers to try again when Last.fm fails', async () => {
+    const error = console.error;
+    console.error = () => {};
+    let fails = true;
+    const host = fakeHost({
+      ...dom,
+      ...collection,
+      lastfm: async (...args) => {
+        if (fails) throw new Error('offline');
+        return collection.lastfm(...args);
+      },
+    });
+    activate(host);
+    const { shown, container } = await choose(host, 'preference');
+    console.error = error;
+    assert.match(container.textContent, /could not be made/);
+    fails = false;
+    container.querySelector('button').click();
+    await until(() => assert.ok(shown.length));
+    assert.equal(shown[0].tracks.length, 20);
+  });
+});
+
 describe('AutoEQ', async () => {
   const { activate } = await import('../plugins/autoeq/index.js');
   const { parseIndex, search } = await import('../plugins/autoeq/profiles.js');

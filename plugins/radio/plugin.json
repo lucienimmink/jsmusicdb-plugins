@@ -1,24 +1,41 @@
 {
   "id": "radio",
   "name": "Radio",
-  "version": "1.0.0",
-  "description": "Starts a radio from any track, with similar music from your collection according to Last.fm, and keeps the music going when a playlist ends.",
+  "version": "1.1.0",
+  "description": "Radio from your own collection: by an artist, by a track or by what you listen to on Last.fm. Also keeps the music going when a playlist ends.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/radio",
   "jsmusicdb": "^5.17",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": [
+    "accounts:read",
     "queue:provide",
     "library:read",
     "playback:control",
     "lastfm:read"
   ],
   "contributes": {
+    "playlistSources": [
+      {
+        "id": "preference",
+        "title": "Radio by preference"
+      },
+      {
+        "id": "artist",
+        "title": "Artist radio"
+      }
+    ],
     "trackActions": [
       {
         "id": "start",
-        "title": "Start radio from this track"
+        "title": "Start radio from this track",
+        "icon": "icon.svg"
+      },
+      {
+        "id": "artist",
+        "title": "Start artist radio",
+        "icon": "artist.svg"
       }
     ]
   }

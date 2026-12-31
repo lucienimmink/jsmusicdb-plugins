@@ -50,6 +50,7 @@ export function fakeHost({
   match = async queries => queries.map(() => undefined),
   search = async () => ({ artists: [], albums: [], tracks: [] }),
   track = async () => undefined,
+  artists = async () => [],
   albums = async () => [],
   tracks = async () => [],
   scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
@@ -167,6 +168,7 @@ export function fakeHost({
         return match(queries);
       },
       tracks: async (artist, album) => tracks(artist, album),
+      artists: async () => artists(),
       albums: async artist => albums(artist),
       search: async query => {
         calls.search.push(query);

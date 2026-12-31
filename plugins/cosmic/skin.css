@@ -99,6 +99,8 @@
   --progress-radius: 99px;
   --progress-pulse: progress-run 2s ease-in-out;
   --ring-width: 2;
+  /* its menus have no icons */
+  --menu-icons: none;
   --popover-shadow: 0 0 0 1px var(--border-colour), 0 4px 8px rgb(0 0 0 / 25%);
   --drop-border: 1px solid var(--primary);
   --drop-radius: 8px;

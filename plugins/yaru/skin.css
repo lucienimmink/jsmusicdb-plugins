@@ -116,6 +116,8 @@
   /* its progress bar, popover and place to drop */
   --progress-height: 8px;
   --progress-radius: 99px;
+  /* its menus have no icons */
+  --menu-icons: none;
   --popover-shadow:
     0 0 0 1px light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 10%)),
     0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
