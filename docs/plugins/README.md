@@ -3,7 +3,7 @@
 Features that moved out of the app, or that never were in it, written down so
 they can be built as plugins. Each page describes what the feature does, what
 the plugin should do and what it needs from the plugin host. How to write a
-plugin is in [PLUGINS.md](../JSMusicDB/PLUGINS.md), with working examples in
+plugin is in [PLUGINS.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md), with working examples in
 [`plugins/`](../../plugins/).
 
 Track ids changed format in JSMusicDB 5, which reads the collection in format
@@ -15,9 +15,9 @@ that kept an id sees a new one; the
 [webhook scrobbler](../../plugins/webhook-scrobbler/README.md#track-ids) shows
 how to convert one.
 
-| Plugin                                    | What it does                                                                           | Status                      |
-| ----------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------- |
-| [Manual scrobbling](manual-scrobbling.md) | Saves Last.fm scrobbles on the device and sends them when you choose.                  | Removed from the app in 4.6 |
-| [Listening history](history.md)           | What you listened to last week, last month or last year, from Last.fm or ListenBrainz. | Built into the app          |
-| [Lyrics](lyrics.md)                       | The lyrics of the playing track over the album art, karaoke style when timed.          | Idea                        |
-| [Biography](biography.md)                 | A button on the artist and album pages that opens their biography in a dialog.         | Idea                        |
+| Plugin                                    | What it does                                                                           | Status                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Manual scrobbling](manual-scrobbling.md) | Saves Last.fm scrobbles on the device and sends them when you choose.                  | [A plugin](../../plugins/manual-scrobbling/), out of the app since 4.6 |
+| [Listening history](history.md)           | What you listened to last week, last month or last year, from Last.fm or ListenBrainz. | [A plugin](../../plugins/history/)                                     |
+| [Lyrics](lyrics.md)                       | The lyrics of the playing track over the album art, karaoke style when timed.          | [A plugin](../../plugins/lyrics/)                                      |
+| [Biography](biography.md)                 | A button on the artist and album pages that opens their biography in a dialog.         | [A plugin](../../plugins/biography/)                                   |

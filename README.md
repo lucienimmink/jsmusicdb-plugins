@@ -7,7 +7,8 @@ A plugin is a zip with a `plugin.json` and an ES module. The owner of a
 node-mp3stream server uploads it in JSMusicDB, under Preferences › Plugins,
 and everyone who signs in to that server can then use it. Plugins can add
 pages, a panel on the home page, buttons, overlays and visualizers on Now
-playing, settings, or behaviour without any UI.
+playing, items in the menu of a track, playlists and what follows them, new
+releases, album art, skins, settings, or behaviour without any UI.
 
 The full plugin API is described in
 [PLUGINS.md](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md)

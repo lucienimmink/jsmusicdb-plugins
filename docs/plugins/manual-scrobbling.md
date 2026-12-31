@@ -6,7 +6,7 @@ repository, on the plugin host of 4.7, which added what it needs (see the
 end of this page). Removed from the app itself in 4.6.
 
 This page describes what the built-in feature did, so it can be rebuilt as a
-plugin on the [plugin host](../JSMusicDB/PLUGINS.md). The plugin does
+plugin on the [plugin host](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md). The plugin does
 more than the feature did: it can also hold back ListenBrainz listens. The
 page ends with what the host API needs before that can happen.
 

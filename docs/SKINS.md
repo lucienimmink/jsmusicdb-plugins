@@ -5,6 +5,7 @@
 - [A skin's icons](#a-skins-icons)
 - [A variant of a skin](#a-variant-of-a-skin)
 - [The seek bar and what moves](#the-seek-bar-and-what-moves)
+- [Menus, and more of the system](#menus-and-more-of-the-system)
 - [Checking a skin](#checking-a-skin)
 
 ## A skin's icons
@@ -56,6 +57,22 @@ what you set `--playing-player-motion` to.
 
 Older versions ignore these. All of them are in the
 [plugin docs](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md#skins-hostskins).
+
+## Menus, and more of the system
+
+From JSMusicDB 5.17 on the menu of a track has icons, also for what plugins add
+to it. Set `--menu-icons: none` for a system whose menus have none, as
+[adwaita](../plugins/adwaita/), [yaru](../plugins/yaru/),
+[elementary](../plugins/elementary/), [cosmic](../plugins/cosmic/) and
+[mozilla](../plugins/mozilla/) do. Leave it out to keep them.
+
+Also from 5.17 on:
+
+- `--headerbar-inactive-…`: the header bar while another window is in use,
+- `--scrollbar-width`: how wide scrollbars are,
+- `--tooltip-…`: the corners, shadow, room, text size and delay of a tooltip,
+- `--overscroll`: whether the page stretches or bounces at its ends,
+- `--haptics`: whether you can feel a switch on a phone.
 
 ## Checking a skin
 
