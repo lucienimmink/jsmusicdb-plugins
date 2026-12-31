@@ -1,0 +1,612 @@
+import assert from 'node:assert/strict';
+import { afterEach, describe, it, mock } from 'node:test';
+import { dom, text, until } from './dom.mjs';
+import { fakeHost, trackId } from './fake-host.mjs';
+
+const track = (artist, title, more = {}) => ({
+  id: trackId(`${artist}|${title}`),
+  title,
+  artist,
+  artists: [artist],
+  albumArtist: artist,
+  album: 'Record',
+  year: 1995,
+  number: 1,
+  disc: 1,
+  duration: 200,
+  type: 'flac',
+  file: `${artist}/Record/${title}.flac`,
+  path: `/letter/X/artist/${artist}/album/Record`,
+  ...more,
+});
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+  mock.timers.reset();
+});
+
+describe('new releases', async () => {
+  const { activate } =
+    await import('../plugins/listenbrainz-releases/index.js');
+  const release = (name, date, type = 'Album') => ({
+    artist_credit_name: 'Band',
+    release_name: name,
+    release_date: date,
+    release_mbid: `id-${name}`,
+    release_group_primary_type: type,
+  });
+
+  it('gives albums, newest first, and asks anew after a setting', async () => {
+    const urls = [];
+    globalThis.fetch = async url => {
+      urls.push(new URL(url));
+      return Response.json({
+        payload: {
+          releases: [
+            release('Old', '2020-01-01'),
+            release('Song', '2020-01-03', 'Single'),
+            release('New', '2020-01-02'),
+          ],
+        },
+      });
+    };
+    const host = fakeHost({
+      settings: { days: 14, upcoming: true, singles: false },
+    });
+    activate(host);
+    const first = host.calls.releaseSources.fresh;
+    assert.deepEqual(await first.read(), [
+      {
+        artist: 'Band',
+        album: 'New',
+        link: 'https://musicbrainz.org/release/id-New',
+      },
+      {
+        artist: 'Band',
+        album: 'Old',
+        link: 'https://musicbrainz.org/release/id-Old',
+      },
+    ]);
+    assert.equal(urls[0].searchParams.get('days'), '14');
+    await host.settings.set('singles', true);
+    const second = host.calls.releaseSources.fresh;
+    assert.notEqual(second, first);
+    assert.equal((await second.read()).length, 3);
+  });
+});
+
+describe('own album art', async () => {
+  const { activate, fillIn } = await import('../plugins/own-art/index.js');
+
+  it('fills in the address, and needs all that is in it', () => {
+    const query = { artist: 'AC/DC', album: 'Back in Black' };
+    assert.equal(
+      fillIn('https://me.example/{artist}/{album}-{size}.jpg', query),
+      'https://me.example/AC%2FDC/Back%20in%20Black-{size}.jpg',
+    );
+    assert.equal(fillIn('https://me.example/{mbid}.jpg', query), undefined);
+    assert.equal(fillIn('http://me.example/{album}.jpg', query), undefined);
+    assert.equal(fillIn('', query), undefined);
+  });
+
+  it('gives only art that is there, to show from its own address', async () => {
+    const host = fakeHost({
+      settings: { album: 'https://me.example/{size}/{album}.jpg', artist: '' },
+    });
+    const asked = [];
+    activate(host, async url => {
+      asked.push(url);
+      return url.includes('Here');
+    });
+    const { find } = host.calls.artSources.own;
+    const { signal } = host;
+    assert.deepEqual(await find({ artist: 'A', album: 'Here', signal }), {
+      url: 'https://me.example/{size}/Here.jpg',
+      direct: true,
+    });
+    assert.equal(await find({ artist: 'A', album: 'Gone', signal }), undefined);
+    assert.equal(await find({ artist: 'A', signal }), undefined);
+    assert.deepEqual(asked, [
+      'https://me.example/400/Here.jpg',
+      'https://me.example/400/Gone.jpg',
+    ]);
+  });
+});
+
+describe('radio', async () => {
+  const { activate } = await import('../plugins/radio/index.js');
+  const { spread } = await import('../plugins/radio/pick.js');
+  const songs = ['A', 'B', 'C'].flatMap(artist =>
+    Array.from({ length: 10 }, (_, i) => track(artist, `${artist}${i}`)),
+  );
+  const library = {
+    lastfm: async method =>
+      method === 'track.getSimilar'
+        ? {
+            similartracks: {
+              track: [
+                ...songs.map(({ title, artist }) => ({
+                  name: title,
+                  artist: { name: artist },
+                })),
+                { name: 'Not here', artist: { name: 'Z' } },
+              ],
+            },
+          }
+        : {},
+    match: async queries =>
+      queries.map(({ artist, track: title }) =>
+        songs.find(song => song.artist === artist && song.title === title),
+      ),
+    albums: async () => [
+      { artist: 'A', name: 'Record', year: 1995 },
+      { artist: 'B', name: 'Record', year: 2005 },
+    ],
+    tracks: async artist => songs.filter(song => song.artist === artist),
+  };
+
+  it('starts with the track, and goes on by itself without repeats', async () => {
+    const host = fakeHost(library);
+    activate(host);
+    await host.calls.trackActions.start.run(songs[0]);
+    const [{ ids, options }] = host.calls.played;
+    assert.equal(ids[0], songs[0].id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.deepEqual(options, {
+      name: `Radio: ${songs[0].title}`,
+      continueWith: 'similar',
+    });
+    // all have played now
+    const next = await host.calls.queueProviders.similar.next({
+      tracks: songs,
+      max: 10,
+    });
+    assert.deepEqual(next.tracks, []);
+  });
+
+  it('says so when nothing goes with it', async () => {
+    const host = fakeHost({ lastfm: async () => ({}) });
+    activate(host);
+    await host.calls.trackActions.start.run(songs[0]);
+    assert.equal(host.calls.played.length, 0);
+    assert.match(host.calls.notify.at(-1), /Nothing in your collection/);
+  });
+
+  it('picks music of the decade', async () => {
+    const host = fakeHost(library);
+    activate(host);
+    const next = await host.calls.queueProviders.decade.next({
+      tracks: [track('Q', 'Q', { year: 1999 })],
+      max: 10,
+    });
+    assert.equal(next.name, 'Music from the 1990s');
+    assert.equal(next.tracks.length, 2);
+    assert.ok(songs.slice(0, 10).some(({ id }) => id === next.tracks[0]));
+  });
+
+  it('keeps tracks of one artist apart', () => {
+    const by = artist => ({ artist });
+    assert.deepEqual(
+      spread([by('a'), by('a'), by('b'), by('b')]).map(({ artist }) => artist),
+      ['a', 'b', 'a', 'b'],
+    );
+  });
+});
+
+describe('AutoEQ', async () => {
+  const { activate } = await import('../plugins/autoeq/index.js');
+  const { parseIndex, search } = await import('../plugins/autoeq/profiles.js');
+  const INDEX = [
+    '# Index',
+    '- [Sennheiser HD 600](./a/over-ear/Sennheiser%20HD%20600) by a',
+    '- [Sennheiser HD 600 (2020)](./b/x/Sennheiser%20HD%20600%20(2020)) by b on GRAS',
+    '- [Evil](./../../x) by c',
+  ].join('\n');
+
+  it('reads and searches the list', () => {
+    const profiles = parseIndex(INDEX);
+    assert.deepEqual(profiles[1], {
+      name: 'Sennheiser HD 600 (2020)',
+      path: 'b/x/Sennheiser%20HD%20600%20(2020)',
+      by: 'b on GRAS',
+    });
+    assert.equal(profiles.length, 2);
+    assert.equal(search(profiles, 'hd 600 senn').length, 2);
+    assert.equal(search(profiles, 'sennheiser hd 600')[0].by, 'a');
+    assert.deepEqual(search(profiles, ' '), []);
+  });
+
+  it('sets the equalizer for the chosen headphones, and removes it', async () => {
+    const urls = [];
+    globalThis.fetch = async url => {
+      urls.push(url);
+      return new Response(url.endsWith('INDEX.md') ? INDEX : 'Preamp: -6 dB');
+    };
+    const host = fakeHost({ ...dom, plugin: { id: 'autoeq' } });
+    host.equalizer.parse = () => ({
+      name: 'x',
+      preamp: -6,
+      bands: [],
+      notes: [],
+    });
+    await activate(host);
+    assert.equal(host.calls.subtitles.headphones, 'None chosen');
+    await host.calls.settingsPages.headphones.load();
+    const page = document.createElement('autoeq-headphones');
+    document.body.append(page);
+    await until(() => assert.ok(page._profiles));
+    const input = page.shadowRoot.querySelector('input');
+    input.value = 'hd 600';
+    input.dispatchEvent(new window.Event('input'));
+    await page.updateComplete;
+    assert.deepEqual(text(page, '.row-title'), [
+      'Sennheiser HD 600',
+      'Sennheiser HD 600 (2020)',
+    ]);
+    page.shadowRoot.querySelector('.btn').click();
+    await until(() =>
+      assert.equal(text(page, '.btn-destructive')[0], 'Remove'),
+    );
+    assert.equal(
+      urls.at(-1),
+      'https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/a/over-ear/Sennheiser%20HD%20600/Sennheiser%20HD%20600%20ParametricEQ.txt',
+    );
+    assert.equal(host.equalizer.enabled, true);
+    assert.equal(host.equalizer.active().name, 'Sennheiser HD 600');
+    assert.equal(host.equalizer.active().preamp, -6);
+    page.shadowRoot.querySelector('.btn-destructive').click();
+    await until(() => assert.equal(text(page, '.btn-destructive').length, 0));
+    assert.equal(host.equalizer.presets().length, 1);
+    page.remove();
+  });
+});
+
+describe('smart playlists', async () => {
+  const { activate } = await import('../plugins/smart-playlists/index.js');
+  const { EMPTY, pick } = await import('../plugins/smart-playlists/rules.js');
+  const all = [
+    track('Björk', 'Hyperballad', { year: 1995, duration: 321 }),
+    track('Muse', 'Starlight', { year: 2006, duration: 240, type: 'mp3' }),
+    track('Yes', 'Close to the Edge', { year: 1972, duration: 1122 }),
+    track('Nobody', 'No year', { year: undefined }),
+  ];
+  const titles = rules =>
+    pick(all, { ...EMPTY, order: 'oldest', ...rules }, 1).tracks.map(
+      ({ title }) => title,
+    );
+
+  it('picks by its rules', () => {
+    assert.deepEqual(titles({ artist: 'bjork, yes' }), [
+      'Close to the Edge',
+      'Hyperballad',
+    ]);
+    assert.deepEqual(titles({ from: '1990', to: '1999' }), ['Hyperballad']);
+    assert.deepEqual(titles({ longer: '10' }), ['Close to the Edge']);
+    assert.deepEqual(titles({ type: 'mp3' }), ['Starlight']);
+    assert.deepEqual(titles({}), []);
+    assert.equal(titles({ from: '1900', limit: '2' }).length, 2);
+  });
+
+  it('shuffles the same way until it is asked to again', () => {
+    const many = Array.from({ length: 50 }, (_, i) => track('A', `t${i}`));
+    const ids = seed =>
+      pick(many, { ...EMPTY, artist: 'a' }, seed)
+        .tracks.map(({ id }) => id)
+        .join();
+    assert.equal(ids(1), ids(1));
+    assert.notEqual(ids(1), ids(2));
+  });
+
+  for (const [name, tracks] of [
+    ['all at once', async artist => (artist ? [] : all)],
+    [
+      'album by album in an older app',
+      async artist => {
+        if (!artist) throw new Error('no artist');
+        return all.filter(song => song.artist === artist);
+      },
+    ],
+  ]) {
+    it(`shows the playlist, reading ${name}`, async () => {
+      const host = fakeHost({
+        ...dom,
+        tracks,
+        albums: async () =>
+          all.map(({ artist, album }) => ({ artist, name: album })),
+      });
+      activate(host);
+      const container = document.createElement('div');
+      const shown = [];
+      await host.calls.playlistSources.smart(container, {
+        signal: host.signal,
+        show: async playlist => shown.push(playlist),
+      });
+      assert.equal(shown[0].name, 'The nineties');
+      assert.deepEqual(shown[0].tracks, [all[0].id]);
+      const artist = container.querySelector('#smart-artist');
+      artist.value = 'muse';
+      artist.dispatchEvent(new window.Event('input'));
+      await until(() => assert.equal(shown.length, 2));
+      assert.deepEqual(shown[1].tracks, []);
+      assert.equal(host.stored.get('playlists')[0].artist, 'muse');
+    });
+  }
+});
+
+describe('on this day', async () => {
+  const { activate } = await import('../plugins/on-this-day/index.js');
+  const { earlier } = await import('../plugins/on-this-day/days.js');
+
+  it('has no 29 February in most years', () => {
+    assert.equal(earlier(new Date(2028, 1, 29), 1), undefined);
+    assert.ok(earlier(new Date(2028, 1, 29), 4));
+  });
+
+  it('shows the top album of each earlier year, once a day read', async () => {
+    const year = new Date().getFullYear();
+    const listen = album => ({
+      artist: { '#text': 'Band' },
+      album: { '#text': album },
+      date: { uts: '1' },
+    });
+    const host = fakeHost({
+      ...dom,
+      lastfm: async (_method, { from }) => {
+        const then = new Date(Number(from) * 1000).getFullYear();
+        return {
+          recenttracks: {
+            track:
+              then === year - 2
+                ? [listen('One'), listen('Two'), listen('Two')]
+                : [],
+          },
+        };
+      },
+      match: async queries =>
+        queries.map(({ album }) =>
+          album === 'Two' ? { path: '/two' } : undefined,
+        ),
+    });
+    activate(host);
+    assert.equal(host.calls.hidden.today, false);
+    const draw = async () => {
+      const container = document.createElement('div');
+      await host.calls.homePanels.today(container, host.signal);
+      return container;
+    };
+    const container = await draw();
+    const asked = host.calls.lastfm.length;
+    assert.equal(container.querySelectorAll('.row').length, 1);
+    assert.equal(container.querySelector('a').getAttribute('href'), '/two');
+    assert.match(
+      container.textContent.replace(/\s+/g, ' '),
+      /Two Band · 2 years ago · 3 tracks that day/,
+    );
+    await draw();
+    assert.equal(host.calls.lastfm.length, asked);
+  });
+
+  it('reads ListenBrainz without Last.fm', async () => {
+    const host = fakeHost({
+      ...dom,
+      accounts: { lastfm: false, listenbrainz: true },
+      listenbrainz: async (_path, { max_ts }) => ({
+        payload: {
+          listens: [
+            {
+              listened_at: Number(max_ts) - 60,
+              track_metadata: { artist_name: 'Band', release_name: 'One' },
+            },
+            {
+              listened_at: Number(max_ts) - 90_000,
+              track_metadata: { artist_name: 'Band', release_name: 'Before' },
+            },
+          ],
+        },
+      }),
+    });
+    activate(host);
+    const container = document.createElement('div');
+    await host.calls.homePanels.today(container, host.signal);
+    assert.equal(container.querySelectorAll('.row').length, 5);
+    assert.doesNotMatch(container.textContent, /Before/);
+  });
+});
+
+describe('forgotten albums', async () => {
+  const { activate } = await import('../plugins/forgotten-albums/index.js');
+  const { ofTheDay } = await import('../plugins/forgotten-albums/forgotten.js');
+
+  it('shows albums of the collection that did not play lately', async () => {
+    const album = (name, playcount) => ({
+      name,
+      artist: { name: 'Band' },
+      playcount: String(playcount),
+    });
+    const host = fakeHost({
+      ...dom,
+      settings: { count: 4, plays: 20 },
+      lastfm: async (_method, { period }) => ({
+        topalbums: {
+          album:
+            period === 'overall'
+              ? [
+                  album('Still loved (Deluxe)', 90),
+                  album('Forgotten', 80),
+                  album('Not owned', 70),
+                  album('Hardly', 3),
+                ]
+              : [album('Still loved', 9)],
+        },
+      }),
+      match: async queries =>
+        queries.map(({ artist, album: name }) =>
+          name === 'Not owned' ? undefined : { artist, name, path: `/${name}` },
+        ),
+    });
+    activate(host);
+    const container = document.createElement('div');
+    await host.calls.homePanels.forgotten(container, host.signal);
+    const links = [...container.querySelectorAll('a')];
+    assert.deepEqual(
+      links.map(link => link.getAttribute('href')),
+      ['/Forgotten'],
+    );
+  });
+
+  it('shows others the next day', () => {
+    const albums = [1, 2, 3, 4, 5];
+    const one = ofTheDay(albums, 2, new Date(2027, 0, 1));
+    const two = ofTheDay(albums, 2, new Date(2027, 0, 2));
+    assert.equal(one.length, 2);
+    assert.ok(two.every(item => !one.includes(item)));
+  });
+});
+
+describe('sleep timer', async () => {
+  const { activate } = await import('../plugins/sleep-timer/index.js');
+  const { createTimer } = await import('../plugins/sleep-timer/timer.js');
+  const start = () => {
+    mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+    const volume = { available: true, canMute: true, level: 0.8, muted: false };
+    const player = { state: 'playing', time: 0 };
+    const host = fakeHost({ ...dom, settings: { fade: true }, volume, player });
+    return { host, volume, player };
+  };
+  /** Lets what was started by a timer finish. */
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+  };
+
+  it('fades out, stops, and gives the volume back', async () => {
+    const { host, volume } = start();
+    const timer = createTimer(host);
+    timer.set(Date.now() + 15 * 60_000);
+    mock.timers.tick(14 * 60_000);
+    assert.equal(volume.level, 0.8);
+    mock.timers.tick(40_000);
+    mock.timers.tick(10_000);
+    assert.ok(volume.level < 0.5, `${volume.level}`);
+    assert.equal(host.calls.paused, 0);
+    mock.timers.tick(10_000);
+    await settle();
+    assert.equal(host.calls.paused, 1);
+    assert.equal(volume.level, 0.8);
+    assert.equal(timer.state(), undefined);
+  });
+
+  it('stops just before the track ends, also after a skip', async () => {
+    const { host } = start();
+    const timer = createTimer(host);
+    timer.set('track');
+    host.emitPlayer('progress', { position: 99, duration: 100 });
+    host.emitPlayer('track-change', {});
+    mock.timers.tick(2000);
+    assert.equal(host.calls.paused, 0);
+    host.emitPlayer('progress', { position: 99, duration: 100 });
+    mock.timers.tick(700);
+    assert.equal(host.calls.paused, 1);
+  });
+
+  it('gives the volume back when it is turned off while it fades', async () => {
+    const { host, volume } = start();
+    const timer = createTimer(host);
+    timer.set(Date.now() + 15_000);
+    mock.timers.tick(0);
+    mock.timers.tick(10_000);
+    assert.ok(volume.level < 0.8);
+    timer.clear();
+    await settle();
+    mock.timers.tick(60_000);
+    assert.equal(volume.level, 0.8);
+    assert.equal(host.calls.paused, 0);
+  });
+
+  it('is set in its dialog', () => {
+    const { host } = start();
+    let closed = 0;
+    host.dialog.open = options => {
+      host.calls.dialogs.push(options);
+      return { close: () => closed++ };
+    };
+    activate(host);
+    host.calls.nowPlayingActions.sleep.run();
+    const container = document.createElement('div');
+    host.calls.dialogs[0].render(container, host.signal);
+    const rows = [...container.querySelectorAll('button.row')];
+    assert.equal(rows.length, 6);
+    rows[1].click();
+    assert.equal(closed, 1);
+    assert.deepEqual(host.calls.notify, ['The music stops in 30 minutes']);
+    host.abort();
+  });
+});
+
+describe('collection check', async () => {
+  const { activate } = await import('../plugins/collection-check/index.js');
+  const { check, missingNumbers } =
+    await import('../plugins/collection-check/checks.js');
+  const album = (artist, name, folder, numbers, more = {}) =>
+    numbers.map(number =>
+      track(artist, `${folder}${number}`, {
+        album: name,
+        number,
+        path: `/${artist}/${name}?id=${folder}${number}`,
+        file: `${folder}/${number}.x`,
+        mbid: 'id',
+        ...more,
+      }),
+    );
+  const all = [
+    ...album('Band', 'One', 'flac/One', [1, 2, 3]),
+    ...album('Band', 'One (Deluxe Edition)', 'mp3/One', [1, 2, 4], {
+      type: 'mp3',
+    }),
+    ...album('Band', 'Two', 'Two/CD1', [1, 2]),
+    ...album('Band', 'Two', 'Two/CD2', [1, 2], { disc: 2 }),
+    ...album('Other', 'Three', 'Three', [1], {
+      year: undefined,
+      mbid: undefined,
+    }),
+    ...album('Other', 'Three', 'Three', [2], { type: 'mp3' }),
+  ];
+
+  it('finds what may be wrong', () => {
+    const found = Object.fromEntries(
+      check(all).map(({ id, rows }) => [
+        id,
+        rows.map(({ name, detail }) => `${name}: ${detail}`),
+      ]),
+    );
+    assert.deepEqual(found, {
+      twice: [
+        'One: 3 tracks, FLAC, 1995',
+        'One (Deluxe Edition): 3 tracks, MP3, 1995',
+      ],
+      gaps: ['One (Deluxe Edition): Not there: 3'],
+      year: ['Three: FLAC, MP3'],
+      mixed: ['Three: 1 FLAC, 1 MP3'],
+      musicbrainz: [],
+    });
+  });
+
+  it('does not take 101, 102 for gaps', () => {
+    assert.deepEqual(missingNumbers([{ number: 101 }, { number: 102 }]), []);
+  });
+
+  it('shows a check by its address', async () => {
+    const host = fakeHost({
+      ...dom,
+      plugin: { id: 'collection-check' },
+      tracks: async () => all,
+    });
+    activate(host);
+    await host.calls.pages['/{:check}?'].load();
+    const page = document.createElement('collection-check-page');
+    page.params = { check: 'mixed' };
+    document.body.append(page);
+    await until(() => assert.deepEqual(text(page, '.row-title'), ['Three']));
+    assert.equal(text(page, '[aria-current]')[0], 'Mixed types (1)');
+    page.remove();
+  });
+});

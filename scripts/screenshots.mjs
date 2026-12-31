@@ -355,6 +355,22 @@ const signedIn = () =>
       }),
   );
 
+/** Puts a made-up Last.fm name in this copy of the profile: pages show it. */
+const inventUserName = () =>
+  page.evaluate(
+    () =>
+      new Promise((done, failed) => {
+        const request = indexedDB.open('keyval-store');
+        request.onerror = () => failed(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction('keyval', 'readwrite');
+          transaction.objectStore('keyval').put('demo', 'lastfm-username');
+          transaction.oncomplete = () => done();
+          transaction.onerror = () => failed(transaction.error);
+        };
+      }),
+  );
+
 /** Empties the plugins' storage, then puts in what they ask for. */
 const fillStorage = items =>
   page.evaluate(
@@ -445,6 +461,13 @@ const click = async (
         const found = [];
         const walk = root => {
           for (const element of root.querySelectorAll('*')) {
+            // the plugins are in groups, which are closed at first
+            if (
+              element.getRootNode().host?.matches('plugins-preferences') &&
+              element.localName === 'details'
+            ) {
+              element.open = true;
+            }
             if (element.matches(selector)) found.push(element);
             if (element.shadowRoot) walk(element.shadowRoot);
           }
@@ -904,6 +927,7 @@ try {
       `The profile is not signed in: run "pnpm screenshots --login" in ${jsmusicdb}`,
     );
   }
+  await inventUserName();
   await clearCachedListens(page);
   await setSetting('feed', '');
   await setSetting('recentlyListenedLimit', '4');

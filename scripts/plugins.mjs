@@ -79,11 +79,47 @@ export async function addsSkin(folder) {
   return false;
 }
 
-/** What type of plugin it is, which is also its folder in dist/. */
+/**
+ * What type of plugin it is, as the groups of Preferences › Plugins, which is
+ * also its folder in dist/. The app has the same rules (plugins-preferences.ts).
+ */
 export async function pluginType(folder) {
-  const { contributes } = await readManifest(folder);
-  if (contributes?.nowPlayingVisualizers?.length) return 'visualizers';
-  return (await addsSkin(folder)) ? 'skins' : 'other';
+  const {
+    contributes = {},
+    description,
+    permissions = [],
+  } = await readManifest(folder);
+  if (contributes.nowPlayingVisualizers?.length) return 'visualizers';
+  if (await addsSkin(folder)) return 'skins';
+  const adds = (...points) => points.some(point => contributes[point]?.length);
+  const may = (...names) => names.some(name => permissions.includes(name));
+  // an example that shows everywhere has no place of its own
+  const places = Object.keys(contributes).filter(
+    point => point !== 'settings' && point !== 'settingsPages',
+  );
+  if (places.length > 3) return 'other';
+  if (may('queue:provide') || adds('playlistSources', 'trackActions')) {
+    return 'playlists';
+  }
+  if (
+    may('accounts:read', 'lastfm:scrobble', 'listenbrainz:submit') ||
+    /\bscrobbl/i.test(description)
+  ) {
+    return 'listening';
+  }
+  if (
+    may('equalizer:write') ||
+    adds('nowPlayingActions', 'nowPlayingOverlays')
+  ) {
+    return 'now-playing';
+  }
+  if (
+    may('art:provide', 'releases:provide', 'library:read') ||
+    adds('artistActions', 'albumActions')
+  ) {
+    return 'collection';
+  }
+  return 'other';
 }
 
 /** Where `pnpm build` writes a plugin's zip. */

@@ -1,0 +1,20 @@
+{
+  "id": "smart-playlists",
+  "name": "Smart playlists",
+  "version": "1.0.0",
+  "description": "Playlists that make themselves: by artist, year, length or file type, from what is in your collection now.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/smart-playlists",
+  "jsmusicdb": "^4.16 || ^5.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["library:read"],
+  "contributes": {
+    "playlistSources": [
+      {
+        "id": "smart",
+        "title": "Smart playlists"
+      }
+    ]
+  }
+}

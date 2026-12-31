@@ -1,0 +1,20 @@
+{
+  "id": "collection-check",
+  "name": "Collection check",
+  "version": "1.0.0",
+  "description": "Finds what may be wrong in your collection: albums you have twice, missing tracks and years, and mixed file types.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/collection-check",
+  "jsmusicdb": "^4.11 || ^5.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["library:read"],
+  "contributes": {
+    "pages": [
+      {
+        "path": "/{:check}?",
+        "title": "Collection check"
+      }
+    ]
+  }
+}

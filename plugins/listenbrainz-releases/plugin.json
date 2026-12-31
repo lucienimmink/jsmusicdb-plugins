@@ -1,0 +1,40 @@
+{
+  "id": "listenbrainz-releases",
+  "name": "New releases",
+  "version": "1.0.0",
+  "description": "New releases by artists in your collection, from ListenBrainz, on the home page and the artist pages. No account needed.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/listenbrainz-releases",
+  "jsmusicdb": "^5.17",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["releases:provide", "network:listenbrainz"],
+  "contributes": {
+    "settings": [
+      {
+        "key": "days",
+        "type": "number",
+        "title": "Days back",
+        "subtitle": "How long a release counts as new",
+        "min": 7,
+        "max": 90,
+        "step": 1,
+        "default": 14
+      },
+      {
+        "key": "upcoming",
+        "type": "boolean",
+        "title": "Upcoming releases",
+        "subtitle": "Also those of the next weeks",
+        "default": true
+      },
+      {
+        "key": "singles",
+        "type": "boolean",
+        "title": "Singles",
+        "subtitle": "Not only albums and EPs",
+        "default": false
+      }
+    ]
+  }
+}

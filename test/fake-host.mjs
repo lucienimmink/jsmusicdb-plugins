@@ -51,6 +51,7 @@ export function fakeHost({
   search = async () => ({ artists: [], albums: [], tracks: [] }),
   track = async () => undefined,
   albums = async () => [],
+  tracks = async () => [],
   scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
   submit = async () => {},
   legacy = [],
@@ -102,6 +103,11 @@ export function fakeHost({
     search: [],
     artistActions: {},
     albumActions: {},
+    trackActions: {},
+    artSources: {},
+    releaseSources: {},
+    queueProviders: {},
+    paused: 0,
     dialogs: [],
     settingsPages: {},
     subtitles: {},
@@ -160,7 +166,7 @@ export function fakeHost({
         calls.match.push(structuredClone(queries));
         return match(queries);
       },
-      tracks: async () => [],
+      tracks: async (artist, album) => tracks(artist, album),
       albums: async artist => albums(artist),
       search: async query => {
         calls.search.push(query);
@@ -188,6 +194,10 @@ export function fakeHost({
       currentTrack: () => player.track,
       currentTime: () => player.time,
       seek: seconds => void calls.seek.push(seconds),
+      pause: () => {
+        calls.paused++;
+        player.state = 'paused';
+      },
       playTracks: (ids, options) => void calls.played.push({ ids, options }),
     },
     homePanels: {
@@ -220,6 +230,18 @@ export function fakeHost({
     },
     albumActions: {
       define: (id, action) => void (calls.albumActions[id] = action),
+    },
+    trackActions: {
+      define: (id, action) => void (calls.trackActions[id] = action),
+    },
+    artSources: {
+      define: (id, source) => void (calls.artSources[id] = source),
+    },
+    releaseSources: {
+      define: (id, source) => void (calls.releaseSources[id] = source),
+    },
+    queueProviders: {
+      define: (id, provider) => void (calls.queueProviders[id] = provider),
     },
     dialog: { open: options => void calls.dialogs.push(options) },
     settingsPages: {

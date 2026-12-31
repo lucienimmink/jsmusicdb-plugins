@@ -1,0 +1,29 @@
+{
+  "id": "sleep-timer",
+  "name": "Sleep timer",
+  "version": "1.0.0",
+  "description": "A Now playing button that stops the music after a while or at the end of the track, and fades it out.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/sleep-timer",
+  "jsmusicdb": "^5.9",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["playback:read", "playback:control"],
+  "contributes": {
+    "nowPlayingActions": [
+      {
+        "id": "sleep",
+        "title": "Sleep timer"
+      }
+    ],
+    "settings": [
+      {
+        "key": "fade",
+        "type": "boolean",
+        "title": "Fade out",
+        "subtitle": "Turn the volume down in the last 20 seconds, where it can be changed",
+        "default": true
+      }
+    ]
+  }
+}

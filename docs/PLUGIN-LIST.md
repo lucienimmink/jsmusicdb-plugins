@@ -4,6 +4,10 @@
 
 - [Skins](#skins)
 - [Visualizers](#visualizers)
+- [Now playing and sound](#now-playing-and-sound)
+- [Playlists and queue](#playlists-and-queue)
+- [Listening history](#listening-history)
+- [Collection and album art](#collection-and-album-art)
 - [Other](#other)
 
 In the groups of Preferences › Plugins, with what each is an example of.
@@ -44,20 +48,55 @@ What moves with the music on Now playing.
 | [Tape reels](../plugins/tape-reels/)               | A visualizer on Now playing that follows the time of the track instead of its sound, in SVG                   |
 | [VU meters](../plugins/vu-meters/)                 | Two visualizers on Now playing, in SVG and CSS from the samples of each channel, that make room for the art   |
 
-## Other
+## Now playing and sound
 
-Pages, panels, buttons and behaviour.
+What you see and hear as the music plays.
+
+| Plugin                                 | What it shows you                                                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [AutoEQ](../plugins/autoeq/)           | A settings page with a search, the equalizer's own reading of a preset file, an outside list that is kept for a month              |
+| [Loudness](../plugins/loudness/)       | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                     |
+| [Lyrics](../plugins/lyrics/)           | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element       |
+| [Sleep timer](../plugins/sleep-timer/) | A Now playing button with a dialog, stopping the music by time or by the progress of the track, and the volume                     |
+| [Volume](../plugins/volume/)           | An overlay on Now playing as small as its slider, which hides its button where it is of no use; what it sets is kept on the device |
+
+## Playlists and queue
+
+Ways to make a playlist, and what plays after it.
+
+| Plugin                                         | What it shows you                                                                                                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Paste a playlist](../plugins/paste-playlist/) | An entry on the playlists page with a form of its own, a playlist of tracks found by name, reading text and playlist files, storage, tests of its form |
+| [Radio](../plugins/radio/)                     | An item in the menu of a track, queue providers that pick what follows a playlist, Last.fm through the host                                            |
+| [Smart playlists](../plugins/smart-playlists/) | An entry on the playlists page with a form, reading the whole collection, playlists that are rules in storage                                          |
+
+## Listening history
+
+What you played, from and to Last.fm and ListenBrainz.
 
 | Plugin                                             | What it shows you                                                                                                                                                              |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Biography](../plugins/biography/)                 | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                                     |
+| [Forgotten albums](../plugins/forgotten-albums/)   | A home panel with settings, two rankings compared, finding albums in the collection                                                                                            |
 | [Listening history](../plugins/history/)           | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
-| [Loudness](../plugins/loudness/)                   | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                                                                 |
-| [Lyrics](../plugins/lyrics/)                       | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element                                                   |
 | [Manual scrobbling](../plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
-| [Missing albums](../plugins/missing-albums/)       | An artist page button that opens a dialog, MusicBrainz through the host, comparing a discography with the collection, a cache in storage, settings, tests                      |
-| [Paste a playlist](../plugins/paste-playlist/)     | An entry on the playlists page with a form of its own, a playlist of tracks found by name, reading text and playlist files, storage, tests of its form                         |
-| [Similar artists](../plugins/similar-artists/)     | An artist page button that opens a dialog, Last.fm through the host, finding artists in the collection, tests                                                                  |
-| [Starter](../plugins/starter/)                     | The one to copy from: a page, a home panel, a button and an overlay on Now playing, an album button, settings and a settings page, storage and playback                        |
-| [Volume](../plugins/volume/)                       | An overlay on Now playing as small as its slider, which hides its button where it is of no use; what it sets is kept on the device                                             |
+| [On this day](../plugins/on-this-day/)             | A home panel that stays away when it has nothing, the listens of Last.fm and ListenBrainz, a cache of a day                                                                    |
 | [Webhook scrobbler](../plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
+
+## Collection and album art
+
+More about your artists and albums, and what is not there.
+
+| Plugin                                            | What it shows you                                                                                                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Biography](../plugins/biography/)                | Artist and album page buttons, a dialog, Last.fm and MusicBrainz through the host, outside APIs, a cache in storage, tests                                |
+| [Collection check](../plugins/collection-check/)  | A page with a check in its address, reading the whole collection                                                                                          |
+| [Missing albums](../plugins/missing-albums/)      | An artist page button that opens a dialog, MusicBrainz through the host, comparing a discography with the collection, a cache in storage, settings, tests |
+| [New releases](../plugins/listenbrainz-releases/) | A release source, defined again after a setting changed                                                                                                   |
+| [Own album art](../plugins/own-art/)              | An art source that shows from its own address, text settings                                                                                              |
+| [Similar artists](../plugins/similar-artists/)    | An artist page button that opens a dialog, Last.fm through the host, finding artists in the collection, tests                                             |
+
+## Other
+
+| Plugin                         | What it shows you                                                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Starter](../plugins/starter/) | The one to copy from: a page, a home panel, a button and an overlay on Now playing, an album button, settings and a settings page, storage and playback |

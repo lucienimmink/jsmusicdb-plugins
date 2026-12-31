@@ -1,0 +1,40 @@
+# New releases
+
+New releases by artists in your collection, from [ListenBrainz](https://listenbrainz.org/explore/fresh-releases/), on the home page and the artist pages. No account and no feed needed.
+
+Needs JSMusicDB 5.17 or newer.
+
+<table>
+  <tr>
+    <th></th>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <th>Desktop</th>
+    <td align="center"><img src="../../docs/screenshots/listenbrainz-releases-light.webp" width="480" alt="New releases by artists in the collection on the home page, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/listenbrainz-releases-dark.webp" width="480" alt="New releases by artists in the collection on the home page, in dark mode" /></td>
+  </tr>
+  <tr>
+    <th>Mobile</th>
+    <td align="center"><img src="../../docs/screenshots/listenbrainz-releases-light-xs.webp" width="200" alt="New releases by artists in the collection on the home page, on a phone, in light mode" /></td>
+    <td align="center"><img src="../../docs/screenshots/listenbrainz-releases-dark-xs.webp" width="200" alt="New releases by artists in the collection on the home page, on a phone, in dark mode" /></td>
+  </tr>
+</table>
+
+## Settings
+
+In Preferences › Plugins › New releases.
+
+| Setting           | Default |                                       |
+| ----------------- | ------- | ------------------------------------- |
+| Days back         | 14      | How long a release counts as new      |
+| Upcoming releases | On      | Also those of the coming days         |
+| Singles           | Off     | Also singles, not only albums and EPs |
+
+## How it works
+
+`host.releaseSources` gives the app every release ListenBrainz lists; the app
+shows those by artists in your collection. A release links to its page on
+MusicBrainz, where ListenBrainz has it from. It is read at most once an hour. ListenBrainz only
+learns that somebody asks for new releases, not what is in your collection.

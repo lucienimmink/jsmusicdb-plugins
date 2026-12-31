@@ -1,0 +1,47 @@
+{
+  "id": "forgotten-albums",
+  "name": "Forgotten albums",
+  "version": "1.0.0",
+  "description": "Albums in your collection that you once played a lot, and not in the last year, on the home page. From Last.fm or ListenBrainz.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/forgotten-albums",
+  "jsmusicdb": "^4.11 || ^5.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": [
+    "accounts:read",
+    "library:read",
+    "lastfm:read",
+    "listenbrainz:read"
+  ],
+  "contributes": {
+    "homePanels": [
+      {
+        "id": "forgotten",
+        "title": "Forgotten albums"
+      }
+    ],
+    "settings": [
+      {
+        "key": "count",
+        "type": "number",
+        "title": "Albums",
+        "subtitle": "How many to show, others every day",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "key": "plays",
+        "type": "number",
+        "title": "Fewest plays",
+        "subtitle": "How often you once played an album",
+        "min": 5,
+        "max": 200,
+        "step": 5,
+        "default": 20
+      }
+    ]
+  }
+}

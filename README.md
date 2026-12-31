@@ -65,8 +65,10 @@ In a clone made without it, run `git submodule update --init` first.
 
 Without an `id`, `validate`, `build` and `screenshots` work on every plugin.
 
-`build` groups the zips by type: `dist/skins/`, `dist/visualizers/` and
-`dist/other/`. It works out the type from what the plugin adds.
+`build` groups the zips by type, as JSMusicDB does: `dist/skins/`,
+`dist/visualizers/`, `dist/now-playing/`, `dist/playlists/`,
+`dist/listening/`, `dist/collection/` and `dist/other/`. It
+works out the type from what the plugin adds.
 
 ## Making a new plugin
 
