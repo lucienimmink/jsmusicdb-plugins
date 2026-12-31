@@ -1,7 +1,7 @@
 {
   "id": "listenbrainz-releases",
   "name": "New releases",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "New releases by artists in your collection, from ListenBrainz, on the home page and the artist pages. No account needed.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/listenbrainz-releases",
@@ -33,6 +33,13 @@
         "type": "boolean",
         "title": "Singles",
         "subtitle": "Not only albums and EPs",
+        "default": false
+      },
+      {
+        "key": "compilations",
+        "type": "boolean",
+        "title": "Compilations",
+        "subtitle": "Also albums by various artists, and collections of older tracks",
         "default": false
       }
     ]

@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe('new releases', async () => {
-  const { activate } =
+  const { activate, readReleases } =
     await import('../plugins/listenbrainz-releases/index.js');
   const release = (name, date, type = 'Album') => ({
     artist_credit_name: 'Band',
@@ -72,6 +72,36 @@ describe('new releases', async () => {
     const second = host.calls.releaseSources.fresh;
     assert.notEqual(second, first);
     assert.equal((await second.read()).length, 3);
+  });
+
+  it('leaves out compilations and various artists, unless asked', async () => {
+    globalThis.fetch = async () =>
+      Response.json({
+        payload: {
+          releases: [
+            release('Own', '2020-01-04'),
+            {
+              ...release('Best of', '2020-01-03'),
+              release_group_secondary_type: 'Compilation',
+            },
+            {
+              ...release('Hits', '2020-01-02'),
+              artist_credit_name: 'Various Artists',
+            },
+            {
+              ...release('Sampler', '2020-01-01'),
+              artist_credit_name: 'Verschiedene',
+              artist_mbids: ['89ad4ac3-39f7-470e-963a-56509c546377'],
+            },
+          ],
+        },
+      });
+    const names = async compilations =>
+      (await readReleases({ days: 14, upcoming: true, compilations })).map(
+        ({ album }) => album,
+      );
+    assert.deepEqual(await names(false), ['Own']);
+    assert.deepEqual(await names(true), ['Own', 'Best of', 'Hits', 'Sampler']);
   });
 });
 

@@ -10,7 +10,18 @@ const day = time => new Date(time).toISOString().slice(0, 10);
 /** The page of a release: MusicBrainz has them all, ListenBrainz not yet. */
 const linkOf = id => id && `https://musicbrainz.org/release/${id}`;
 
-export async function readReleases({ days, upcoming, singles }, signal) {
+/** MusicBrainz's own artist for an album by many, whatever it is called. */
+const VARIOUS_ARTISTS = '89ad4ac3-39f7-470e-963a-56509c546377';
+
+const isCompilation = release =>
+  release.release_group_secondary_type === 'Compilation' ||
+  !!release.artist_mbids?.includes(VARIOUS_ARTISTS) ||
+  /^various artists$/i.test(release.artist_credit_name);
+
+export async function readReleases(
+  { days, upcoming, singles, compilations },
+  signal,
+) {
   const url = new URL(API);
   url.search = new URLSearchParams({
     release_date: day(Date.now()),
@@ -27,6 +38,7 @@ export async function readReleases({ days, upcoming, singles }, signal) {
     .filter(
       release =>
         (singles || release.release_group_primary_type !== 'Single') &&
+        (compilations || !isCompilation(release)) &&
         !(until && release.release_date >= until),
     )
     .sort((a, b) => b.release_date.localeCompare(a.release_date))
@@ -44,6 +56,7 @@ export function activate(host) {
       days: host.settings.get('days'),
       upcoming: host.settings.get('upcoming'),
       singles: host.settings.get('singles'),
+      compilations: host.settings.get('compilations'),
     };
     host.releaseSources.define('fresh', {
       title: 'ListenBrainz',

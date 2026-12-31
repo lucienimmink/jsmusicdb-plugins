@@ -26,11 +26,12 @@ Needs JSMusicDB 5.17 or newer.
 
 In Preferences › Plugins › New releases.
 
-| Setting           | Default |                                       |
-| ----------------- | ------- | ------------------------------------- |
-| Days back         | 14      | How long a release counts as new      |
-| Upcoming releases | On      | Also those of the coming days         |
-| Singles           | Off     | Also singles, not only albums and EPs |
+| Setting           | Default |                                                                 |
+| ----------------- | ------- | --------------------------------------------------------------- |
+| Days back         | 14      | How long a release counts as new                                |
+| Upcoming releases | On      | Also those of the coming days                                   |
+| Singles           | Off     | Also singles, not only albums and EPs                           |
+| Compilations      | Off     | Also albums by various artists, and collections of older tracks |
 
 ## How it works
 
