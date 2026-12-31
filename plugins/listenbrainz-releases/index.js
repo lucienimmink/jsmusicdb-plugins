@@ -63,6 +63,34 @@ async function fetchReleases({ days, upcoming }, signal) {
     .sort((a, b) => b.release_date.localeCompare(a.release_date));
 }
 
+/** What an edition adds to a name, between brackets or after a dash. */
+const EDITION =
+  /^(live|ep|single|explicit)$|\b(edition|version|deluxe|remaster(ed)?|expanded|anniversary|reissue|bonus)\b/i;
+
+/**
+ * An album's name to compare by: without what an edition adds, such as
+ * `(Live)` or `[Deluxe Edition]`, and without accents and punctuation.
+ */
+export const albumKey = name => {
+  let bare = name.trim();
+  for (;;) {
+    const [, rest, bracketed, dashed] =
+      /^(.*\S)\s*(?:[([]([^()[\]]*)[)\]]|\s[-–—]\s+([^-–—]+))$/.exec(bare) ??
+      [];
+    if (!rest || !EDITION.test((bracketed ?? dashed).trim())) break;
+    bare = rest;
+  }
+  const key = bare
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/^the /, '');
+  return key || bare.toLowerCase();
+};
+
 /** Those of the types to show, as the rows need them. */
 const pick = (releases, { singles, compilations }) =>
   releases
@@ -159,7 +187,24 @@ export function activate(host) {
     const there = await host.library.match(
       own.map(({ artist, album }) => ({ artist, album })),
     );
-    return own.filter((_, i) => !there[i]);
+    // nor is another edition of it
+    const artists = [...new Set(own.map(({ artist }) => artist))];
+    const albums = new Map(
+      await Promise.all(
+        artists.map(async artist => [
+          artist,
+          new Set(
+            (await host.library.albums(artist)).map(({ name }) =>
+              albumKey(name),
+            ),
+          ),
+        ]),
+      ),
+    );
+    return own.filter(
+      ({ artist, album }, i) =>
+        !there[i] && !albums.get(artist).has(albumKey(album)),
+    );
   };
 
   const row = ({ artist, album, link, type, date }) => {

@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe('new releases', async () => {
-  const { activate, dateText, readReleases } =
+  const { activate, albumKey, dateText, readReleases } =
     await import('../plugins/listenbrainz-releases/index.js');
   const release = (name, date, type = 'Album') => ({
     artist_credit_name: 'Band',
@@ -86,6 +86,7 @@ describe('new releases', async () => {
             by('Other', 'Else', '2020-01-01'),
             by('Stranger', 'Unknown', '2020-01-05'),
             by('Band', 'Bought', '2020-01-06'),
+            by('Band', 'The Greatest 30 Years on Earth', '2020-01-07'),
           ],
         },
       });
@@ -100,6 +101,10 @@ describe('new releases', async () => {
             ? undefined
             : { path: `/${artist}` },
         ),
+      albums: async artist =>
+        artist === 'Band'
+          ? [{ name: 'The Greatest 30 Years On Earth (Live)' }]
+          : [],
     });
     activate(host);
     const show = async (panel, artist) => {
@@ -199,6 +204,22 @@ describe('new releases', async () => {
       );
     assert.deepEqual(await names(false), ['Own']);
     assert.deepEqual(await names(true), ['Own', 'Best of', 'Hits', 'Sampler']);
+  });
+
+  it('takes editions of an album for the same one', () => {
+    const same = (a, b) => assert.equal(albumKey(a), albumKey(b));
+    same('The Greatest 30 Years on Earth (live)', 'Greatest 30 years on Earth');
+    same(
+      'Ágætis byrjun [Deluxe Edition] (Remastered 2015)',
+      'Agaetis Byrjun'.replace('ae', 'æ'),
+    );
+    same('Hope & Glory - EP', 'Hope and glory');
+    const other = (a, b) => assert.notEqual(albumKey(a), albumKey(b));
+    other('Songs (Part 1)', 'Songs (Part 2)');
+    other('Songs (Live at Wembley)', 'Songs');
+    other('Songs (Remixes)', 'Songs');
+    other('+', '-');
+    assert.equal(albumKey('(Live)'), 'live');
   });
 
   it('says when it comes out', () => {
