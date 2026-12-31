@@ -36,7 +36,7 @@ In Preferences › Plugins › New releases. The list follows a change at once.
 ## How it works
 
 The plugin reads what ListenBrainz lists, at most once an hour, and shows what is
-by artists in your collection (`host.library.match`): in a panel on the home
+by artists in your collection (`host.library.match`), without what you have already: in a panel on the home
 page (`host.homePanels`) and under the albums of an artist (`host.artistPanels`).
 A tag says what each one is: _Album_, _EP_, _Single_, _Compilation_, _Live album_,
 _Soundtrack_ and so on, as MusicBrainz has it. At the end of the row is the day it came or comes out: of the

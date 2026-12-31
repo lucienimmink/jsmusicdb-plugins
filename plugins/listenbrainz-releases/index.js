@@ -141,7 +141,8 @@ export function activate(host) {
     return pick(await last.releases, settings);
   };
 
-  /** Those by artists in the collection, with the artist's page. */
+  /** Those by artists in the collection, with the artist's page, that are not
+   *  in it themselves. */
   const readOwn = async () => {
     const releases = (await read()).filter(
       ({ artist, album }) => artist && album,
@@ -149,11 +150,16 @@ export function activate(host) {
     const names = [...new Set(releases.map(({ artist }) => artist))];
     const found = await host.library.match(names.map(artist => ({ artist })));
     const paths = new Map(names.map((name, i) => [name, found[i]?.path]));
-    return distinct(
+    const own = distinct(
       releases
         .map(release => ({ ...release, path: paths.get(release.artist) }))
         .filter(({ path }) => path),
     );
+    // what is in the collection already is not new
+    const there = await host.library.match(
+      own.map(({ artist, album }) => ({ artist, album })),
+    );
+    return own.filter((_, i) => !there[i]);
   };
 
   const row = ({ artist, album, link, type, date }) => {

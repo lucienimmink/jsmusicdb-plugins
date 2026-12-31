@@ -85,6 +85,7 @@ describe('new releases', async () => {
             by('Band', 'Title', '2020-01-02', 'Single'),
             by('Other', 'Else', '2020-01-01'),
             by('Stranger', 'Unknown', '2020-01-05'),
+            by('Band', 'Bought', '2020-01-06'),
           ],
         },
       });
@@ -94,8 +95,10 @@ describe('new releases', async () => {
       language: 'en-GB',
       settings: { days: 14, upcoming: true, singles: true },
       match: async queries =>
-        queries.map(({ artist }) =>
-          artist === 'Stranger' ? undefined : { path: `/${artist}` },
+        queries.map(({ artist, album }) =>
+          artist === 'Stranger' || (album && album !== 'Bought')
+            ? undefined
+            : { path: `/${artist}` },
         ),
     });
     activate(host);
@@ -141,7 +144,8 @@ describe('new releases', async () => {
     const host = fakeHost({
       ...dom,
       settings: { days: 14, upcoming: true, singles: false },
-      match: async queries => queries.map(() => ({ path: '/band' })),
+      match: async queries =>
+        queries.map(({ album }) => (album ? undefined : { path: '/band' })),
     });
     activate(host);
     const container = document.createElement('div');
