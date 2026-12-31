@@ -640,3 +640,147 @@ describe('collection check', async () => {
     page.remove();
   });
 });
+
+describe('playlists of Last.fm and ListenBrainz', async () => {
+  const lastfmPlaylists = await import('../plugins/lastfm-playlists/index.js');
+  const listenbrainzPlaylists =
+    await import('../plugins/listenbrainz-playlists/index.js');
+  // by title, so that two names can be one track
+  const match = async queries =>
+    queries.map(({ track }) => {
+      const id = track.replace(' (Remastered)', '');
+      return id === 'Missing' ? undefined : { id };
+    });
+  const choose = async (host, id) => {
+    const container = document.createElement('div');
+    const shown = [];
+    await host.calls.playlistSources[id](container, {
+      signal: host.signal,
+      max: 30,
+      show: async playlist => shown.push(playlist),
+    });
+    return { shown, container };
+  };
+  const song = (name, playcount) => ({
+    name,
+    artist: { name: 'Band' },
+    playcount,
+  });
+
+  it('shows the most played tracks once, with all their plays', async () => {
+    const host = fakeHost({
+      ...dom,
+      match,
+      lastfm: async () => ({
+        toptracks: {
+          track: [
+            song('Two', '12'),
+            song('Missing', '9'),
+            song('One', '4'),
+            song('One (Remastered)', '3'),
+          ],
+        },
+      }),
+    });
+    lastfmPlaylists.activate(host);
+    const { shown, container } = await choose(host, 'top');
+    assert.deepEqual(shown, [
+      {
+        name: 'Most played tracks by lastfm-user in the last 3 months',
+        tracks: ['Two', 'One'],
+        plays: { Two: 12, One: 7 },
+        continueWith: 'top',
+      },
+    ]);
+    assert.match(container.textContent, /2 of 4 tracks are in your collection/);
+    assert.equal(host.calls.lastfm[0].params.limit, '30');
+    const next = await host.calls.queueProviders.top.next({ max: 10 });
+    assert.deepEqual(next.tracks, ['Two', 'One']);
+    assert.equal(host.calls.lastfm[1].params.limit, '10');
+  });
+
+  it('shows loved tracks, also when there is only one', async () => {
+    const host = fakeHost({
+      ...dom,
+      match,
+      lastfm: async () => ({ lovedtracks: { track: song('One') } }),
+    });
+    lastfmPlaylists.activate(host);
+    const { shown } = await choose(host, 'loved');
+    assert.deepEqual(shown[0].tracks, ['One']);
+    assert.equal('plays' in shown[0], false);
+  });
+
+  it('offers to try again when Last.fm fails', async () => {
+    const error = console.error;
+    console.error = () => {};
+    let fails = true;
+    const host = fakeHost({
+      ...dom,
+      match,
+      lastfm: async () => {
+        if (fails) throw new Error('down');
+        return { lovedtracks: { track: [song('One')] } };
+      },
+    });
+    lastfmPlaylists.activate(host);
+    const { shown, container } = await choose(host, 'loved');
+    console.error = error;
+    assert.equal(shown.length, 0);
+    fails = false;
+    container.querySelector('button').click();
+    await new Promise(resolve => setTimeout(resolve, 5));
+    assert.equal(shown.length, 1);
+  });
+
+  it('plays the newest Weekly Jams', async () => {
+    const made = (title, date, id) => ({
+      playlist: {
+        title,
+        date,
+        identifier: `https://listenbrainz.org/playlist/${id}/`,
+      },
+    });
+    const host = fakeHost({
+      ...dom,
+      match,
+      listenbrainz: async path =>
+        path.startsWith('/user/')
+          ? {
+              playlists: [
+                made('Weekly Jams, old', '2026-12-07', 'old'),
+                made('Weekly Exploration', '2026-12-21', 'other'),
+                made('Weekly Jams, new', '2026-12-14', 'new'),
+              ],
+            }
+          : {
+              playlist: {
+                title: 'Weekly Jams, new',
+                track: [
+                  { title: 'Two', creator: 'Band' },
+                  { title: 'Missing', creator: 'Band' },
+                ],
+              },
+            },
+    });
+    listenbrainzPlaylists.activate(host);
+    const { shown } = await choose(host, 'weekly-jams');
+    assert.deepEqual(
+      host.calls.listenbrainz.map(({ path }) => path),
+      ['/user/listenbrainz-user/playlists/createdfor', '/playlist/new'],
+    );
+    assert.equal(shown[0].name, 'Weekly Jams, new');
+    assert.deepEqual(shown[0].tracks, ['Two']);
+  });
+
+  it('hides without the account', () => {
+    const host = fakeHost({ accounts: { lastfm: false, listenbrainz: false } });
+    lastfmPlaylists.activate(host);
+    listenbrainzPlaylists.activate(host);
+    assert.deepEqual(host.calls.hidden, {
+      loved: true,
+      top: true,
+      'weekly-jams': true,
+    });
+  });
+});

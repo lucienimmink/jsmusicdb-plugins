@@ -64,11 +64,13 @@ What you see and hear as the music plays.
 
 Ways to make a playlist, and what plays after it.
 
-| Plugin                                         | What it shows you                                                                                                                                      |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Paste a playlist](../plugins/paste-playlist/) | An entry on the playlists page with a form of its own, a playlist of tracks found by name, reading text and playlist files, storage, tests of its form |
-| [Radio](../plugins/radio/)                     | An item in the menu of a track, queue providers that pick what follows a playlist, Last.fm through the host                                            |
-| [Smart playlists](../plugins/smart-playlists/) | An entry on the playlists page with a form, reading the whole collection, playlists that are rules in storage                                          |
+| Plugin                                                       | What it shows you                                                                                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Last.fm playlists](../plugins/lastfm-playlists/)            | Playlist sources without a form, play counts with the tracks, a queue provider that plays the list again                                               |
+| [ListenBrainz playlists](../plugins/listenbrainz-playlists/) | A playlist read from ListenBrainz, an entry that hides without an account                                                                              |
+| [Paste a playlist](../plugins/paste-playlist/)               | An entry on the playlists page with a form of its own, a playlist of tracks found by name, reading text and playlist files, storage, tests of its form |
+| [Radio](../plugins/radio/)                                   | An item in the menu of a track, queue providers that pick what follows a playlist, Last.fm through the host                                            |
+| [Smart playlists](../plugins/smart-playlists/)               | An entry on the playlists page with a form, reading the whole collection, playlists that are rules in storage                                          |
 
 ## Listening history
 
