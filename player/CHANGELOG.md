@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Added
+
+- **A download for macOS, as an experiment**, for Apple silicon and Intel: see [how to install it](https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/player#macos). Nobody has listened to it with a DAC yet. It needs mpv from Homebrew.
+
 ## [0.8.1] - 2027-01-01
 
 ### Added

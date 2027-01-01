@@ -29,7 +29,15 @@ pub fn releases() -> String {
     })
 }
 
-/// `player.json` of the newest release.
+/// What the newest release has for this system. macOS has a file of its own: its
+/// downloads come later than the others, which do not wait for them.
+pub const NEWEST: &str = if cfg!(target_os = "macos") {
+    "player-macos.json"
+} else {
+    "player.json"
+};
+
+/// What is in that file.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Release {
     pub version: String,
@@ -91,7 +99,7 @@ async fn get(url: &str) -> Result<Response> {
 /// The newest version, when it is newer than this one and there for this system.
 pub async fn find_update(current: &str, releases: &str) -> Result<Option<Release>> {
     let release = within(ANSWER, async {
-        let response = get(&format!("{releases}/player/player.json")).await?;
+        let response = get(&format!("{releases}/player/{NEWEST}")).await?;
         parse_release(&response.bytes().await?)
     })
     .await?;

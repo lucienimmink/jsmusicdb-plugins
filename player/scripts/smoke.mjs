@@ -21,14 +21,15 @@ import {
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { buildProgram, version } from './cargo.mjs';
+import { arch, buildProgram, version } from './cargo.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const dist = path.join(root, 'dist/player');
 const windows = process.platform === 'win32';
-const [name] = (await readdir(dist, { withFileTypes: true }))
-  .filter(entry => entry.isDirectory())
-  .map(entry => entry.name);
+const mac = process.platform === 'darwin';
+const system = windows ? 'windows' : mac ? 'macos' : 'linux';
+const name = `jsmusicdb-player-${system}-${arch}`;
+const newest = mac ? 'player-macos.json' : 'player.json';
 const folder = path.join(dist, name);
 const program = path.join(folder, `jsmusicdb-player${windows ? '.exe' : ''}`);
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'player-smoke-'));
@@ -98,8 +99,8 @@ async function tryUpdate() {
   const server = http.createServer(async (request, response) => {
     const at = decodeURIComponent(request.url);
     const found =
-      at === '/player/player.json'
-        ? 'player.json'
+      at === `/player/${newest}`
+        ? newest
         : at === `/player@${next}/${file}` && file;
     if (!found) return response.writeHead(404).end();
     response.end(await readFile(path.join(downloads, found)));

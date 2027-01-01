@@ -4,9 +4,9 @@ name: Player
 # system, with mpv itself. A tag such as player@0.1.0, with the version in
 # player/Cargo.toml, also builds it for them all, tries that there, and
 # releases it: a release of its own, and "player" with the newest one, for
-# links that stay. Started by hand, it builds without a release. Not for
-# macOS: GitHub has too few of those machines, and a release waited for one in
-# vain.
+# links that stay. Started by hand, it builds without a release. macOS has a job
+# of its own, which adds its downloads when they are there: GitHub has few of
+# those machines, and a release once waited for one in vain.
 on:
   push:
     branches: [main]
@@ -96,6 +96,41 @@ jobs:
             dist/player/jsmusicdb-player-*.tar.gz
           if-no-files-found: error
 
+  # one machine, with Apple silicon, for both kinds of Mac: it also runs what is
+  # for Intel. Experimental, and nothing waits for it
+  macos:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - run: brew install mpv
+      - run: rustup target add x86_64-apple-darwin
+      - run: cargo test --locked --no-fail-fast
+        working-directory: player
+        env:
+          PLAYER_MPV: required
+      - run: cargo run --locked -- devices
+        working-directory: player
+      - name: Apple silicon
+        run: node player/scripts/build.mjs && node player/scripts/smoke.mjs
+        env:
+          PLAYER_ARCH: arm64
+      - name: Intel
+        run: |
+          /usr/bin/arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+          node player/scripts/build.mjs && node player/scripts/smoke.mjs
+        env:
+          PLAYER_ARCH: x64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: dist/player/jsmusicdb-player-macos-*.tar.gz
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/player@')
     needs: [test, build]
@@ -111,6 +146,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: files
+          # not those for macOS, which may be there already
+          pattern: player-*
           merge-multiple: true
       - name: Check the version
         run: test "$TAG" = "player@$(sed -n 's/^version = "\(.*\)"/\1/p' player/Cargo.toml)"
@@ -138,3 +175,32 @@ jobs:
           gh api --silent -X PATCH "repos/$GH_REPO/git/refs/tags/player" \
             -f sha="$GITHUB_SHA" -F force=true ||
             echo "::warning::The tag player could not be moved to $GITHUB_SHA."
+
+  release-macos:
+    if: startsWith(github.ref, 'refs/tags/player@')
+    needs: [release, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos
+          path: files
+      - name: Add to the release
+        run: |
+          (cd files && sha256sum -- * > SHA256SUMS-macos.txt)
+          node player/scripts/manifest.mjs files "${TAG#player@}"
+          gh release upload "$TAG" files/* --clobber
+          # a newer version can be out by now: its downloads stay
+          newest=$(gh release download player --pattern player.json --output - | jq -r .version)
+          if [ "$newest" = "${TAG#player@}" ]; then
+            gh release upload player files/* --clobber
+          else
+            echo "::warning::Version $newest is out: the newest downloads stay as they are."
+          fi

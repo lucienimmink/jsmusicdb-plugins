@@ -3,7 +3,8 @@
  *
  *   pnpm build:player
  *
- * It needs Rust (https://rustup.rs). On Windows mpv comes along.
+ * It needs Rust (https://rustup.rs). On Windows mpv comes along. A Mac makes the
+ * one for the other processor too, with PLAYER_ARCH=x64 or arm64.
  * The result is in dist/player: the folder, and that folder packed.
  */
 import { execFileSync } from 'node:child_process';
@@ -11,14 +12,14 @@ import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import { buildProgram, libraryLicenses, version } from './cargo.mjs';
+import { arch, buildProgram, libraryLicenses, version } from './cargo.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const player = path.join(root, 'player');
 const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
 const system = windows ? 'windows' : mac ? 'macos' : 'linux';
-const name = `jsmusicdb-player-${system}-${process.arch}`;
+const name = `jsmusicdb-player-${system}-${arch}`;
 const dist = path.join(root, 'dist/player');
 const folder = path.join(dist, name);
 const program = path.join(folder, `jsmusicdb-player${windows ? '.exe' : ''}`);
@@ -52,12 +53,11 @@ async function download(url, to, sha256) {
   await writeFile(to, data);
 }
 
-await rm(dist, { recursive: true, force: true });
+// on a Mac, the one for the other processor stays
+await rm(mac ? folder : dist, { recursive: true, force: true });
 await mkdir(folder, { recursive: true });
 
 await buildProgram(program);
-// macOS starts nothing without a signature; this one names nobody
-if (mac) run('codesign', ['--force', '--sign', '-', program]);
 
 await copyFile(
   path.join(player, 'CHANGELOG.md'),
