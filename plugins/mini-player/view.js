@@ -19,8 +19,10 @@ export function show(host, container, signal) {
   const { html, render, nothing } = host.lit;
   const { player } = host;
   const high = container.ownerDocument.defaultView.matchMedia(HIGH);
-  /** Where the slider is dragged to, in seconds. */
-  let dragged;
+  /** The app's own seek bar. */
+  const bar = container.ownerDocument.createElement('div');
+  bar.className = 'bar';
+  player.showSeekBar(bar, { signal });
   /** Stops the visualizer that shows. */
   let visualizer;
 
@@ -49,31 +51,12 @@ export function show(host, container, signal) {
       ${icon(name)}
     </button>`;
 
-  const seekBar = track => {
-    const at = Math.min(dragged ?? player.currentTime(), track.duration);
-    return html`<div class="seek">
-      <span class="time">${clock(at)}</span>
-      <input
-        type="range"
-        min="0"
-        max=${track.duration}
-        step="1"
-        .value=${String(Math.floor(at))}
-        style="--value: ${(at / track.duration) * 100}%"
-        aria-label="Position"
-        aria-valuetext="${clock(at)} of ${clock(track.duration)}"
-        @input=${event => {
-          dragged = Number(event.target.value);
-          draw();
-        }}
-        @change=${event => {
-          dragged = undefined;
-          player.seek(Number(event.target.value));
-        }}
-      />
+  const seekBar = track =>
+    html`<div class="seek">
+      <span class="time">${clock(player.currentTime())}</span>
+      ${bar}
       <span class="time">${clock(track.duration)}</span>
     </div>`;
-  };
 
   const draw = () => {
     if (signal.aborted) return;

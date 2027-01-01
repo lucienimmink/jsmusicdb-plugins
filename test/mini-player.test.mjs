@@ -74,17 +74,14 @@ describe('the window', () => {
     assert.ok(find('[aria-label="Play"]'));
   });
 
-  it('seeks once the slider is let go', async () => {
-    const { host, find } = await open();
-    const slider = find('input');
-    slider.value = '100';
-    slider.dispatchEvent(new window.Event('input'));
-    assert.deepEqual(host.calls.seek, []);
-    // the music goes on, the slider stays where it is held
+  it("has the app's own seek bar, between the times", async () => {
+    const { host, opened, find } = await open();
+    const [{ element, signal }] = host.calls.seekBars;
+    assert.equal(find('.seek').children[1], element);
+    assert.equal(signal, opened.signal);
+    // the same one as the music goes on
     host.emitPlayer('progress', { position: 43, duration: 167 });
-    assert.equal(find('.time').textContent, '1:40');
-    slider.dispatchEvent(new window.Event('change'));
-    assert.deepEqual(host.calls.seek, [100]);
+    assert.equal(find('.seek').children[1], element);
   });
 
   it('says so when nothing plays', async () => {
@@ -92,7 +89,7 @@ describe('the window', () => {
     player.state = 'stopped';
     host.emitPlayer('playback-state', { state: 'stopped' });
     assert.equal(find('[role=status]').textContent, 'Nothing plays.');
-    assert.equal(find('input'), null);
+    assert.equal(find('.seek'), null);
   });
 });
 

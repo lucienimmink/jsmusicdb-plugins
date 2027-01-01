@@ -1,8 +1,8 @@
 /**
  * The window: a row with the art before the rest while it is low, and with the
  * art above the rest once it is high (HIGH in view.js), or with the visualizer
- * there and smaller art below it. Its buttons and slider
- * are those of the app. A narrow or very low window leaves things out.
+ * there and smaller art below it. Its buttons and seek
+ * bar are those of the app. A narrow or very low window leaves things out.
  */
 export const styles = css => css`
   .player {
@@ -79,14 +79,6 @@ export const styles = css => css`
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     opacity: var(--dim-opacity);
-  }
-  input[type='range'] {
-    /* as fine as the seek bar of the app */
-    --slider-track: var(--seek-track, inherit);
-    --slider-thumb-width: var(--seek-thumb-width, inherit);
-    --slider-thumb-height: var(--seek-thumb-height, inherit);
-    width: 100%;
-    margin: 0;
   }
 
   /* too low for the seek bar */

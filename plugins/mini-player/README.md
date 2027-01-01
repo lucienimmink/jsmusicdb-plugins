@@ -53,3 +53,4 @@ visualizer stays still.
 | The art        | `host.player.art` and its event `art-change`                    |
 | The visualizer | `host.nowPlayingVisualizers.show`, which shows another plugin's |
 | The buttons    | `host.player`, with the app's styles `.controls` and `.btn`     |
+| The seek bar   | `host.player.showSeekBar`, which shows the app's own            |

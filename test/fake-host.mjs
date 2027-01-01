@@ -101,6 +101,7 @@ export function fakeHost({
     nowPlayingOverlays: {},
     overlayOptions: {},
     nowPlayingVisualizers: {},
+    seekBars: [],
     skins: {},
     playlistSources: {},
     search: [],
@@ -198,6 +199,8 @@ export function fakeHost({
       get target() {
         return player.target;
       },
+      showSeekBar: (element, { signal } = {}) =>
+        void calls.seekBars.push({ element, signal }),
       get art() {
         return player.art;
       },
