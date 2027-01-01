@@ -153,6 +153,11 @@ jobs:
   macos:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: macos-26
+    # a newer release stops this one of an older: nobody needs that any more, and
+    # it would keep a machine
+    concurrency:
+      group: player-macos-${{ github.ref_type == 'tag' && 'release' || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
