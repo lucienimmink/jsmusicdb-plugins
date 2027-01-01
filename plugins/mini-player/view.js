@@ -27,6 +27,28 @@ export function show(host, container, signal, choice) {
   const bar = container.ownerDocument.createElement('div');
   bar.className = 'bar';
   player.showSeekBar(bar, { signal });
+  /** What other plugins add to Now playing, as the app's own menu. */
+  const extras = container.ownerDocument.createElement('span');
+  extras.className = 'extras';
+  const menu = host.nowPlayingMenu.show(extras, {
+    signal,
+    overlay: choice.overlay,
+    onOverlay: key => {
+      choice.overlay = key;
+      void host.storage.set('overlay', key ?? '');
+      sync();
+    },
+  });
+  // not the menu of the browser, which has nothing for a player
+  container.addEventListener('contextmenu', event => menu.open(event), {
+    signal,
+  });
+  // nor on a message or a dialog, which the app puts beside the player
+  container.ownerDocument.addEventListener(
+    'contextmenu',
+    event => event.shiftKey || event.preventDefault(),
+    { signal },
+  );
   /** What shows above the rest, and what stops it. */
   let stage;
 
@@ -53,25 +75,6 @@ export function show(host, container, signal, choice) {
       @click=${run}
     >
       ${icon(name)}
-    </button>`;
-
-  const overlayButton = ({ key, title, icon }) =>
-    html`<button
-      class="btn overlay ${choice.overlay === key ? 'active' : ''}"
-      aria-label=${title}
-      aria-pressed=${choice.overlay === key}
-      title=${title}
-      @click=${() => {
-        choice.overlay = choice.overlay === key ? undefined : key;
-        void host.storage.set('overlay', choice.overlay ?? '');
-        sync();
-      }}
-    >
-      <span
-        class="plugin-icon"
-        aria-hidden="true"
-        style='--plugin-icon: url("${icon}")'
-      ></span>
     </button>`;
 
   const seekBar = track =>
@@ -112,13 +115,7 @@ export function show(host, container, signal, choice) {
                     'play',
                   )}
                   ${button('next', 'Next track', () => player.next())}
-                  ${
-                    high.matches
-                      ? html`<span class="overlays"
-                          >${host.nowPlayingOverlays.list().map(overlayButton)}</span
-                        >`
-                      : nothing
-                  }
+                  ${high.matches ? extras : nothing}
                 </div>
                 ${track.duration ? seekBar(track) : nothing}`
         }

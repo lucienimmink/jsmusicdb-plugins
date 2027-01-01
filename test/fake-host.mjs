@@ -106,6 +106,7 @@ export function fakeHost({
     nowPlayingVisualizers: {},
     seekBars: [],
     shownOverlays: [],
+    menus: [],
     skins: {},
     playlistSources: {},
     search: [],
@@ -233,6 +234,13 @@ export function fakeHost({
     nowPlayingActions: {
       define: (id, action) => void (calls.nowPlayingActions[id] = action),
       setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
+    },
+    nowPlayingMenu: {
+      show: (container, options) => {
+        const menu = { container, ...options, opened: [] };
+        calls.menus.push(menu);
+        return { open: event => void menu.opened.push(event) };
+      },
     },
     nowPlayingOverlays: {
       define: (id, render, options) => {

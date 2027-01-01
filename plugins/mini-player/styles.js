@@ -66,8 +66,9 @@ export const styles = css => css`
       }
     }
   }
-  .overlays {
-    display: contents;
+  .extras {
+    --menu-button-size: 40px;
+    display: inline-flex;
   }
   .seek {
     grid-area: seek;
@@ -139,8 +140,7 @@ export const styles = css => css`
       }
     }
     /* beside the others, which stay in the middle */
-    .overlays {
-      display: flex;
+    .extras {
       position: absolute;
       inset-inline-end: 0;
       /* no room beside them */
@@ -189,7 +189,7 @@ export const styles = css => css`
             'art seek seek';
           grid-template-columns: auto minmax(0, 1fr) auto;
           row-gap: 0.25rem;
-          .overlays {
+          .extras {
             position: static;
           }
           .art {

@@ -33,11 +33,16 @@ Drag the window to where you want it, and to the size you like:
 - **Low**: the art beside the rest, without the visualizer.
 - **Very low or narrow**: the track and the buttons.
 
-In a high window, the button with the microphone puts the lyrics in place of the
-visualizer, and back. They follow the music, and a click on a line goes there in the
-track. The device remembers which of the two you had. The button is there while the
-Lyrics plugin is on; other plugins with something over the art on Now playing get one
-too. While the lyrics show, that plugin looks them up at lrclib.net.
+In a high window, what your other plugins add to Now playing is there too: in a menu,
+or as a button when it is one thing. The right mouse button opens the menu too, in
+place of the browser's own; with Shift you get that one. For example:
+
+- **[Lyrics](../lyrics/)** come in place of the visualizer, and go with the same
+  item. They follow the music, and a click on a line goes there in the track. The
+  device remembers that they show. Meanwhile that plugin looks them up at
+  lrclib.net.
+- **[Volume](../volume/)** opens its slider.
+- **[Sleep timer](../sleep-timer/)** opens its choices, in the mini player itself.
 
 It has the skin, the theme and the accent colour of the app.
 
@@ -59,6 +64,7 @@ visualizer stays still.
 | The window     | `host.floatingWindow.open`                                      |
 | The art        | `host.player.art` and its event `art-change`                    |
 | The visualizer | `host.nowPlayingVisualizers.show`, which shows another plugin's |
+| Other plugins  | `host.nowPlayingMenu.show`, the app's own menu                  |
 | The lyrics     | `host.nowPlayingOverlays.list` and `show`                       |
 | The buttons    | `host.player`, with the app's styles `.controls` and `.btn`     |
 | The seek bar   | `host.player.showSeekBar`, which shows the app's own            |
