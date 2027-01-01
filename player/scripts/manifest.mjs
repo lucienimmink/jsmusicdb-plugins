@@ -1,6 +1,6 @@
 /**
  * Writes player.json next to the downloads of a release: what a player that
- * updates itself reads (src/update.ts).
+ * updates itself reads (src/update.rs).
  *
  *   node player/scripts/manifest.mjs <folder with the downloads> <version>
  */

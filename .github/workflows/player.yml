@@ -1,7 +1,7 @@
 name: Player
 
 # A change to the player is tested on every system, with mpv itself. A tag such
-# as player@0.1.0, with the version in player/package.json, also builds it for
+# as player@0.1.0, with the version in player/Cargo.toml, also builds it for
 # them all, tries that there, and releases it: a release of its own, and
 # "player" with the newest one, for links that stay. Started by hand, it builds
 # without a release. Not for macOS: GitHub has too few of those machines, and
@@ -38,13 +38,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: lts/*
-          cache: pnpm
       - run: ${{ matrix.mpv }}
-      - run: pnpm install --frozen-lockfile
       # a new shell, with mpv in the PATH the installer left
       - if: runner.os == 'Windows'
         shell: pwsh
@@ -54,8 +48,14 @@ jobs:
           "$mpv" | Out-File -Append $env:GITHUB_PATH
           $path -split ';' | Where-Object { $_ } | Out-File -Append $env:GITHUB_PATH
       - run: mpv --no-config --version
-      - run: node player/src/main.ts devices
-      - run: pnpm check:player
+      - run: cargo run --locked -- devices
+        working-directory: player
+      - run: cargo fmt --check
+        working-directory: player
+      - run: cargo clippy --locked --all-targets
+        working-directory: player
+      - run: cargo test --locked --no-fail-fast
+        working-directory: player
         env:
           PLAYER_MPV: required
 
@@ -69,16 +69,13 @@ jobs:
           - ubuntu-24.04-arm
           - windows-latest
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build:player
+      - run: node player/scripts/build.mjs
       - run: node player/scripts/smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -105,11 +102,11 @@ jobs:
           path: files
           merge-multiple: true
       - name: Check the version
-        run: test "$TAG" = "player@$(jq -r .version player/package.json)"
+        run: test "$TAG" = "player@$(sed -n 's/^version = "\(.*\)"/\1/p' player/Cargo.toml)"
       - name: Release
         run: |
           (cd files && sha256sum -- * > SHA256SUMS.txt)
-          # what a player that updates itself reads (src/update.ts)
+          # what a player that updates itself reads (src/update.rs)
           node player/scripts/manifest.mjs files "${TAG#player@}"
           page="$GITHUB_SERVER_URL/$GH_REPO/tree/main/player"
           notes="Plays JSMusicDB on a DAC. [How to start it]($page)"

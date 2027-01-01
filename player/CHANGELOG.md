@@ -4,6 +4,12 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Changed
+
+- **Much smaller and lighter**: the player is written in Rust now, without Node.js in it. On Linux the program is 7 MB in place of 150 MB, and it needs far less memory. It does the same as before, and an older player updates itself to this one, with your settings.
+- On Linux it needs a system with glibc 2.39 or later, such as Ubuntu 24.04 or Debian 13. On an older one, the player you have stays as it is.
+- A player that runs from its source needs Rust in place of Node.js: see [Development](https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/player#development).
+
 ## [0.7.0] - 2026-12-30
 
 ### Added

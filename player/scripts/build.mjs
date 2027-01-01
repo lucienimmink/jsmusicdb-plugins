@@ -3,21 +3,18 @@
  *
  *   pnpm build:player
  *
- * It has Node.js in it, so it needs none. On Windows mpv comes along.
+ * It needs Rust (https://rustup.rs). On Windows mpv comes along.
  * The result is in dist/player: the folder, and that folder packed.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import { build } from 'rolldown';
+import { buildProgram, libraryLicenses, version } from './cargo.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const player = path.join(root, 'player');
-const { version } = JSON.parse(
-  await readFile(path.join(player, 'package.json'), 'utf8'),
-);
 const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
 const system = windows ? 'windows' : mac ? 'macos' : 'linux';
@@ -58,24 +55,7 @@ async function download(url, to, sha256) {
 await rm(dist, { recursive: true, force: true });
 await mkdir(folder, { recursive: true });
 
-const bundle = path.join(dist, 'player.mjs');
-await build({
-  input: path.join(player, 'src/main.ts'),
-  platform: 'node',
-  output: { file: bundle, format: 'esm' },
-  logLevel: 'warn',
-});
-const config = path.join(dist, 'sea.json');
-await writeFile(
-  config,
-  JSON.stringify({
-    main: bundle,
-    mainFormat: 'module',
-    output: program,
-    disableExperimentalSEAWarning: true,
-  }),
-);
-run(process.execPath, ['--build-sea', config]);
+await buildProgram(program);
 // macOS starts nothing without a signature; this one names nobody
 if (mac) run('codesign', ['--force', '--sign', '-', program]);
 
@@ -84,9 +64,9 @@ await copyFile(
   path.join(folder, 'CHANGELOG.md'),
 );
 await copyFile(path.join(root, 'LICENSE'), path.join(folder, 'LICENSE.txt'));
-await download(
-  `https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`,
-  path.join(folder, 'LICENSE-nodejs.txt'),
+await writeFile(
+  path.join(folder, 'LICENSE-libraries.txt'),
+  await libraryLicenses(),
 );
 
 if (windows) {

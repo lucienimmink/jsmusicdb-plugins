@@ -21,6 +21,7 @@ import {
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { buildProgram, version } from './cargo.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const dist = path.join(root, 'dist/player');
@@ -30,9 +31,6 @@ const [name] = (await readdir(dist, { withFileTypes: true }))
   .map(entry => entry.name);
 const folder = path.join(dist, name);
 const program = path.join(folder, `jsmusicdb-player${windows ? '.exe' : ''}`);
-const { version } = JSON.parse(
-  await readFile(path.join(root, 'player/package.json'), 'utf8'),
-);
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'player-smoke-'));
 const config = path.join(temporary, 'config.json');
 const env = { ...process.env, JSMUSICDB_PLAYER_CONFIG: config };
@@ -83,21 +81,7 @@ async function tryUpdate() {
   const installed = path.join(temporary, 'installed');
   await cp(folder, installed, { recursive: true });
   await cp(folder, fresh, { recursive: true });
-  const bundle = path.join(temporary, 'player.mjs');
-  const code = await readFile(path.join(dist, 'player.mjs'), 'utf8');
-  const newer = code.replace(`"${version}"`, `"${next}"`);
-  assert.notEqual(newer, code);
-  await writeFile(bundle, newer);
-  const sea = path.join(temporary, 'sea.json');
-  await writeFile(
-    sea,
-    JSON.stringify({
-      ...JSON.parse(await readFile(path.join(dist, 'sea.json'), 'utf8')),
-      main: bundle,
-      output: path.join(fresh, path.basename(program)),
-    }),
-  );
-  execFileSync(process.execPath, ['--build-sea', sea]);
+  await buildProgram(path.join(fresh, path.basename(program)), next);
   const downloads = path.join(temporary, 'downloads');
   await mkdir(downloads);
   const file = `${name}.${windows ? 'zip' : 'tar.gz'}`;

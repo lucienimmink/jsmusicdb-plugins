@@ -111,18 +111,17 @@ A device without a switch can be used in one way only. The default device of you
 
 ## Development
 
-With [Node.js](https://nodejs.org/) 24 or later and mpv in the `PATH`, it runs from its source:
+The player is written in [Rust](https://rustup.rs), 1.90 or later. With mpv in the `PATH`, it runs from its source:
 
 ```sh
-pnpm install
-pnpm check:player
-node player/src/main.ts
+cd player
+cargo run
 ```
 
-A player that runs from its source does not update itself.
+`cargo run -- setup` gives it a command. A player that runs from its source does not update itself. If you started an older one from its source with the computer, with Node.js, do `cargo run --release -- autostart` once.
 
-With mpv installed, the tests also play noise through it and compare every bit of what comes out; GitHub does so on Linux and Windows.
+`pnpm check:player` checks the format and the code, and runs the tests. With mpv installed, those also play noise through it and compare every bit of what comes out; GitHub does so on Linux and Windows.
 
-The player has no dependencies of its own. `src/player.ts` decides what plays, `src/mpv.ts` runs mpv, `src/update.ts` gets a new version, `src/output.ts` switches a device between exclusive and shared, `src/receiver.ts` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
+`src/player.rs` decides what plays, `src/mpv.rs` runs mpv, `src/update.rs` gets a new version, `src/output.rs` switches a device between exclusive and shared, `src/receiver.rs` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
-`pnpm build:player` makes the program for your own system, with Node.js 26 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/package.json`, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.
+`pnpm build:player` makes the program for your own system; its script needs Node.js 22 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/Cargo.toml`, run `cargo check` there so that `Cargo.lock` has it too, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.
