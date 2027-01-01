@@ -137,6 +137,7 @@
   --slider-thumb-height: 14px;
   --slider-thumb: var(--primary);
   --seek: slider;
+  --play-times: plain;
 
   /* tracks on two lines, in rows with corners of their own */
   --track-type: none;

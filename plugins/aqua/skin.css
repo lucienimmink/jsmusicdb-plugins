@@ -231,6 +231,7 @@
   --slider-inset: 3px;
   /* its apps have buttons on the bar, where others have a menu */
   --player-plugins: buttons;
+  --play-times: plain;
   /* the close button of a sheet is at its start */
   --dialog-close: start;
   /* on a phone the settings start with a list of their pages */

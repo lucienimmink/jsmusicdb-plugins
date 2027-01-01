@@ -176,6 +176,7 @@
   );
   --slider-inset: 2px;
   --seek: slider;
+  --play-times: plain;
   --player-plugins: buttons;
   --alert-action: first;
   --preferences-narrow: list;

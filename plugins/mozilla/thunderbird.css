@@ -103,6 +103,7 @@
   --slider-thumb-height: 14px;
   --slider-thumb: var(--primary);
   --seek: slider;
+  --play-times: plain;
   --track-type: none;
   --track-gap: 1rem;
   --track-padding-block: 0.625rem;

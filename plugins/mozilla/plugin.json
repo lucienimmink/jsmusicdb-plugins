@@ -1,7 +1,7 @@
 {
   "id": "mozilla",
   "name": "Firefox and Thunderbird",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Two skins: one after Firefox, with violet and round shapes, and one after Thunderbird, with blue and small corners. Choose a skin in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/mozilla",

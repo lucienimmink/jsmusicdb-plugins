@@ -189,6 +189,7 @@
     0 1px 2px rgb(0 0 0 / 15%);
   --slider-inset: 2px;
   --seek: slider;
+  --play-times: plain;
   --toast-margin: 24px;
 
   /* forms, as AdwPreferencesGroup */

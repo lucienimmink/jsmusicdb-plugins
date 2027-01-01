@@ -169,6 +169,7 @@
   --slider-thumb-radius: 50%;
   --slider-thumb-hover: color-mix(in srgb, var(--primary), currentColor 10%);
   --seek: slider;
+  --play-times: plain;
 
   /* forms: sections of rows, with the label above its field on a phone */
   --entry: beside;

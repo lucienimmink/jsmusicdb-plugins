@@ -275,6 +275,7 @@
     light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
   --slider-track-color: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 54%));
   --seek: slider;
+  --play-times: plain;
   /* its apps have buttons on the bar, where others have a menu */
   --player-plugins: buttons;
   /* its track is dark: what has loaded has to stand out from it */

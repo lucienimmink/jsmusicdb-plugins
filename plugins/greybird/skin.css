@@ -202,6 +202,7 @@
     0 1px 1px rgb(0 0 0 / 15%);
   --slider-inset: 2px;
   --seek: slider;
+  --play-times: plain;
   /* its apps have buttons on the bar, where others have a menu */
   --player-plugins: buttons;
   /* a message in the app hangs from the header bar */

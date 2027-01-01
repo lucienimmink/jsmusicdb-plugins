@@ -349,6 +349,7 @@
   --slider-gap: 6px;
   --slider-inset: 8px;
   --seek: slider;
+  --play-times: plain;
   /* the playlist is a sheet that peeks from below */
   --playlist-handle: block;
   /* finer in Android's player */
