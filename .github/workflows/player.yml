@@ -31,7 +31,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sudo apt-get update && sudo apt-get install -y mpv
+      # only what mpv needs, and a download that stands still starts again
+      - timeout-minutes: 5
+        run: |
+          echo 'Acquire { Retries "5"; http::Timeout "15"; https::Timeout "15"; };' |
+            sudo tee /etc/apt/apt.conf.d/99-retry
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mpv
       - run: cargo fmt --check
         working-directory: player
       - run: mpv --no-config --version
