@@ -78,6 +78,16 @@ jobs:
           node-version: lts/*
       - run: node player/scripts/build.mjs
       - run: node player/scripts/smoke.mjs
+      # the mpv that comes along is not the one of the tests above
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: player
+        run: |
+          $env:PATH = (Resolve-Path ..\dist\player\*\mpv).Path + ';' + $env:PATH
+          (Get-Command mpv).Source
+          cargo test --locked --test mpv
+        env:
+          PLAYER_MPV: required
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: player-${{ matrix.os }}

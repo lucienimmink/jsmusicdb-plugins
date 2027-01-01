@@ -4,6 +4,16 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.8.1] - 2027-01-01
+
+### Added
+
+- The program has the icon of JSMusicDB on Windows.
+
+### Fixed
+
+- **On Windows it starts without `VCRUNTIME140.dll`**, which not every computer has. The mpv that comes along needed it too, and is another build of the same version now. That one is larger: the download is about 70 MB in place of 30 MB.
+
 ## [0.8.0] - 2027-01-01
 
 ### Changed
@@ -83,7 +93,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.1...main
+[0.8.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...player@0.8.1
 [0.8.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.7.0...player@0.8.0
 [0.7.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.1...player@0.7.0
 [0.6.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.0...player@0.6.1

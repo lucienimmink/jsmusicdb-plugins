@@ -8,7 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { buildProgram, libraryLicenses, version } from './cargo.mjs';
@@ -76,12 +76,13 @@ if (windows) {
   const own = path.join(folder, 'mpv');
   await mkdir(own);
   const zip = path.join(dist, 'mpv.zip');
+  // the other build needs the runtime of Visual C++, which not every Windows has
   await download(
-    `${mpv}/releases/download/${tag}/mpv-${tag}-x86_64-pc-windows-msvc.zip`,
+    `${mpv}/releases/download/${tag}/mpv-${tag}-x86_64-w64-mingw32-full.zip`,
     zip,
-    '8dd69cbab079086765fa5d873c09513b2834b85d146c1301718a757e8c0595ef',
+    'c7d4ff6a67dd33659f71d81efa56335fea2213c7522fd67235f3abf0d9ea1dbd',
   );
-  run(tar, ['-xf', zip, '-C', own, 'mpv.exe', 'vulkan-1.dll']);
+  run(tar, ['-xf', zip, '-C', own, 'mpv.exe']);
   await download(
     `${source}/LICENSE.GPL`,
     path.join(own, 'LICENSE.GPL.txt'),
@@ -102,6 +103,17 @@ Its source, and how it is built: ${mpv}/tree/${tag}
 `,
   );
 }
+
+if (windows)
+  for (const file of [program, path.join(folder, 'mpv', 'mpv.exe')]) {
+    const needs = /(vcruntime|msvcp)[\d_]+\.dll/i.exec(
+      await readFile(file, 'latin1'),
+    );
+    if (needs)
+      throw new Error(
+        `${file} needs ${needs[0]}, which not every Windows has.`,
+      );
+  }
 
 const start = windows ? '.\\jsmusicdb-player.exe' : './jsmusicdb-player';
 const how = windows

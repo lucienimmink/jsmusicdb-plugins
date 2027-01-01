@@ -1,3 +1,7 @@
 [env]
 # on Windows, the cryptography needs no assembler of its own then
 AWS_LC_SYS_PREBUILT_NASM = "1"
+
+# not every Windows has the runtime of Visual C++: it goes into the program
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
