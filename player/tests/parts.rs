@@ -9,8 +9,8 @@ use futures_util::future::LocalBoxFuture;
 use futures_util::{FutureExt, StreamExt};
 use jsmusicdb_player::collection::{Track, Tracks, parse_collection};
 use jsmusicdb_player::config::{
-    Account, Config, Dac, Output, pair_outputs, path_for, read_config, save_output, save_tokens,
-    server_origin, with_output, write_config,
+    Account, Config, Dac, Output, pair_outputs, path_for, read_config, rename_output, save_output,
+    save_tokens, server_origin, with_output, write_config,
 };
 use jsmusicdb_player::devices::{
     AudioDevice, Sinks, free_device_with, pair_devices, parse_devices, parse_sinks,
@@ -397,6 +397,29 @@ fn adds_a_device_or_names_it_anew_and_keeps_names_apart() {
     assert_eq!(named[0], as_added("Holo", "mix/a", true, Some("alsa/a"), 0));
     let error = with_output(&two, "Topping", &b).unwrap_err();
     assert!(error.message.contains("already"), "{error}");
+}
+
+#[test]
+fn renames_a_device_and_leaves_the_rest_as_it_is() {
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("config.json");
+    let mut config = Config {
+        account: account("j", "r"),
+        outputs: vec![
+            output("One", "hw", true, Some("mix")),
+            output("Two", "w", false, None),
+        ],
+        ..Config::default()
+    };
+    write_config(&config, &file).unwrap();
+    rename_output("one", "Study", &file).unwrap();
+    // the app knows it by its id: that stays
+    config.outputs[0].name = "Study".into();
+    assert_eq!(read_config(&file).unwrap().unwrap(), config);
+    rename_output("one", "Study", &file).unwrap();
+    let error = rename_output("one", "Two", &file).unwrap_err();
+    assert!(error.message.contains("already"), "{error}");
+    assert_eq!(read_config(&file).unwrap().unwrap(), config);
 }
 
 #[test]

@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Added
+
+- **`jsmusicdb-player rename`** gives a device another name, also while it is off. Before, you had to `add` it once more, with the device on.
+
 ## [0.10.0] - 2027-01-01
 
 ### Changed

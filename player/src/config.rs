@@ -169,6 +169,26 @@ pub fn save_output(output: &Output, file: &Path) -> Result<()> {
     })
 }
 
+/// Another name for a device, which need not be on. The rest is as it is in
+/// the file now: a player that runs may have written there.
+pub fn rename_output(client_id: &str, name: &str, file: &Path) -> Result<()> {
+    if let Some(config) = read_config(file)?
+        && config
+            .outputs
+            .iter()
+            .any(|output| output.name == name && output.client_id != client_id)
+    {
+        return Err(taken(name));
+    }
+    change(file, |config| {
+        for output in &mut config.outputs {
+            if output.client_id == client_id {
+                output.name = name.into();
+            }
+        }
+    })
+}
+
 /// In one go, without an `await`: each keeps what the one before it wrote.
 fn change(file: &Path, edit: impl FnOnce(&mut Config)) -> Result<()> {
     if let Some(mut config) = read_config(file)? {
@@ -202,6 +222,10 @@ pub fn output_of<'a>(outputs: &'a [Output], dac: &Dac) -> Option<&'a Output> {
     outputs.iter().find(|output| dac.is_of(output))
 }
 
+fn taken(name: &str) -> Error {
+    Error::new(format!("There is already a player named {name}."))
+}
+
 /// With the device, or with its new name when it was there already. It begins
 /// as the player's alone, if it can be.
 pub fn with_output(outputs: &[Output], name: &str, dac: &Dac) -> Result<Vec<Output>> {
@@ -211,9 +235,7 @@ pub fn with_output(outputs: &[Output], name: &str, dac: &Dac) -> Result<Vec<Outp
         .enumerate()
         .any(|(i, output)| output.name == name && Some(i) != before)
     {
-        return Err(Error::new(format!(
-            "There is already a player named {name}."
-        )));
+        return Err(taken(name));
     }
     let mut outputs = outputs.to_vec();
     if let Some(i) = before {

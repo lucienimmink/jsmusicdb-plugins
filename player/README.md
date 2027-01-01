@@ -95,7 +95,15 @@ The folder of the player has to be one that you can write to. On Linux and macOS
 
 Choose the other device and give it a name. Each device is in the list once, also when it can be shared. You need not sign in again. Start the player again after that: each device is in **Play on** under its own name, and they can play at the same time.
 
-`add` with a device that is there already gives it another name, and `./jsmusicdb-player remove` takes one away.
+`./jsmusicdb-player remove` takes one away.
+
+## Rename a device
+
+```sh
+./jsmusicdb-player rename
+```
+
+Choose the device and type its new name. The device need not be on. Start the player again after that. If it starts with the computer, `./jsmusicdb-player autostart` does so on Linux and macOS; on Windows, close its window first. `./jsmusicdb-player rename "Old name" "New name"` asks nothing.
 
 ## Share the device
 

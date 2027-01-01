@@ -20,7 +20,7 @@ use jsmusicdb_player::output::{ANSWER, OutputSwitch, OutputSwitchOptions};
 use jsmusicdb_player::player::{Player, PlayerOptions};
 use jsmusicdb_player::receiver::{Receiver, ReceiverOptions, ReceiverServer};
 use jsmusicdb_player::server::Server;
-use jsmusicdb_player::setup::{add, dac_label, not_set_up, remove, setup};
+use jsmusicdb_player::setup::{add, dac_label, not_set_up, remove, rename, setup};
 use jsmusicdb_player::system::{IS_PROGRAM, VERSION, program, program_folder};
 use jsmusicdb_player::update::{
     AutoUpdateOptions, auto_update, clean_up, find_update, install, releases,
@@ -30,7 +30,8 @@ const USAGE: &str = "Usage: jsmusicdb-player [command]
 
   (none)          Play what JSMusicDB sends, until Ctrl+C
   setup           Sign in, and choose the audio device
-  add             Add another audio device, or give one another name
+  add             Add another audio device
+  rename          Give an audio device another name, also while it is off
   remove          Remove an audio device
   devices         List the audio devices
   autostart       Start now, and each time you sign in to this computer
@@ -324,6 +325,8 @@ async fn start(args: &[&str]) -> Result<i32> {
         [] => run().await?,
         ["setup", ..] => setup().await?,
         ["add", ..] => add().await?,
+        ["rename"] => println!("{}", rename(None)?),
+        ["rename", old, new] => println!("{}", rename(Some((old, new)))?),
         ["remove", ..] => remove()?,
         ["autostart", "off", ..] => println!("{}", autostart_off().await?),
         ["autostart", ..] => {

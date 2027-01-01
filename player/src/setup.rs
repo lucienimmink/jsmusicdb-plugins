@@ -1,7 +1,8 @@
 use std::io::{IsTerminal, Write};
 
 use crate::config::{
-    Config, Dac, config_path, output_of, read_config, server_origin, with_output, write_config,
+    Config, Dac, Output, config_path, output_of, read_config, rename_output, server_origin,
+    with_output, write_config,
 };
 use crate::devices::{before, list_dacs};
 use crate::error::{Error, Result};
@@ -70,6 +71,15 @@ pub fn dac_label(dac: &Dac) -> String {
     format!("{}{always}", dac.description)
 }
 
+fn ask_name(fallback: &str) -> Result<String> {
+    Ok(short(&ask("Name of this player", Some(fallback))?))
+}
+
+/// The server takes names of up to 100 characters.
+fn short(name: &str) -> String {
+    name.trim().chars().take(100).collect()
+}
+
 /// Asks for a device and its name, and saves them.
 async fn add_output(mut config: Config) -> Result<()> {
     let dacs = list_dacs().await?;
@@ -92,10 +102,7 @@ async fn add_output(mut config: Config) -> Result<()> {
         }
         None => before(&dac.description, ',').to_owned(),
     };
-    let name: String = ask("Name of this player", Some(&fallback))?
-        .chars()
-        .take(100)
-        .collect();
+    let name = ask_name(&fallback)?;
     config.outputs = with_output(&config.outputs, &name, dac)?;
     save(&config)
 }
@@ -141,15 +148,49 @@ pub async fn add() -> Result<()> {
     add_output(existing()?).await
 }
 
-pub fn remove() -> Result<()> {
-    let mut config = existing()?;
-    let gone = choose(
+fn choose_output(outputs: &[Output]) -> Result<usize> {
+    choose(
         "Players",
-        config.outputs.iter().map(|output| {
+        outputs.iter().map(|output| {
             let shared = if output.shared { " (shared)" } else { "" };
             format!("{}, {}{shared}", output.name, output.device)
         }),
-    )?;
+    )
+}
+
+/// Gives a device another name, also while it is off. Asks for what is not given.
+pub fn rename(names: Option<(&str, &str)>) -> Result<String> {
+    let outputs = existing()?.outputs;
+    let (output, name) = match names {
+        Some((old, new)) => {
+            let output = outputs
+                .iter()
+                .find(|output| output.name == old)
+                .ok_or_else(|| Error::new(format!("There is no player named {old}.")))?;
+            (output, short(new))
+        }
+        None => {
+            let output = match outputs.as_slice() {
+                [] => return Err(not_set_up()),
+                [only] => only,
+                several => &several[choose_output(several)?],
+            };
+            (output, ask_name(&output.name)?)
+        }
+    };
+    if name.is_empty() {
+        return Err(Error::new("A player needs a name."));
+    }
+    rename_output(&output.client_id, &name, &config_path())?;
+    Ok(format!(
+        "{} is {name} from now on. If the player runs, start it again.",
+        output.name
+    ))
+}
+
+pub fn remove() -> Result<()> {
+    let mut config = existing()?;
+    let gone = choose_output(&config.outputs)?;
     config.outputs.remove(gone);
     save(&config)
 }
