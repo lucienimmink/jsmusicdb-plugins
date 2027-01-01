@@ -4,6 +4,8 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
 ### Changed
 
 - **A shared device plays as "JSMusicDB" in the mixer of your system**, with the title of the track, where it said "mpv". If you turned mpv down in that mixer, do that once more for JSMusicDB: **it starts at the full volume**.
@@ -104,7 +106,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.9.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.10.0...main
+[0.10.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.9.0...player@0.10.0
 [0.9.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.1...player@0.9.0
 [0.8.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...player@0.8.1
 [0.8.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.7.0...player@0.8.0
