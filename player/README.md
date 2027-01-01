@@ -21,6 +21,7 @@ You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) serv
 - [Start it with the computer](#start-it-with-the-computer)
 - [Updates](#updates)
 - [More than one DAC](#more-than-one-dac)
+- [Rename a device](#rename-a-device)
 - [Share the device](#share-the-device)
 - [Good to know](#good-to-know)
 - [Uninstall](#uninstall)
@@ -103,7 +104,7 @@ Choose the other device and give it a name. Each device is in the list once, als
 ./jsmusicdb-player rename
 ```
 
-Choose the device and type its new name. The device need not be on. Start the player again after that. If it starts with the computer, `./jsmusicdb-player autostart` does so on Linux and macOS; on Windows, close its window first. `./jsmusicdb-player rename "Old name" "New name"` asks nothing.
+Choose the device and type its new name. The device need not be on. Start the player again after that. If it starts with the computer, `./jsmusicdb-player autostart` does so on Linux and macOS; on Windows, close its window first. `./jsmusicdb-player rename "Old name" "New name"` asks nothing. This needs version 0.11.0 of the player, or later.
 
 ## Share the device
 

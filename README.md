@@ -120,6 +120,6 @@ computer the DAC is connected to. In the app it shows up under _Play on_.
 | <a name="checking-a-skin"></a>[Making a skin](docs/SKINS.md)                           | Icons, variants, and checking that a skin is readable                 |
 | [Screenshots](docs/SCREENSHOTS.md)                                                     | Taking the screenshots in the plugins' READMEs                        |
 | [Releasing, and the API spec](docs/RELEASING.md)                                       | CI, publishing a version, and moving the API spec forward             |
-| [The player](player/README.md)                                                         | Playing straight to a DAC: installing, updating and sharing a device  |
+| [The player](player/README.md)                                                         | Playing straight to a DAC: installing it, sharing or renaming a DAC   |
 | [API spec changes](docs/PLUGINS-API-SPEC.md), [server side](docs/PLUGINS-SERVER.md)    | The design of plugins                                                 |
 | [Writing plugins](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/PLUGINS.md) | The full plugin API, in the JSMusicDB repository                      |
