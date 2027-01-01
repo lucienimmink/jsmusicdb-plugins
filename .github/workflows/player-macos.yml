@@ -1,0 +1,53 @@
+name: Player, macOS again
+
+# GitHub has few machines with macOS: after some 15 minutes without one it gives
+# up (https://github.com/actions/runner-images/issues/15291). For a release, this
+# asks again, up to ten times. Not when the build or a test fails, and not for a
+# version that has a newer one: it would stop the build of that.
+on:
+  workflow_run:
+    workflows: [Player]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  again:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'player@') &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt <= 10
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: repos/${{ github.repository }}
+      TAG: ${{ github.event.workflow_run.head_branch }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - run: |
+          newest=$(gh api --paginate "$REPO/git/matching-refs/tags/player@" --jq '.[].ref' | sort -V | tail -n 1)
+          if [ "$newest" != "refs/tags/$TAG" ]; then
+            echo "$newest is newer."
+            exit
+          fi
+          job=$(gh api "$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name == "macos" and .conclusion == "cancelled") | .id')
+          if [ -z "$job" ]; then
+            echo 'The job for macOS was not cancelled.'
+            exit
+          fi
+          why=$(gh api "$REPO/check-runs/$job/annotations" --jq '.[].message')
+          if [[ "$why" != *'not acquired by Runner'* ]]; then
+            echo "It had a machine, or was stopped: $why"
+            exit
+          fi
+          # with what waits for it, and nothing else
+          gh api -X POST "$REPO/actions/jobs/$job/rerun"
+          echo "Attempt $ATTEMPT had no machine: once more."
