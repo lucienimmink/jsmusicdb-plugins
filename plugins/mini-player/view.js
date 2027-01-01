@@ -27,6 +27,11 @@ export function show(host, container, signal, choice) {
   const bar = container.ownerDocument.createElement('div');
   bar.className = 'bar';
   player.showSeekBar(bar, { signal });
+  /** The blurred art behind it all, with a skin that has frosted glass. */
+  const backdrop = container.ownerDocument.createElement('div');
+  backdrop.className = 'backdrop';
+  // an app from before it had this
+  player.showBackdrop?.(backdrop, { signal });
   /** What other plugins add to Now playing, as the app's own menu. */
   const extras = container.ownerDocument.createElement('span');
   extras.className = 'extras';
@@ -95,6 +100,8 @@ export function show(host, container, signal, choice) {
     const stopped = !track || player.state === 'stopped';
     render(
       html`<main class="player ${player.art ? 'with-art' : ''}">
+        ${backdrop}
+        <div class="glass player-glass"></div>
         <div class="stage">
           <div class="visualizer"></div>
           ${

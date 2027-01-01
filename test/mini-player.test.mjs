@@ -90,6 +90,13 @@ describe('the window', () => {
     assert.ok(find('[aria-label="Play"]'));
   });
 
+  it('has the blurred art of the app behind it', async () => {
+    const { host, find } = await open();
+    assert.equal(host.calls.backdrops.length, 1);
+    assert.equal(host.calls.backdrops[0].element, find('.backdrop'));
+    assert.ok(find('.player-glass'));
+  });
+
   it("has the app's own seek bar, between the times", async () => {
     const { host, opened, find } = await open();
     const [{ element, signal }] = host.calls.seekBars;

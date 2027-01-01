@@ -5,6 +5,18 @@
  * bar are those of the app. A narrow or very low window leaves things out.
  */
 export const styles = css => css`
+  /* with a skin that has frosted glass the bar floats, as in the app: this far
+     from the edges of the window */
+  .plugin-content {
+    --float: 0px;
+    --inner: 1rem;
+    --corner: 0px;
+    @container style(--frosted-glass: 1) {
+      --float: 8px;
+      --inner: 0.75rem;
+      --corner: var(--radius-large);
+    }
+  }
   .player {
     display: grid;
     grid-template-areas:
@@ -16,13 +28,29 @@ export const styles = css => css`
     column-gap: 0.75rem;
     box-sizing: border-box;
     height: 100%;
-    padding-inline-end: 0.75rem;
+    padding: var(--float);
+    padding-inline-end: calc(0.75rem + var(--float));
     background: var(--background);
+    position: relative;
+    isolation: isolate;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  /* the bar behind it all, or under the art or the visualizer in a high window:
+     glass, if the skin has it */
+  .glass {
+    z-index: -1;
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: stretch;
+    margin-inline-end: -0.75rem;
   }
   .stage {
     grid-area: stage;
     position: relative;
-    height: 100vh;
+    height: calc(100vh - 2 * var(--float));
   }
   /* a button: to the app, as are the titles */
   .art {
@@ -34,6 +62,8 @@ export const styles = css => css`
     background: none;
     cursor: pointer;
     overflow: hidden;
+    border-start-start-radius: var(--corner);
+    border-end-start-radius: var(--corner);
     img {
       display: block;
       width: 100%;
@@ -112,7 +142,10 @@ export const styles = css => css`
       display: none;
     }
     .player {
-      padding-inline-start: 0.5rem;
+      padding-inline-start: calc(0.5rem + var(--float));
+    }
+    .glass {
+      margin-inline-start: -0.5rem;
     }
   }
   @media (min-height: 220px) {
@@ -121,18 +154,24 @@ export const styles = css => css`
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) auto auto auto;
       row-gap: 0.5rem;
-      padding: 0 1rem 0.75rem;
+      padding: 0 calc(var(--inner) + var(--float)) calc(0.75rem + var(--float));
       text-align: center;
     }
     .stage {
       /* of the window: the art in the middle, with the visualizer around it */
-      --visualizer-art: min(56vw, 100vh - 10.5rem);
+      --visualizer-art: min(56vw, 100vh - 10.5rem - 2 * var(--float));
       --visualizer-bottom: 0px;
       display: grid;
       place-items: center;
       height: 100%;
       min-height: 0;
-      margin-inline: -1rem;
+      margin-inline: calc(-1 * (var(--inner) + var(--float)));
+      margin-block-end: calc(var(--float) / 2);
+    }
+    .glass {
+      grid-row-start: titles-start;
+      /* as much room above what is on it as below */
+      margin: -0.75rem calc(-1 * var(--inner));
     }
     .visualizer {
       display: block;
@@ -188,7 +227,7 @@ export const styles = css => css`
           align-self: stretch;
           position: relative;
           min-height: 0;
-          margin-inline: -1rem;
+          margin-inline: calc(-1 * (var(--inner) + var(--float)));
           /* as much room above the rest as below it */
           margin-block-end: calc(0.75rem - var(--row-gap));
         }

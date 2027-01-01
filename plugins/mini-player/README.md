@@ -48,7 +48,8 @@ Click the art or the title to bring JSMusicDB itself to the front, on Now playin
 when it is minimized. The mini player stays open. _Open JSMusicDB_ in the menu does the
 same.
 
-It has the skin, the theme and the accent colour of the app.
+It has the skin, the theme and the accent colour of the app. With a skin that
+has frosted glass, the bar floats over the blurred album art, as on Now playing.
 
 ## Settings
 
