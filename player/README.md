@@ -111,6 +111,19 @@ A device without a switch can be used in one way only. The default device of you
 
 ## Development
 
+### Why Rust
+
+Up to version 0.7.0 the player was written in TypeScript, with all of Node.js in the download. It runs all day, often on a small computer such as a Raspberry Pi, while mpv does the work of playing. Rust makes one small program that needs nothing else but mpv:
+
+| On Linux x64                           | With Node.js | In Rust |
+| -------------------------------------- | ------------ | ------- |
+| The program                            | 150 MB       | 7 MB    |
+| Memory, just started, with no music on | 88 MB        | 6 MB    |
+
+The sound is the same: that is mpv's work, before and now.
+
+### Run it from its source
+
 The player is written in [Rust](https://rustup.rs), 1.90 or later. With mpv in the `PATH`, it runs from its source:
 
 ```sh
