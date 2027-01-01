@@ -4,9 +4,11 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
 ### Added
 
-- **A download for macOS, as an experiment**, for Apple silicon and Intel: see [how to install it](https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/player#macos). Nobody has listened to it with a DAC yet. It needs mpv from Homebrew.
+- **A download for macOS, as an experiment**, for a Mac with Apple silicon: see [how to install it](https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/player#macos). Nobody has listened to it with a DAC yet. It needs mpv from Homebrew.
 
 ## [0.8.1] - 2027-01-01
 
@@ -97,7 +99,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.1...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.9.0...main
+[0.9.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.1...player@0.9.0
 [0.8.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...player@0.8.1
 [0.8.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.7.0...player@0.8.0
 [0.7.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.1...player@0.7.0
