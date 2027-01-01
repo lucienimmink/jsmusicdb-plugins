@@ -9,6 +9,13 @@
       "matchManagers": ["github-actions"],
       "pinDigests": true,
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "The player is built and tested on the oldest Ubuntu it supports: built on a newer one it needs a newer glibc, and 24.04 has mpv 0.37, the oldest that it works with",
+      "matchDatasources": ["github-runners"],
+      "matchPackageNames": ["ubuntu"],
+      "matchFileNames": [".github/workflows/player.yml"],
+      "enabled": false
     }
   ]
 }
