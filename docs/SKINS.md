@@ -73,6 +73,11 @@ there instead, as [aqua](../plugins/aqua/), [breeze](../plugins/breeze/),
 [menta](../plugins/menta/) and [mint-y](../plugins/mint-y/) do. Leave it out for
 the menu.
 
+The times beside the seek bar are in a pill, on Now playing and in the
+[Mini player](../plugins/mini-player/). Set `--play-times: plain` for a system whose
+players have them as plain text, or change the pill with `--play-time-bg`,
+`--play-time-color` and `--play-time-radius`.
+
 Also from 5.17 on:
 
 - `--headerbar-inactive-…`: the header bar while another window is in use,

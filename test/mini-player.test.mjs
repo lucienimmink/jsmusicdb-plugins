@@ -59,7 +59,7 @@ describe('the window', () => {
     const { host, player, find } = await open();
     assert.equal(find('h1').textContent, 'Ace of Spades');
     assert.equal(find('.art img').getAttribute('src'), '/art.jpg');
-    assert.equal(find('.time').textContent, '0:42');
+    assert.equal(find('.play-time').textContent, '0:42');
 
     player.track = { ...TRACK, title: 'Overkill' };
     host.emitPlayer('track-change', { track: player.track });

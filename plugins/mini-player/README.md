@@ -14,8 +14,8 @@ Phones and Safari do not have such windows: the button is not there.
     <th>Dark</th>
   </tr>
   <tr>
-    <td align="center"><img src="../../docs/screenshots/mini-player-light.webp" width="480" alt="The mini player in light mode: high, with the spectrum analyser around the album art, and low, with the art beside the track and the buttons" /></td>
-    <td align="center"><img src="../../docs/screenshots/mini-player-dark.webp" width="480" alt="The mini player in dark mode: high, with the oscilloscope around the album art, and low, with the art beside the track and the buttons" /></td>
+    <td align="center"><img src="../../docs/screenshots/mini-player-light.webp" width="480" alt="The mini player in light mode: with the spectrum analyser and the menu open, with the lyrics, and low, with only the art, the track and the buttons" /></td>
+    <td align="center"><img src="../../docs/screenshots/mini-player-dark.webp" width="480" alt="The mini player in dark mode: with the oscilloscope and the menu open, with the lyrics, and low, with only the art, the track and the buttons" /></td>
   </tr>
 </table>
 

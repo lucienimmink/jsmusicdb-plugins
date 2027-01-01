@@ -35,7 +35,8 @@ Choose _Volume_ on Now playing to show or hide the slider. The app remembers on
 the device that it is on.
 
 On the other pages, _Volume_ in the menu of the player opens the slider there. Some
-skins have a button for it on the player instead.
+skins have a button for it on the player instead. It is in the menu of the
+[Mini player](../mini-player/) too.
 
 - **On this device** the slider sets the volume of the music, not that of the
   device. The plugin keeps it for the next time. At 100% the sound is as it

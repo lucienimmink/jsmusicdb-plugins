@@ -95,10 +95,9 @@ export const styles = css => css`
     padding-block-end: 0.5rem;
     padding-inline-start: 0.25rem;
   }
-  .time {
+  /* of the app: in a pill or not, as the skin has it */
+  .play-time {
     font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    opacity: var(--dim-opacity);
   }
 
   /* too low for the seek bar */

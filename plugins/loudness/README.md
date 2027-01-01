@@ -26,7 +26,7 @@ Needs JSMusicDB 4.10, the first with the equalizer.
 
 ## How to use it
 
-Choose _Loudness_ on Now playing:
+Choose _Loudness_ on Now playing, or in the menu of the [Mini player](../mini-player/):
 
 - **On:** the plugin saves its preset, _Loudness_, the first time, and
   plays it with the equalizer on. A low shelf at 100 Hz adds 6 dB and a high

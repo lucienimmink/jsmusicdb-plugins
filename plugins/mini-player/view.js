@@ -83,9 +83,9 @@ export function show(host, container, signal, choice) {
 
   const seekBar = track =>
     html`<div class="seek">
-      <span class="time">${clock(player.currentTime())}</span>
+      <span class="play-time">${clock(player.currentTime())}</span>
       ${bar}
-      <span class="time">${clock(track.duration)}</span>
+      <span class="play-time">${clock(track.duration)}</span>
     </div>`;
 
   const draw = () => {

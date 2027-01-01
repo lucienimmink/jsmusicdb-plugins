@@ -28,7 +28,8 @@ Choose the moon on Now playing, and then 15, 30, 45, 60 or 90 minutes, or _End o
 the track_. Choose it again to see how long the music still plays, or to turn the
 timer off. If you skip to another track, _End of the track_ is about that one.
 
-The timer runs in the app: the app has to stay open.
+The timer runs in the app: the app has to stay open. It is in the menu of the
+[Mini player](../mini-player/) too.
 
 ## Settings
 
