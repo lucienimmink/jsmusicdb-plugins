@@ -63,6 +63,37 @@ WantedBy=default.target
     )
 }
 
+/// The icon next to the player in the mixer, which looks for it by the name that
+/// mpv has there.
+const ICON: &[u8] = include_bytes!("../assets/icon.png");
+
+fn icons_path() -> PathBuf {
+    std::env::var_os("XDG_DATA_HOME")
+        .filter(|folder| !folder.is_empty())
+        .map_or_else(|| in_home(&[".local", "share"]), PathBuf::from)
+        .join("icons")
+}
+
+fn icon_in(icons: &Path) -> PathBuf {
+    icons.join("hicolor/192x192/apps/JSMusicDB.png")
+}
+
+/// A desktop may have a list of the icons: it reads them again when the folder
+/// is newer.
+fn icons_changed(icons: &Path) -> std::io::Result<()> {
+    std::fs::File::open(icons.join("hicolor"))?.set_modified(std::time::SystemTime::now())
+}
+
+pub fn add_icon(icons: &Path) -> Result<()> {
+    save(&icon_in(icons), ICON)?;
+    Ok(icons_changed(icons)?)
+}
+
+pub fn remove_icon(icons: &Path) -> Result<()> {
+    std::fs::remove_file(icon_in(icons))?;
+    Ok(icons_changed(icons)?)
+}
+
 // macOS: an agent of launchd
 
 const LABEL: &str = "com.jsmusicdb.player";
@@ -170,11 +201,11 @@ pub fn restart() -> Error {
     }
 }
 
-fn save(file: &Path, text: &str) -> Result<()> {
+fn save(file: &Path, data: impl AsRef<[u8]>) -> Result<()> {
     if let Some(folder) = file.parent() {
         std::fs::create_dir_all(folder)?;
     }
-    Ok(std::fs::write(file, text)?)
+    Ok(std::fs::write(file, data)?)
 }
 
 async fn run(program: &str, args: &[&str]) -> Result<()> {
@@ -227,7 +258,7 @@ pub async fn autostart() -> Result<String> {
         let (agent, log) = (agent_path(), log_path());
         save(
             &agent,
-            &launch_agent(&program, &environment(), &log.to_string_lossy()),
+            launch_agent(&program, &environment(), &log.to_string_lossy()),
         )?;
         let domain = launchd_domain().await?;
         let _ = run("launchctl", &["bootout", &format!("{domain}/{LABEL}")]).await;
@@ -241,7 +272,9 @@ pub async fn autostart() -> Result<String> {
             log.display()
         ));
     }
-    save(&service_path(), &systemd_unit(&program, &environment()))?;
+    save(&service_path(), systemd_unit(&program, &environment()))?;
+    // it plays without one too
+    let _ = add_icon(&icons_path());
     systemctl(&["daemon-reload"]).await?;
     systemctl(&["enable", SERVICE]).await?;
     systemctl(&["restart", SERVICE]).await?;
@@ -266,6 +299,7 @@ pub async fn autostart_off() -> Result<String> {
     } else {
         let _ = systemctl(&["disable", "--now", SERVICE]).await;
         let _ = std::fs::remove_file(service_path());
+        let _ = remove_icon(&icons_path());
         systemctl(&["daemon-reload"]).await?;
     }
     Ok("The player stopped, and no longer starts by itself.".into())

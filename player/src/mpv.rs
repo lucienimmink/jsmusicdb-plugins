@@ -96,6 +96,10 @@ pub fn mpv_arguments(target: &Target, socket: &str) -> Vec<String> {
     }
     arguments.extend(
         [
+            // what the mixer of the system shows; on Linux also the name of the
+            // icon that autostart.rs puts there
+            "--audio-client-name=JSMusicDB",
+            "--title=${?media-title:${media-title}}${!media-title:JSMusicDB}",
             "--prefetch-playlist=yes",
             "--volume=100",
             "--volume-max=100",

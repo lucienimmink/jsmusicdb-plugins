@@ -72,7 +72,7 @@ The downloads for macOS can come some time after those for the other systems.
 
 It starts at once, and each time you sign in. `autostart off` undoes that. On Windows, open a terminal in the folder and type `.\jsmusicdb-player.exe autostart`. Do it again when you move the folder.
 
-On macOS, what it does is in `~/Library/Logs/jsmusicdb-player.log`. On Linux it is a service of systemd. On a computer without a screen, let it start without signing in: `loginctl enable-linger`.
+On macOS, what it does is in `~/Library/Logs/jsmusicdb-player.log`. On Linux it is a service of systemd, and the mixer of your desktop gets the icon of JSMusicDB for a device that you [share](#share-the-device). On a computer without a screen, let it start without signing in: `loginctl enable-linger`.
 
 ## Updates
 

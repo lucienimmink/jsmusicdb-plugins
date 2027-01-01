@@ -4,6 +4,11 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Changed
+
+- **A shared device plays as "JSMusicDB" in the mixer of your system**, with the title of the track, where it said "mpv". If you turned mpv down in that mixer, do that once more for JSMusicDB: **it starts at the full volume**.
+- On Linux, `autostart` adds the icon of JSMusicDB for that mixer. If the player starts with the computer already, do `./jsmusicdb-player autostart` once more to get it.
+
 ## [0.9.0] - 2027-01-01
 
 ### Added

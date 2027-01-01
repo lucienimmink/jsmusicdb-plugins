@@ -184,6 +184,7 @@ fn has_a_device_to_itself_unless_it_is_shared() {
     let own = arguments(false);
     assert!(has(&own, "--audio-exclusive=yes"));
     assert!(has(&own, "--gapless-audio=weak"));
+    assert!(has(&own, "--audio-client-name=JSMusicDB"));
     let shared = arguments(true);
     assert!(has(&shared, "--audio-exclusive=no"));
     assert!(has(&shared, "--gapless-audio=yes"));

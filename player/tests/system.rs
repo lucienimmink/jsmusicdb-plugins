@@ -39,6 +39,31 @@ fn starts_with_the_computer_from_a_folder_with_any_name() {
     );
 }
 
+/// Windows does not let a folder be touched, and has no such icons.
+#[cfg(unix)]
+#[test]
+fn puts_its_icon_with_those_of_the_desktop_and_takes_it_away() {
+    use std::time::{Duration, SystemTime};
+
+    use jsmusicdb_player::autostart::{add_icon, remove_icon};
+
+    let icons = tempfile::tempdir().unwrap();
+    let theme = icons.path().join("hicolor");
+    let icon = theme.join("192x192/apps/JSMusicDB.png");
+    std::fs::create_dir_all(icon.parent().unwrap()).unwrap();
+    let before = SystemTime::now() - Duration::from_secs(60);
+    std::fs::File::open(&theme)
+        .unwrap()
+        .set_modified(before)
+        .unwrap();
+    add_icon(icons.path()).unwrap();
+    assert!(std::fs::read(&icon).unwrap().starts_with(b"\x89PNG"));
+    let changed = std::fs::metadata(&theme).unwrap().modified().unwrap();
+    assert!(changed > before + Duration::from_secs(30));
+    remove_icon(icons.path()).unwrap();
+    assert!(!icon.exists());
+}
+
 #[test]
 fn says_how_to_get_mpv_on_each_system() {
     assert!(mpv_missing("macos").contains("brew install mpv"));
