@@ -183,7 +183,8 @@ fn registers_on_every_connection_stays_registered_and_leaves_the_list() {
                 let load = stream::iter([event("playback.command", load.to_string())]);
                 let stop = stop.clone();
                 let end = stream::once(async move {
-                    pause(20).await;
+                    // the clock of Windows goes in steps of 16 ms
+                    pause(200).await;
                     stop.cancel();
                 })
                 .filter_map(|()| async { None });
