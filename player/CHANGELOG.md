@@ -4,6 +4,8 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Changed
 
 - **Much smaller and lighter**: the player is written in Rust now, without Node.js in it. On Linux the program is 7 MB in place of 150 MB, and it needs far less memory. It does the same as before, and an older player updates itself to this one, with your settings.
@@ -81,7 +83,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.7.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...main
+[0.8.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.7.0...player@0.8.0
 [0.7.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.1...player@0.7.0
 [0.6.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.6.0...player@0.6.1
 [0.6.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.5.0...player@0.6.0
