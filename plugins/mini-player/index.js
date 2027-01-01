@@ -11,6 +11,9 @@ const LOW = { width: 440, height: 120 };
 
 export function activate(host) {
   let open;
+  /** What shows in place of the visualizer: kept on the device. */
+  const choice = { overlay: undefined };
+  void host.storage.get('overlay').then(key => (choice.overlay ??= key));
   host.nowPlayingActions.define('open', {
     /** Opens the window, or closes the one that is open. */
     async run() {
@@ -21,9 +24,9 @@ export function activate(host) {
       open = await host.floatingWindow.open({
         title: 'JSMusicDB',
         lang: 'en',
-        ...(host.settings.get('visualizer') ? HIGH : LOW),
+        ...(host.settings.get('visualizer') || choice.overlay ? HIGH : LOW),
         styles: [styles(host.lit.css).styleSheet],
-        render: (container, signal) => show(host, container, signal),
+        render: (container, signal) => show(host, container, signal, choice),
       });
     },
   });

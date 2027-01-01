@@ -74,6 +74,9 @@ export function fakeHost({
   // the volume where the music plays: a test changes it as `player`, then
   // tells the plugin with emitVolume()
   volume = { available: true, canMute: true, level: 1, muted: false },
+  // what other plugins show on Now playing: { key, title, icon }; a test
+  // changes it, then tells the plugin with emitOverlays()
+  overlays = [],
   equalizer = {
     enabled: false,
     activePresetId: 'flat',
@@ -102,6 +105,7 @@ export function fakeHost({
     overlayOptions: {},
     nowPlayingVisualizers: {},
     seekBars: [],
+    shownOverlays: [],
     skins: {},
     playlistSources: {},
     search: [],
@@ -127,6 +131,7 @@ export function fakeHost({
   const changes = new EventTarget();
   const playback = new EventTarget();
   const volumes = new EventTarget();
+  const overlayChanges = new EventTarget();
   const changeVolume = change => {
     calls.volume.push(change);
     Object.assign(volume, change);
@@ -147,6 +152,8 @@ export function fakeHost({
     emitPlayer: (type, detail = {}) => emit(playback, type, detail),
     /** Tells the plugin that the volume, or where it is for, changed. */
     emitVolume: () => emit(volumes, 'change', { ...volume }),
+    /** Tells the plugin that the overlays of others changed. */
+    emitOverlays: () => emit(overlayChanges, 'change', {}),
     /** The app stops the plugin. */
     abort: () => controller.abort(),
     calls,
@@ -233,6 +240,10 @@ export function fakeHost({
         calls.overlayOptions[id] = options;
       },
       setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
+      list: () => overlays,
+      on: on(overlayChanges),
+      show: (key, container, { signal }) =>
+        void calls.shownOverlays.push({ key, container, signal }),
     },
     skins: { define: (id, skin) => void (calls.skins[id] = skin) },
     nowPlayingVisualizers: {

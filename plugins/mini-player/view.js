@@ -14,8 +14,12 @@ const ICONS = {
   pause: ['', 'M6 4h4v16H6ZM14 4h4v16h-4Z'],
 };
 
-/** Draws the player in the window of `container`, until the signal aborts. */
-export function show(host, container, signal) {
+/**
+ * Draws the player in the window of `container`, until the signal aborts.
+ * `choice.overlay` is the key of what shows in place of the visualizer, such
+ * as the lyrics of another plugin.
+ */
+export function show(host, container, signal, choice) {
   const { html, render, nothing } = host.lit;
   const { player } = host;
   const high = container.ownerDocument.defaultView.matchMedia(HIGH);
@@ -23,8 +27,8 @@ export function show(host, container, signal) {
   const bar = container.ownerDocument.createElement('div');
   bar.className = 'bar';
   player.showSeekBar(bar, { signal });
-  /** Stops the visualizer that shows. */
-  let visualizer;
+  /** What shows above the rest, and what stops it. */
+  let stage;
 
   const icon = name => {
     const [line, shape] = ICONS[name];
@@ -49,6 +53,25 @@ export function show(host, container, signal) {
       @click=${run}
     >
       ${icon(name)}
+    </button>`;
+
+  const overlayButton = ({ key, title, icon }) =>
+    html`<button
+      class="btn overlay ${choice.overlay === key ? 'active' : ''}"
+      aria-label=${title}
+      aria-pressed=${choice.overlay === key}
+      title=${title}
+      @click=${() => {
+        choice.overlay = choice.overlay === key ? undefined : key;
+        void host.storage.set('overlay', choice.overlay ?? '');
+        sync();
+      }}
+    >
+      <span
+        class="plugin-icon"
+        aria-hidden="true"
+        style='--plugin-icon: url("${icon}")'
+      ></span>
     </button>`;
 
   const seekBar = track =>
@@ -89,6 +112,13 @@ export function show(host, container, signal) {
                     'play',
                   )}
                   ${button('next', 'Next track', () => player.next())}
+                  ${
+                    high.matches
+                      ? html`<span class="overlays"
+                          >${host.nowPlayingOverlays.list().map(overlayButton)}</span
+                        >`
+                      : nothing
+                  }
                 </div>
                 ${track.duration ? seekBar(track) : nothing}`
         }
@@ -98,17 +128,31 @@ export function show(host, container, signal) {
   };
 
   /** Only while there is room for it: it takes work to draw. */
-  const syncVisualizer = () => {
-    const wanted = high.matches && host.settings.get('visualizer');
-    if (!!visualizer === !!wanted) return;
-    visualizer?.abort();
-    visualizer = undefined;
-    if (!wanted) return;
-    visualizer = new AbortController();
-    void host.nowPlayingVisualizers.show(
-      container.querySelector('.visualizer'),
-      { signal: AbortSignal.any([signal, visualizer.signal]) },
-    );
+  const sync = () => {
+    const overlay = host.nowPlayingOverlays
+      .list()
+      .find(({ key }) => key === choice.overlay)?.key;
+    const wanted = !high.matches
+      ? undefined
+      : (overlay ??
+        (host.settings.get('visualizer') ? 'visualizer' : undefined));
+    if (stage?.shows !== wanted) {
+      stage?.controller.abort();
+      stage = wanted && { shows: wanted, controller: new AbortController() };
+      // text needs the room that large art would take: see styles.js
+      if (stage && overlay)
+        container.style.setProperty('--now-playing-art', 'small');
+      else container.style.removeProperty('--now-playing-art');
+      if (stage) {
+        const element = container.querySelector('.visualizer');
+        const options = {
+          signal: AbortSignal.any([signal, stage.controller.signal]),
+        };
+        if (overlay) host.nowPlayingOverlays.show(overlay, element, options);
+        else void host.nowPlayingVisualizers.show(element, options);
+      }
+    }
+    draw();
   };
 
   for (const type of [
@@ -120,8 +164,9 @@ export function show(host, container, signal) {
   ]) {
     player.on(type, draw, { signal });
   }
-  host.settings.on('change', syncVisualizer, { signal });
-  high.addEventListener('change', syncVisualizer, { signal });
+  host.settings.on('change', sync, { signal });
+  host.nowPlayingOverlays.on('change', sync, { signal });
+  high.addEventListener('change', sync, { signal });
   draw();
-  syncVisualizer();
+  sync();
 }

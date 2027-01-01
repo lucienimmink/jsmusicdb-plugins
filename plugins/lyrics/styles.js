@@ -23,7 +23,8 @@ export const viewStyles = css => css`
     overscroll-behavior: contain;
     scrollbar-width: thin;
     padding-inline: 1.5rem;
-    font-size: var(--lyrics-size, 24px);
+    /* smaller in a low window, such as the mini player */
+    font-size: min(var(--lyrics-size, 24px), max(14px, 9cqh));
     line-height: 1.4;
     text-align: center;
     &:focus-visible {

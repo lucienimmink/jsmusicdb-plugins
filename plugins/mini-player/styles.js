@@ -66,6 +66,9 @@ export const styles = css => css`
       }
     }
   }
+  .overlays {
+    display: contents;
+  }
   .seek {
     grid-area: seek;
     display: grid;
@@ -128,10 +131,21 @@ export const styles = css => css`
       box-shadow: var(--card-shadow);
     }
     .controls {
+      position: relative;
       justify-content: center;
       gap: 0.5rem;
       .btn.play {
         width: 48px;
+      }
+    }
+    /* beside the others, which stay in the middle */
+    .overlays {
+      display: flex;
+      position: absolute;
+      inset-inline-end: 0;
+      /* no room beside them */
+      @media (max-width: 279px) {
+        position: static;
       }
     }
     .seek {
@@ -175,6 +189,9 @@ export const styles = css => css`
             'art seek seek';
           grid-template-columns: auto minmax(0, 1fr) auto;
           row-gap: 0.25rem;
+          .overlays {
+            position: static;
+          }
           .art {
             width: 72px;
           }

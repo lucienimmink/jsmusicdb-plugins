@@ -2,7 +2,8 @@
 
 A small player in a window that stays on top of your other apps: the album art,
 the track, a bar to seek with, and previous, play and next. Around the art is the
-visualizer you chose, of whichever plugin.
+visualizer you chose, of whichever plugin. With the [Lyrics](../lyrics/) plugin it
+can show the lyrics instead.
 
 Needs JSMusicDB 5.17 or newer, on a computer with Chrome, Edge or Firefox.
 Phones and Safari do not have such windows: the button is not there.
@@ -32,6 +33,12 @@ Drag the window to where you want it, and to the size you like:
 - **Low**: the art beside the rest, without the visualizer.
 - **Very low or narrow**: the track and the buttons.
 
+In a high window, the button with the microphone puts the lyrics in place of the
+visualizer, and back. They follow the music, and a click on a line goes there in the
+track. The device remembers which of the two you had. The button is there while the
+Lyrics plugin is on; other plugins with something over the art on Now playing get one
+too. While the lyrics show, that plugin looks them up at lrclib.net.
+
 It has the skin, the theme and the accent colour of the app.
 
 ## Settings
@@ -52,5 +59,6 @@ visualizer stays still.
 | The window     | `host.floatingWindow.open`                                      |
 | The art        | `host.player.art` and its event `art-change`                    |
 | The visualizer | `host.nowPlayingVisualizers.show`, which shows another plugin's |
+| The lyrics     | `host.nowPlayingOverlays.list` and `show`                       |
 | The buttons    | `host.player`, with the app's styles `.controls` and `.btn`     |
 | The seek bar   | `host.player.showSeekBar`, which shows the app's own            |

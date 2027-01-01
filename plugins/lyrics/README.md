@@ -32,6 +32,8 @@ Choose _Lyrics_ on Now playing to show or hide them. The button on the player
 bar, on wide screens, opens Now playing with the lyrics. The app remembers on
 the device that they are on.
 
+The [Mini player](../mini-player/) can show them too, in its own window.
+
 With timed lyrics:
 
 - Choose a line to go there in the track.
@@ -41,7 +43,7 @@ With timed lyrics:
 ## Where the lyrics come from
 
 [LRCLIB](https://lrclib.net), a free database of lyrics that its users send in.
-The plugin only asks while the lyrics show. It then sends the artist, title,
+The plugin only asks while the lyrics show, on Now playing or in the mini player. It then sends the artist, title,
 album and length of the track. With the lyrics off, nothing is sent.
 
 A track that LRCLIB does not know under its album is asked for once more

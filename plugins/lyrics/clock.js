@@ -28,8 +28,11 @@ export class Clock {
   #lines = [];
   #index;
   #timer;
+  #view;
 
-  constructor(host, onLine, signal) {
+  /** `view` is the window the lyrics are in: another one may be hidden. */
+  constructor(host, onLine, signal, view = globalThis) {
+    this.#view = view;
     this.#host = host;
     this.#onLine = onLine;
     const options = { signal };
@@ -62,7 +65,7 @@ export class Clock {
   }
 
   #update() {
-    clearTimeout(this.#timer);
+    this.#view.clearTimeout(this.#timer);
     if (!this.#lines.length) return;
     const time = this.#host.player.currentTime() - this.offset;
     const index = lineAt(this.#lines, time);
@@ -72,7 +75,7 @@ export class Clock {
     }
     const next = this.#lines[index + 1];
     if (!next || this.#host.player.state !== 'playing') return;
-    this.#timer = setTimeout(
+    this.#timer = this.#view.setTimeout(
       () => this.#update(),
       Math.max(SHORTEST, (next.time - time) * 1000),
     );

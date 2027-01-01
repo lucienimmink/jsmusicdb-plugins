@@ -15,10 +15,16 @@ const setHigh = matches => {
   return query;
 };
 
-const open = async ({ high = true, settings = { visualizer: true } } = {}) => {
+const LYRICS = { key: 'lyrics/lyrics', title: 'Lyrics', icon: '/icon.svg' };
+
+const open = async ({
+  high = true,
+  settings = { visualizer: true },
+  overlays = [],
+} = {}) => {
   const query = setHigh(high);
   const player = { state: 'playing', time: 42, track: TRACK, art: '/art.jpg' };
-  const host = fakeHost({ ...dom, settings, player });
+  const host = fakeHost({ ...dom, settings, player, overlays });
   hosts.push(host);
   activate(host);
   const { run } = host.calls.nowPlayingActions.open;
@@ -113,6 +119,54 @@ describe('the visualizer', () => {
   it('is not asked for in a low window', async () => {
     const { host } = await open({ high: false });
     assert.deepEqual(host.calls.shownVisualizers, []);
+  });
+});
+
+describe('the lyrics', () => {
+  it('have a button that puts them in place of the visualizer', async () => {
+    const { host, opened, find } = await open({ overlays: [LYRICS] });
+    const { shownVisualizers, shownOverlays } = host.calls;
+    const button = () => find('[aria-label="Lyrics"]');
+    assert.equal(button().getAttribute('aria-pressed'), 'false');
+
+    button().click();
+    assert.equal(button().getAttribute('aria-pressed'), 'true');
+    assert.equal(shownVisualizers[0].signal.aborted, true);
+    assert.equal(shownOverlays[0].key, LYRICS.key);
+    assert.equal(shownOverlays[0].container, find('.visualizer'));
+    const art = () =>
+      opened.container.style.getPropertyValue('--now-playing-art');
+    assert.equal(art(), 'small');
+    assert.equal(await host.storage.get('overlay'), LYRICS.key);
+
+    button().click();
+    assert.equal(shownOverlays[0].signal.aborted, true);
+    assert.equal(shownVisualizers.length, 2);
+    assert.equal(art(), '');
+  });
+
+  it('still show when the window opens again', async () => {
+    const { host, run, find } = await open({ overlays: [LYRICS] });
+    find('[aria-label="Lyrics"]').click();
+    await run();
+    await run();
+    assert.equal(host.calls.shownOverlays.length, 2);
+  });
+
+  it('make way for the visualizer when their plugin goes', async () => {
+    const overlays = [LYRICS];
+    const { host, find } = await open({ overlays });
+    find('[aria-label="Lyrics"]').click();
+    overlays.pop();
+    host.emitOverlays();
+    assert.equal(find('[aria-label="Lyrics"]'), null);
+    assert.equal(host.calls.shownOverlays[0].signal.aborted, true);
+    assert.equal(host.calls.shownVisualizers.length, 2);
+  });
+
+  it('have no button in a low window', async () => {
+    const { find } = await open({ high: false, overlays: [LYRICS] });
+    assert.equal(find('[aria-label="Lyrics"]'), null);
   });
 });
 

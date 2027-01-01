@@ -1,8 +1,8 @@
 {
   "id": "mini-player",
   "name": "Mini player",
-  "version": "1.0.2",
-  "description": "A small player in a window that stays on top of your other apps, with the album art and the visualizer you chose. For a computer with Chrome, Edge or Firefox.",
+  "version": "1.1.0",
+  "description": "A small player in a window that stays on top of your other apps, with the album art, and the visualizer you chose or the lyrics. For a computer with Chrome, Edge or Firefox.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/mini-player",
   "jsmusicdb": "^5.17",

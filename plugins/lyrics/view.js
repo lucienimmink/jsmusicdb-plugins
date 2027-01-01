@@ -64,6 +64,9 @@ export function define(host) {
     connectedCallback() {
       super.connectedCallback();
       const { host } = this;
+      // the mini player shows it in a window of its own, and the app's own
+      // window stands still while it is hidden
+      this._view = this.ownerDocument.defaultView;
       this._listening = new AbortController();
       const signal = AbortSignal.any([this._listening.signal, host.signal]);
       this._cache = createCache(host.storage);
@@ -75,6 +78,7 @@ export function define(host) {
           this.requestUpdate();
         },
         signal,
+        this._view,
       );
       this._playing = host.player.state === 'playing';
       host.player.on(
@@ -94,7 +98,7 @@ export function define(host) {
         },
         { signal },
       );
-      this._resize = new ResizeObserver(() => {
+      this._resize = new this._view.ResizeObserver(() => {
         this._scrolledTo = undefined;
         this._center();
       });
@@ -167,7 +171,7 @@ export function define(host) {
       // at once for a new track or size, else in step with the CSS
       const atOnce =
         this._scrolledTo === undefined ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this._view.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this._scrolledTo = this._index;
       this._scroll(scroller, top, atOnce);
     }
@@ -184,20 +188,21 @@ export function define(host) {
         scroller.scrollTo({ top, behavior: 'instant' });
         return;
       }
-      const start = performance.now();
+      const start = this._view.performance.now();
       const step = now => {
         const t = Math.min(1, Math.max(0, (now - start) / MOVE));
         scroller.scrollTo({
           top: from + (top - from) * ease(t),
           behavior: 'instant',
         });
-        this._frame = t < 1 ? requestAnimationFrame(step) : undefined;
+        this._frame =
+          t < 1 ? this._view.requestAnimationFrame(step) : undefined;
       };
-      this._frame = requestAnimationFrame(step);
+      this._frame = this._view.requestAnimationFrame(step);
     }
 
     _stopScroll() {
-      cancelAnimationFrame(this._frame);
+      this._view.cancelAnimationFrame(this._frame);
       this._frame = undefined;
     }
 
