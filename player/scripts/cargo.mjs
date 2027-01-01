@@ -17,19 +17,9 @@ const metadata = (...args) =>
 const { packages, target_directory: target } = metadata('--no-deps');
 export const { version } = packages[0];
 
-/** One Mac makes the program for both kinds: PLAYER_ARCH=x64 or arm64. */
-export const arch = process.env.PLAYER_ARCH || process.arch;
-if (arch !== process.arch && process.platform !== 'darwin')
-  throw new Error('Only a Mac makes the program for another processor.');
-const triple =
-  arch === process.arch
-    ? undefined
-    : `${arch === 'x64' ? 'x86_64' : 'aarch64'}-apple-darwin`;
-
 /** The program people download: it updates itself, one from `cargo run` not. */
 export async function buildProgram(to, says = version) {
-  const other = triple ? ['--target', triple] : [];
-  cargo(['build', '--release', '--locked', ...other], {
+  cargo(['build', '--release', '--locked'], {
     stdio: 'inherit',
     env: {
       ...process.env,
@@ -38,9 +28,8 @@ export async function buildProgram(to, says = version) {
     },
   });
   const name = `jsmusicdb-player${process.platform === 'win32' ? '.exe' : ''}`;
-  await copyFile(path.join(target, triple ?? '', 'release', name), to);
-  // a Mac with Apple silicon starts nothing without a signature; this one
-  // names nobody
+  await copyFile(path.join(target, 'release', name), to);
+  // macOS starts nothing without a signature; this one names nobody
   if (process.platform === 'darwin')
     execFileSync('codesign', ['--force', '--sign', '-', to], {
       stdio: 'inherit',
@@ -52,7 +41,7 @@ export async function libraryLicenses() {
   const host = /^host: (.*)$/m.exec(
     execFileSync('rustc', ['-vV'], { encoding: 'utf8' }),
   )[1];
-  const all = metadata('--filter-platform', triple ?? host);
+  const all = metadata('--filter-platform', host);
   const nodes = new Map(all.resolve.nodes.map(node => [node.id, node]));
   const used = new Set();
   const add = id => {

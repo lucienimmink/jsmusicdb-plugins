@@ -96,8 +96,8 @@ jobs:
             dist/player/jsmusicdb-player-*.tar.gz
           if-no-files-found: error
 
-  # one machine, with Apple silicon, for both kinds of Mac: it also runs what is
-  # for Intel. Experimental, and nothing waits for it
+  # only Apple silicon: Homebrew has no mpv for Intel any more. Experimental, and
+  # nothing waits for it
   macos:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: macos-26
@@ -108,23 +108,14 @@ jobs:
         with:
           node-version: lts/*
       - run: brew install mpv
-      - run: rustup target add x86_64-apple-darwin
       - run: cargo test --locked --no-fail-fast
         working-directory: player
         env:
           PLAYER_MPV: required
       - run: cargo run --locked -- devices
         working-directory: player
-      - name: Apple silicon
-        run: node player/scripts/build.mjs && node player/scripts/smoke.mjs
-        env:
-          PLAYER_ARCH: arm64
-      - name: Intel
-        run: |
-          /usr/bin/arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
-          node player/scripts/build.mjs && node player/scripts/smoke.mjs
-        env:
-          PLAYER_ARCH: x64
+      - run: node player/scripts/build.mjs
+      - run: node player/scripts/smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos

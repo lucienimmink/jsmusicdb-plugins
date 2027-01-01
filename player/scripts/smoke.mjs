@@ -21,14 +21,14 @@ import {
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { arch, buildProgram, version } from './cargo.mjs';
+import { buildProgram, version } from './cargo.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const dist = path.join(root, 'dist/player');
 const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
 const system = windows ? 'windows' : mac ? 'macos' : 'linux';
-const name = `jsmusicdb-player-${system}-${arch}`;
+const name = `jsmusicdb-player-${system}-${process.arch}`;
 const newest = mac ? 'player-macos.json' : 'player.json';
 const folder = path.join(dist, name);
 const program = path.join(folder, `jsmusicdb-player${windows ? '.exe' : ''}`);

@@ -11,7 +11,7 @@ It is not a plugin you upload: a plugin runs in the browser, which cannot play s
 
 Between two tracks with another sample rate the device switches, which takes a moment of silence. [Share the device](#share-the-device) if you would rather have no silence there either.
 
-> An early version, tested on Linux with a DAC. **Windows is experimental**: nobody has listened to it there with a DAC yet.
+> An early version, tested on Linux and Windows with a DAC. **macOS is experimental**: nobody has listened to it there with a DAC yet.
 
 You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) server, 8.2 or later, and an account on it.
 
@@ -51,7 +51,18 @@ On a Raspberry Pi with a 64-bit system it is `linux-arm64` in place of `linux-x6
 
 ### macOS
 
-There is no download for macOS yet. With mpv from [Homebrew](https://brew.sh/), it runs [from its source](#development).
+For a Mac with Apple silicon. With [Homebrew](https://brew.sh/), in Terminal:
+
+```sh
+brew install mpv
+curl -L https://github.com/lucienimmink/jsmusicdb-plugins/releases/download/player/jsmusicdb-player-macos-arm64.tar.gz | tar xz
+cd jsmusicdb-player-macos-arm64
+./jsmusicdb-player
+```
+
+There is none for a Mac with an Intel processor, for which Homebrew no longer makes mpv. Download it this way and not with your browser: the program is not signed with an Apple account, and macOS refuses such a program from a browser.
+
+The downloads for macOS can come some time after those for the other systems.
 
 ## Start it with the computer
 
@@ -61,7 +72,7 @@ There is no download for macOS yet. With mpv from [Homebrew](https://brew.sh/), 
 
 It starts at once, and each time you sign in. `autostart off` undoes that. On Windows, open a terminal in the folder and type `.\jsmusicdb-player.exe autostart`. Do it again when you move the folder.
 
-On Linux it is a service of systemd. On a computer without a screen, let it start without signing in: `loginctl enable-linger`.
+On macOS, what it does is in `~/Library/Logs/jsmusicdb-player.log`. On Linux it is a service of systemd. On a computer without a screen, let it start without signing in: `loginctl enable-linger`.
 
 ## Updates
 
@@ -74,7 +85,7 @@ The player looks for a new version when it starts, and every six hours after tha
 ./jsmusicdb-player update off   # no longer by itself; `update on` undoes that
 ```
 
-The folder of the player has to be one that you can write to. On Linux, mpv is updated by your system, not by the player. The player updates itself from version 0.4.0 on: an older one you replace by hand once more.
+The folder of the player has to be one that you can write to. On Linux and macOS, mpv is updated by your system or Homebrew, not by the player. The player updates itself from version 0.4.0 on: an older one you replace by hand once more.
 
 ## More than one DAC
 
@@ -116,9 +127,9 @@ A device without a switch can be used in one way only. The default device of you
 1. If it starts with the computer, undo that in the folder of the player: `./jsmusicdb-player autostart off`, or `.\jsmusicdb-player.exe autostart off` on Windows.
 2. Stop the player if it still runs. On Windows, close its window.
 3. Delete the folder of the player. On Windows, mpv is in it and goes with it.
-4. Delete the folder with its settings and your sign-in: `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows.
+4. Delete the folder with its settings and your sign-in: `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows, `~/Library/Application Support/jsmusicdb-player` on macOS. There, also delete `~/Library/Logs/jsmusicdb-player.log`.
 
-On Linux, `sudo apt remove mpv` removes mpv, if nothing else uses it. If you turned on `loginctl enable-linger` only for the player, `loginctl disable-linger` undoes that.
+`brew uninstall mpv` removes mpv on macOS. On Linux, `sudo apt remove mpv` removes mpv, if nothing else uses it. If you turned on `loginctl enable-linger` only for the player, `loginctl disable-linger` undoes that.
 
 ## Code signing policy
 
@@ -134,7 +145,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 The player has no analytics and no advertisements, and sends nothing to its maker. It connects to:
 
 - **Your own JSMusicDB server**, at the address you gave: to sign in, to get your collection and the music, and to tell the app which devices there are and what they play.
-- **GitHub**, when it starts and every six hours after that: to look for a new version and download it. That happens by itself. It sends nothing about you or your music, but GitHub sees your IP address, as with any download. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to that.
+- **GitHub**, when it starts and every six hours after that: to look for a new version and download it. That happens by itself, unless you turn it off with `./jsmusicdb-player update off`. It sends nothing about you or your music, but GitHub sees your IP address, as with any download. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to that.
 
 Your settings and your sign-in stay on your computer, in the folder named under [Uninstall](#uninstall). Your password is not kept.
 
@@ -166,4 +177,4 @@ cargo run
 
 `src/player.rs` decides what plays, `src/mpv.rs` runs mpv, `src/update.rs` gets a new version, `src/output.rs` switches a device between exclusive and shared, `src/receiver.rs` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
-`pnpm build:player` makes the program for your own system; its script needs Node.js 22 or later. GitHub makes it for Linux and Windows, and tries it there. To release a version: raise it in `player/Cargo.toml`, run `cargo check` there so that `Cargo.lock` has it too, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.
+`pnpm build:player` makes the program for your own system; its script needs Node.js 22 or later. GitHub makes it for Linux, Windows and macOS, and tries it there. A release does not wait for macOS: that is added when it is done, with `player-macos.json` for the players there that update themselves. To release a version: raise it in `player/Cargo.toml`, run `cargo check` there so that `Cargo.lock` has it too, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.
