@@ -66,6 +66,13 @@ to it. Set `--menu-icons: none` for a system whose menus have none, as
 [elementary](../plugins/elementary/), [cosmic](../plugins/cosmic/) and
 [mozilla](../plugins/mozilla/) do. Leave it out to keep them.
 
+On wide screens the player bar has a menu too, with what plugins add, such as
+_Lyrics_. Set `--player-plugins: buttons` for a system whose apps have buttons
+there instead, as [aqua](../plugins/aqua/), [breeze](../plugins/breeze/),
+[fluent](../plugins/fluent/), [greybird](../plugins/greybird/),
+[menta](../plugins/menta/) and [mint-y](../plugins/mint-y/) do. Leave it out for
+the menu.
+
 Also from 5.17 on:
 
 - `--headerbar-inactive-…`: the header bar while another window is in use,

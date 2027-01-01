@@ -238,6 +238,8 @@
   );
   --slider-inset: 2px;
   --seek: slider;
+  /* its apps have buttons on the bar, where others have a menu */
+  --player-plugins: buttons;
   /* a question: the action, then Cancel */
   --alert-action: first;
   /* on a phone the settings start with a list of their pages */

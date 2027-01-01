@@ -175,6 +175,8 @@
     light-dark(rgb(133 133 145 / 50%), #1b1b1e);
   --seek: slider;
   --seek-buffered: color-mix(in srgb, var(--primary) 50%, transparent);
+  /* its apps have buttons on the bar, where others have a menu */
+  --player-plugins: buttons;
   /* a message in the app hangs from the header bar */
   --toast-side: top;
   --toast-margin: 0px;
