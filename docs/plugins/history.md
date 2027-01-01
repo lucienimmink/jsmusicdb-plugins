@@ -76,7 +76,7 @@ this week's top artist and number of scrobbles. It opens the page.
 ## How it should look and behave
 
 - Built from the app's shared stylesheets: boxed lists for the rankings, the
-  toggle group and panels from the [style guide](../STYLEGUIDE.md).
+  toggle group and panels from the [style guide](https://github.com/lucienimmink/JSMusicDB/blob/main/docs/STYLEGUIDE.md).
 - **CSS over JS.** Bars, the timeline and the clock are plain elements sized
   with a custom property (`style="--share: 0.42"`) and drawn with CSS: no
   chart library and no canvas. Colours come from `--primary` and the other app
