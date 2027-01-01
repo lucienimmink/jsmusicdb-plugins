@@ -107,6 +107,7 @@ export function fakeHost({
     seekBars: [],
     shownOverlays: [],
     menus: [],
+    shownApp: [],
     skins: {},
     playlistSources: {},
     search: [],
@@ -285,6 +286,7 @@ export function fakeHost({
     // the window is the page of the test
     floatingWindow: {
       available: floatingWindow,
+      showApp: path => void calls.shownApp.push(path),
       open: async options => {
         const closing = new AbortController();
         const signal = AbortSignal.any([controller.signal, closing.signal]);

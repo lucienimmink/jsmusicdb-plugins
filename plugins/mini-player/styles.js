@@ -24,11 +24,26 @@ export const styles = css => css`
     position: relative;
     height: 100vh;
   }
+  /* a button: to the app, as are the titles */
   .art {
     display: block;
     height: 100%;
     aspect-ratio: 1;
-    object-fit: cover;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -2px;
+    }
   }
   .visualizer {
     display: none;
@@ -36,6 +51,7 @@ export const styles = css => css`
   .titles {
     grid-area: titles;
     min-width: 0;
+    cursor: pointer;
     margin: 0;
     padding-inline-start: 0.25rem;
     > * {

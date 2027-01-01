@@ -58,7 +58,7 @@ describe('the window', () => {
   it('shows the track and its art, and the next one', async () => {
     const { host, player, find } = await open();
     assert.equal(find('h1').textContent, 'Ace of Spades');
-    assert.equal(find('.art').getAttribute('src'), '/art.jpg');
+    assert.equal(find('.art img').getAttribute('src'), '/art.jpg');
     assert.equal(find('.time').textContent, '0:42');
 
     player.track = { ...TRACK, title: 'Overkill' };
@@ -67,6 +67,16 @@ describe('the window', () => {
     player.art = undefined;
     host.emitPlayer('art-change', {});
     assert.equal(find('.art'), null);
+  });
+
+  it('leads to the app from the art and the titles', async () => {
+    const { host, player, find } = await open();
+    find('.art').click();
+    find('h1').click();
+    player.track = undefined;
+    host.emitPlayer('track-change', {});
+    find('.titles').click();
+    assert.deepEqual(host.calls.shownApp, ['/playing', '/playing', undefined]);
   });
 
   it('has the buttons of the player', async () => {
@@ -94,7 +104,7 @@ describe('the window', () => {
     const { host, player, find } = await open();
     player.state = 'stopped';
     host.emitPlayer('playback-state', { state: 'stopped' });
-    assert.equal(find('[role=status]').textContent, 'Nothing plays.');
+    assert.equal(find('[role=status]').textContent.trim(), 'Nothing plays.');
     assert.equal(find('.seek'), null);
   });
 });

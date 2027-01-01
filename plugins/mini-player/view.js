@@ -77,6 +77,10 @@ export function show(host, container, signal, choice) {
       ${icon(name)}
     </button>`;
 
+  /** The app itself, on Now playing when there is something there. */
+  const openApp = () =>
+    host.floatingWindow.showApp(player.currentTrack() ? '/playing' : undefined);
+
   const seekBar = track =>
     html`<div class="seek">
       <span class="time">${clock(player.currentTime())}</span>
@@ -95,14 +99,23 @@ export function show(host, container, signal, choice) {
           <div class="visualizer"></div>
           ${
             player.art && !stopped
-              ? html`<img class="art" src=${player.art} alt="" />`
+              ? html`<button
+                  class="art"
+                  aria-label="Open JSMusicDB"
+                  title="Open JSMusicDB"
+                  @click=${openApp}
+                >
+                  <img src=${player.art} alt="" />
+                </button>`
               : nothing
           }
         </div>
         ${
           stopped
-            ? html`<p class="titles" role="status">Nothing plays.</p>`
-            : html`<div class="titles">
+            ? html`<p class="titles" role="status" @click=${openApp}>
+                Nothing plays.
+              </p>`
+            : html`<div class="titles" @click=${openApp}>
                   <h1 title=${track.title}>${track.title}</h1>
                   <p title=${track.artist}>${track.artist}</p>
                 </div>

@@ -44,6 +44,10 @@ place of the browser's own; with Shift you get that one. For example:
 - **[Volume](../volume/)** opens its slider.
 - **[Sleep timer](../sleep-timer/)** opens its choices, in the mini player itself.
 
+Click the art or the title to bring JSMusicDB itself to the front, on Now playing, also
+when it is minimized. The mini player stays open. _Open JSMusicDB_ in the menu does the
+same.
+
 It has the skin, the theme and the accent colour of the app.
 
 ## Settings
@@ -61,7 +65,7 @@ visualizer stays still.
 | Part           | In the code                                                     |
 | -------------- | --------------------------------------------------------------- |
 | The button     | `host.nowPlayingActions`, hidden without `floatingWindow`       |
-| The window     | `host.floatingWindow.open`                                      |
+| The window     | `host.floatingWindow.open`, and `showApp` to go to the app      |
 | The art        | `host.player.art` and its event `art-change`                    |
 | The visualizer | `host.nowPlayingVisualizers.show`, which shows another plugin's |
 | Other plugins  | `host.nowPlayingMenu.show`, the app's own menu                  |
