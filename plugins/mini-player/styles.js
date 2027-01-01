@@ -160,7 +160,9 @@ export const styles = css => css`
           'art titles'
           'seek seek'
           'controls controls';
+        --row-gap: 0.5rem;
         grid-template-columns: auto minmax(0, 1fr);
+        row-gap: var(--row-gap);
         text-align: start;
         .stage {
           --visualizer-art: 0px;
@@ -168,10 +170,12 @@ export const styles = css => css`
         }
         .visualizer {
           grid-area: visualizer;
+          align-self: stretch;
           position: relative;
-          height: 100%;
           min-height: 0;
           margin-inline: -1rem;
+          /* as much room above the rest as below it */
+          margin-block-end: calc(0.75rem - var(--row-gap));
         }
         .art {
           grid-area: art;
@@ -188,7 +192,8 @@ export const styles = css => css`
             'art titles controls'
             'art seek seek';
           grid-template-columns: auto minmax(0, 1fr) auto;
-          row-gap: 0.25rem;
+          --row-gap: 0.25rem;
+          grid-template-rows: minmax(0, 1fr) auto auto;
           .extras {
             position: static;
           }
