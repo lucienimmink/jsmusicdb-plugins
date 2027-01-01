@@ -57,6 +57,8 @@ export function fakeHost({
   submit = async () => {},
   legacy = [],
   plugin = { id: 'test', version: '1.0.0' },
+  // whether the browser has windows that float over other apps
+  floatingWindow = true,
   // enough of host.lit and host.styles to define elements in Node; with
   // dom.mjs, pass the real Lit to render them
   lit = {
@@ -110,6 +112,9 @@ export function fakeHost({
     queueProviders: {},
     paused: 0,
     dialogs: [],
+    windows: [],
+    shownVisualizers: [],
+    controls: [],
     settingsPages: {},
     subtitles: {},
     seek: [],
@@ -193,6 +198,12 @@ export function fakeHost({
       get target() {
         return player.target;
       },
+      get art() {
+        return player.art;
+      },
+      previous: () => void calls.controls.push('previous'),
+      next: () => void calls.controls.push('next'),
+      togglePlayPause: () => void calls.controls.push('toggle'),
       currentTrack: () => player.track,
       currentTime: () => player.time,
       seek: seconds => void calls.seek.push(seconds),
@@ -211,6 +222,7 @@ export function fakeHost({
     },
     nowPlayingActions: {
       define: (id, action) => void (calls.nowPlayingActions[id] = action),
+      setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
     },
     nowPlayingOverlays: {
       define: (id, render, options) => {
@@ -222,6 +234,8 @@ export function fakeHost({
     skins: { define: (id, skin) => void (calls.skins[id] = skin) },
     nowPlayingVisualizers: {
       define: (id, render) => void (calls.nowPlayingVisualizers[id] = render),
+      show: async (container, { signal }) =>
+        void calls.shownVisualizers.push({ container, signal }),
     },
     playlistSources: {
       define: (id, render) => void (calls.playlistSources[id] = render),
@@ -246,6 +260,19 @@ export function fakeHost({
       define: (id, provider) => void (calls.queueProviders[id] = provider),
     },
     dialog: { open: options => void calls.dialogs.push(options) },
+    // the window is the page of the test
+    floatingWindow: {
+      available: floatingWindow,
+      open: async options => {
+        const closing = new AbortController();
+        const signal = AbortSignal.any([controller.signal, closing.signal]);
+        const container = document.createElement('div');
+        const opened = { ...options, container, signal };
+        calls.windows.push(opened);
+        await options.render(container, signal);
+        return { close: () => closing.abort(), signal };
+      },
+    },
     settingsPages: {
       define: (id, page) => void (calls.settingsPages[id] = page),
       setSubtitle: (id, subtitle) => void (calls.subtitles[id] = subtitle),

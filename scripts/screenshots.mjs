@@ -51,6 +51,7 @@
  *       visualizer,              // instead of route: one of the plugin's
  *                                // visualizers on Now playing
  *       sizes,                   // ['wide', 'narrow'] (the default), or one
+ *       byHand,                  // true: this script leaves it alone
  *       settings,                // app settings for this shot
  *       settle,                  // ms to wait before taking it (1500); for
  *                                // a visualizer, ms of the song it draws
@@ -121,7 +122,8 @@ for (const folder of await pluginFolders()) {
   const config = existsSync(file)
     ? (await import(pathToFileURL(file).href)).default
     : { shots: [] };
-  everyPlugin.push({ id: folder, ...config });
+  const shots = config.shots.filter(({ byHand }) => !byHand);
+  everyPlugin.push({ id: folder, ...config, shots });
 }
 const wanted = (await pluginFolders(positionals)).filter(folder => {
   const known = everyPlugin.some(({ id }) => id === folder);

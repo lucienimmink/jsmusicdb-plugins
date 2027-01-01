@@ -57,6 +57,7 @@ What you see and hear as the music plays.
 | [AutoEQ](../plugins/autoeq/)           | A settings page with a search, the equalizer's own reading of a preset file, an outside list that is kept for a month              |
 | [Loudness](../plugins/loudness/)       | The equalizer: a preset of its own, switched on and off from a Now playing button, and storage                                     |
 | [Lyrics](../plugins/lyrics/)           | An overlay on Now playing that follows the music, a lookup on an outside service, a cache with a limit, tests of its element       |
+| [Mini player](../plugins/mini-player/) | A window that floats over other apps, in the look of the app, with the art and a visualizer of another plugin in it                |
 | [Sleep timer](../plugins/sleep-timer/) | A Now playing button with a dialog, stopping the music by time or by the progress of the track, and the volume                     |
 | [Volume](../plugins/volume/)           | An overlay on Now playing as small as its slider, which hides its button where it is of no use; what it sets is kept on the device |
 

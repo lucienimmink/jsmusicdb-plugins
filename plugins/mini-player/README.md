@@ -1,0 +1,52 @@
+# Mini player
+
+A small player in a window that stays on top of your other apps: the album art,
+the track, a bar to seek with, and previous, play and next. Around the art is the
+visualizer you chose, of whichever plugin.
+
+Needs JSMusicDB 5.17 or newer, on a computer with Chrome, Edge or Firefox.
+Phones and Safari do not have such windows: the button is not there.
+
+<table>
+  <tr>
+    <th>Light</th>
+    <th>Dark</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="../../docs/screenshots/mini-player-light.webp" width="480" alt="The mini player in light mode: high, with the spectrum analyser around the album art, and low, with the art beside the track and the buttons" /></td>
+    <td align="center"><img src="../../docs/screenshots/mini-player-dark.webp" width="480" alt="The mini player in dark mode: high, with the oscilloscope around the album art, and low, with the art beside the track and the buttons" /></td>
+  </tr>
+</table>
+
+## How to use it
+
+Choose _Mini player_ on Now playing. Choose it again, or close the window, to put
+it away. It also closes with JSMusicDB.
+
+Drag the window to where you want it, and to the size you like:
+
+- **High**: the art with the visualizer around it, and the rest below.
+- **Low**: the art beside the rest, without the visualizer.
+- **Very low or narrow**: the track and the buttons.
+
+It has the skin, the theme and the accent colour of the app.
+
+## Settings
+
+_Show the visualizer_ is on by default. Turn it off for only the art; the window
+then opens low. You choose which visualizer it is in Preferences › Appearance.
+
+When the music plays on [a player with a DAC](../../player/), the app downloads it a
+second time for the visualizer, as it does for the one on Now playing. Following
+another device, or playing on a TV or speaker, there is no sound to show: the
+visualizer stays still.
+
+## What it uses
+
+| Part           | In the code                                                     |
+| -------------- | --------------------------------------------------------------- |
+| The button     | `host.nowPlayingActions`, hidden without `floatingWindow`       |
+| The window     | `host.floatingWindow.open`                                      |
+| The art        | `host.player.art` and its event `art-change`                    |
+| The visualizer | `host.nowPlayingVisualizers.show`, which shows another plugin's |
+| The buttons    | `host.player`, with the app's styles `.controls` and `.btn`     |
