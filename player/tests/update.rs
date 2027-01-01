@@ -104,7 +104,7 @@ fn installs_a_newer_version_unless_it_is_damaged_or_not_what_it_says() {
     use std::os::unix::fs::PermissionsExt;
     use std::rc::Rc;
 
-    use jsmusicdb_player::update::{NEWEST, find_update, hex, install, package_name};
+    use jsmusicdb_player::update::{find_update, hex, install, newest, package_name};
     use sha2::{Digest, Sha256};
 
     run(async {
@@ -126,14 +126,16 @@ fn installs_a_newer_version_unless_it_is_damaged_or_not_what_it_says() {
         };
         let sha256 = |data: &[u8]| hex(&Sha256::digest(data));
         let data = Rc::new(RefCell::new(make("1.2.0")));
-        let newest = serde_json::json!({
+        let release = serde_json::json!({
             "version": "1.2.0",
             "files": { file.as_str(): sha256(&data.borrow()) },
         });
         let releases = {
             let (data, at) = (data.clone(), format!("/player@1.2.0/{file}"));
             common::serve(move |request| match request.path {
-                path if path == format!("/player/{NEWEST}") => (200, newest.to_string().into()),
+                path if path == format!("/player/{}", newest()) => {
+                    (200, release.to_string().into())
+                }
                 path if path == at => (200, data.borrow().clone()),
                 _ => (404, Vec::new()),
             })

@@ -29,7 +29,7 @@ const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
 const system = windows ? 'windows' : mac ? 'macos' : 'linux';
 const name = `jsmusicdb-player-${system}-${process.arch}`;
-const newest = mac ? 'player-macos.json' : 'player.json';
+const newest = `player-${system}.json`;
 const folder = path.join(dist, name);
 const program = path.join(folder, `jsmusicdb-player${windows ? '.exe' : ''}`);
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'player-smoke-'));
@@ -95,6 +95,7 @@ async function tryUpdate() {
     path.join(import.meta.dirname, 'manifest.mjs'),
     downloads,
     next,
+    system,
   ]);
   const server = http.createServer(async (request, response) => {
     const at = decodeURIComponent(request.url);

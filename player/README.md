@@ -62,7 +62,7 @@ cd jsmusicdb-player-macos-arm64
 
 There is none for a Mac with an Intel processor, for which Homebrew no longer makes mpv. Download it this way and not with your browser: the program is not signed with an Apple account, and macOS refuses such a program from a browser.
 
-The downloads for macOS can come some time after those for the other systems.
+A new version for macOS can come some time after the one for the other systems.
 
 ## Start it with the computer
 
@@ -177,4 +177,4 @@ cargo run
 
 `src/player.rs` decides what plays, `src/mpv.rs` runs mpv, `src/update.rs` gets a new version, `src/output.rs` switches a device between exclusive and shared, `src/receiver.rs` talks with the app through the server, as [the API](https://github.com/lucienimmink/node-mp3stream-openapi-spec) describes for a JSMusicDB window.
 
-`pnpm build:player` makes the program for your own system; its script needs Node.js 22 or later. GitHub makes it for Linux, Windows and macOS, and tries it there. A release does not wait for macOS: that is added when it is done, with `player-macos.json` for the players there that update themselves. To release a version: raise it in `player/Cargo.toml`, run `cargo check` there so that `Cargo.lock` has it too, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.
+`pnpm build:player` makes the program for your own system; its script needs Node.js 22 or later. GitHub makes it for Linux, Windows and macOS, and tries it there. Each system is released when it is done, with a file such as `player-linux.json` for the players there that update themselves. To release a version: raise it in `player/Cargo.toml`, run `cargo check` there so that `Cargo.lock` has it too, give what is under _Unreleased_ in `player/CHANGELOG.md` that version, push that, and then push the tag `player@` with that version.

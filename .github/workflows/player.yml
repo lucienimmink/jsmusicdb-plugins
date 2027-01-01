@@ -4,9 +4,9 @@ name: Player
 # system, with mpv itself. A tag such as player@0.1.0, with the version in
 # player/Cargo.toml, also builds it for them all, tries that there, and
 # releases it: a release of its own, and "player" with the newest one, for
-# links that stay. Started by hand, it builds without a release. macOS has a job
-# of its own, which adds its downloads when they are there: GitHub has few of
-# those machines, and a release once waited for one in vain.
+# links that stay. Each system is released when it is done, and waits for no
+# other: Windows takes longer than Linux, and GitHub has few machines with
+# macOS. Started by hand, it builds without a release.
 on:
   push:
     branches: [main]
@@ -26,32 +26,16 @@ permissions:
 
 jobs:
   # with mpv itself, on each system the player is for
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            mpv: sudo apt-get update && sudo apt-get install -y mpv
-          - os: windows-latest
-            mpv: choco install mpvio.install -y --no-progress
-    runs-on: ${{ matrix.os }}
+  test-linux:
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: ${{ matrix.mpv }}
-      # a new shell, with mpv in the PATH the installer left
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-          $mpv = (Get-ChildItem 'C:\Program Files\*mpv*', 'C:\ProgramData\chocolatey' -Recurse -Filter mpv.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
-          "$mpv" | Out-File -Append $env:GITHUB_PATH
-          $path -split ';' | Where-Object { $_ } | Out-File -Append $env:GITHUB_PATH
+      - run: sudo apt-get update && sudo apt-get install -y mpv
+      - run: cargo fmt --check
+        working-directory: player
       - run: mpv --no-config --version
       - run: cargo run --locked -- devices
-        working-directory: player
-      - run: cargo fmt --check
         working-directory: player
       - run: cargo clippy --locked --all-targets
         working-directory: player
@@ -60,15 +44,12 @@ jobs:
         env:
           PLAYER_MPV: required
 
-  build:
+  build-linux:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-24.04
-          - ubuntu-24.04-arm
-          - windows-latest
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -78,26 +59,91 @@ jobs:
           node-version: lts/*
       - run: node player/scripts/build.mjs
       - run: node player/scripts/smoke.mjs
-      # the mpv that comes along is not the one of the tests above
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        working-directory: player
-        run: |
-          $env:PATH = (Resolve-Path ..\dist\player\*\mpv).Path + ';' + $env:PATH
-          (Get-Command mpv).Source
-          cargo test --locked --test mpv
-        env:
-          PLAYER_MPV: required
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: player-${{ matrix.os }}
-          path: |
-            dist/player/jsmusicdb-player-*.zip
-            dist/player/jsmusicdb-player-*.tar.gz
+          name: player-linux-${{ matrix.os }}
+          path: dist/player/jsmusicdb-player-*.tar.gz
           if-no-files-found: error
 
-  # only Apple silicon: Homebrew has no mpv for Intel any more. Experimental, and
-  # nothing waits for it
+  release-linux:
+    if: startsWith(github.ref, 'refs/tags/player@')
+    needs: [test-linux, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          pattern: player-linux-*
+          merge-multiple: true
+      - run: bash player/scripts/release.sh linux
+
+  # with the mpv that comes along
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - run: node player/scripts/mpv.mjs mpv
+      - shell: pwsh
+        run: (Resolve-Path mpv).Path | Out-File -Append $env:GITHUB_PATH
+      - run: mpv --no-config --version
+      - run: cargo run --locked -- devices
+        working-directory: player
+      - run: cargo clippy --locked --all-targets
+        working-directory: player
+      - run: cargo test --locked --no-fail-fast
+        working-directory: player
+        env:
+          PLAYER_MPV: required
+
+  build-windows:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - run: node player/scripts/build.mjs
+      - run: node player/scripts/smoke.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-windows
+          path: dist/player/jsmusicdb-player-*.zip
+          if-no-files-found: error
+
+  release-windows:
+    if: startsWith(github.ref, 'refs/tags/player@')
+    needs: [test-windows, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          pattern: player-windows
+          merge-multiple: true
+      - run: bash player/scripts/release.sh windows
+
+  # one machine for all of it, and only Apple silicon: Homebrew has no mpv for
+  # Intel any more. Experimental
   macos:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: macos-26
@@ -118,58 +164,13 @@ jobs:
       - run: node player/scripts/smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: macos
+          name: player-macos
           path: dist/player/jsmusicdb-player-macos-*.tar.gz
           if-no-files-found: error
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/player@')
-    needs: [test, build]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      TAG: ${{ github.ref_name }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: files
-          # not those for macOS, which may be there already
-          pattern: player-*
-          merge-multiple: true
-      - name: Check the version
-        run: test "$TAG" = "player@$(sed -n 's/^version = "\(.*\)"/\1/p' player/Cargo.toml)"
-      - name: Release
-        run: |
-          (cd files && sha256sum -- * > SHA256SUMS.txt)
-          # what a player that updates itself reads (src/update.rs)
-          node player/scripts/manifest.mjs files "${TAG#player@}"
-          page="$GITHUB_SERVER_URL/$GH_REPO/tree/main/player"
-          notes="Plays JSMusicDB on a DAC. [How to start it]($page)"
-          title="Player ${TAG#player@}"
-          # never the latest: the downloads of the plugins are
-          # Its tag goes on main, not on this commit: the token may not tag a
-          # commit whose workflows differ from those on main.
-          release() {
-            gh release view "$1" > /dev/null 2>&1 ||
-              gh release create "$1" --title "$2" --notes "$notes" --latest=false
-            gh release upload "$1" files/* --clobber
-          }
-          release "$TAG" "$title"
-          release player 'The player to download'
-          gh release edit player --notes "The newest version, ${TAG#player@}. $notes" --latest=false
-          # its tag goes along, for the source next to the downloads; those are
-          # there by now, so a refusal (see above) does not fail the release
-          gh api --silent -X PATCH "repos/$GH_REPO/git/refs/tags/player" \
-            -f sha="$GITHUB_SHA" -F force=true ||
-            echo "::warning::The tag player could not be moved to $GITHUB_SHA."
-
   release-macos:
     if: startsWith(github.ref, 'refs/tags/player@')
-    needs: [release, macos]
+    needs: [macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -181,17 +182,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: macos
           path: files
-      - name: Add to the release
-        run: |
-          (cd files && sha256sum -- * > SHA256SUMS-macos.txt)
-          node player/scripts/manifest.mjs files "${TAG#player@}"
-          gh release upload "$TAG" files/* --clobber
-          # a newer version can be out by now: its downloads stay
-          newest=$(gh release download player --pattern player.json --output - | jq -r .version)
-          if [ "$newest" = "${TAG#player@}" ]; then
-            gh release upload player files/* --clobber
-          else
-            echo "::warning::Version $newest is out: the newest downloads stay as they are."
-          fi
+          pattern: player-macos
+          merge-multiple: true
+      - run: bash player/scripts/release.sh macos
+
+  # for players up to 0.9 on Linux and Windows, which share a file
+  release-older:
+    if: startsWith(github.ref, 'refs/tags/player@')
+    needs: [release-linux, release-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          pattern: 'player-{linux-*,windows}'
+          merge-multiple: true
+      - run: bash player/scripts/release.sh

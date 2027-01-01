@@ -29,13 +29,11 @@ pub fn releases() -> String {
     })
 }
 
-/// What the newest release has for this system. macOS has a file of its own: its
-/// downloads come later than the others, which do not wait for them.
-pub const NEWEST: &str = if cfg!(target_os = "macos") {
-    "player-macos.json"
-} else {
-    "player.json"
-};
+/// What the newest release has for this system. Each system has a file of its
+/// own: none waits for the downloads of another.
+pub fn newest() -> String {
+    format!("player-{}.json", std::env::consts::OS)
+}
 
 /// What is in that file.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -99,7 +97,7 @@ async fn get(url: &str) -> Result<Response> {
 /// The newest version, when it is newer than this one and there for this system.
 pub async fn find_update(current: &str, releases: &str) -> Result<Option<Release>> {
     let release = within(ANSWER, async {
-        let response = get(&format!("{releases}/player/{NEWEST}")).await?;
+        let response = get(&format!("{releases}/player/{}", newest())).await?;
         parse_release(&response.bytes().await?)
     })
     .await?;
