@@ -36,7 +36,7 @@ What each of them does is in [the list of plugins](docs/PLUGIN-LIST.md).
 ## Requirements
 
 - Node.js 22 or newer
-- [Rust](https://rustup.rs) 1.90 or newer, for the [player](player/) and `pnpm check` only
+- [Rust](https://rustup.rs) 1.90 or newer, for the [player](player/) only
 - pnpm (`corepack enable` installs the version in `package.json`)
 - A JSMusicDB checkout, to try plugins on its dev server
 
@@ -57,7 +57,7 @@ In a clone made without it, run `git submodule update --init` first.
 | `pnpm build [id]`       | Writes `dist/{type}/{id}-{version}.zip`, ready to upload                     |
 | `pnpm dev <id>`         | Serves one plugin on `http://localhost:5174/` for JSMusicDB to load          |
 | `pnpm test`             | Runs the plugins' tests in [test/](test/)                                    |
-| `pnpm check`            | `validate`, the tests, the player and a Prettier check: what CI runs         |
+| `pnpm check`            | `validate`, the plugins' tests and a Prettier check: what CI runs            |
 | `pnpm build:player`     | Makes the program of the [player](player/) for your system, in `dist/player` |
 | `pnpm check:player`     | Checks the code of the [player](player/), and runs its tests                 |
 | `pnpm format`           | Formats everything with Prettier                                             |

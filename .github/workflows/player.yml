@@ -1,18 +1,19 @@
 name: Player
 
-# A change to the player is tested on every system, with mpv itself. A tag such
-# as player@0.1.0, with the version in player/Cargo.toml, also builds it for
-# them all, tries that there, and releases it: a release of its own, and
-# "player" with the newest one, for links that stay. Started by hand, it builds
-# without a release. Not for macOS: GitHub has too few of those machines, and
-# a release waited for one in vain.
+# A change to the code of the player, not to its docs, is tested on every
+# system, with mpv itself. A tag such as player@0.1.0, with the version in
+# player/Cargo.toml, also builds it for them all, tries that there, and
+# releases it: a release of its own, and "player" with the newest one, for
+# links that stay. Started by hand, it builds without a release. Not for
+# macOS: GitHub has too few of those machines, and a release waited for one in
+# vain.
 on:
   push:
     branches: [main]
-    paths: ['player/**', '.github/workflows/player.yml']
+    paths: ['player/**', '!player/**/*.md', '.github/workflows/player.yml']
     tags: ['player@*']
   pull_request:
-    paths: ['player/**', '.github/workflows/player.yml']
+    paths: ['player/**', '!player/**/*.md', '.github/workflows/player.yml']
   workflow_dispatch:
 
 # only the newest push counts, but a release is never stopped halfway

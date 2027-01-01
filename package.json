@@ -16,7 +16,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:player": "node player/scripts/build.mjs",
-    "check": "pnpm run validate && pnpm run test && pnpm run check:player && pnpm run format:check",
+    "check": "pnpm run validate && pnpm run test && pnpm run format:check",
     "check:player": "cd player && cargo fmt --check && cargo clippy --locked --all-targets && cargo test --locked",
     "check-skin": "node scripts/skins.mjs",
     "dev": "node scripts/dev.mjs",
