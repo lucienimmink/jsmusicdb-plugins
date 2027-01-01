@@ -26,6 +26,9 @@ it away. It also closes with JSMusicDB.
 Drag the window to where you want it, and to the size you like:
 
 - **High**: the art with the visualizer around it, and the rest below.
+  With _Smaller album art_ on in Preferences › Appearance, as on Now playing, the
+  visualizer has all the room at the top. The art is small below it, beside the
+  track, and in a wide window the buttons are beside them too.
 - **Low**: the art beside the rest, without the visualizer.
 - **Very low or narrow**: the track and the buttons.
 

@@ -1,6 +1,7 @@
 /**
  * The window: a row with the art before the rest while it is low, and with the
- * art above the rest once it is high (HIGH in view.js). Its buttons and slider
+ * art above the rest once it is high (HIGH in view.js), or with the visualizer
+ * there and smaller art below it. Its buttons and slider
  * are those of the app. A narrow or very low window leaves things out.
  */
 export const styles = css => css`
@@ -143,6 +144,50 @@ export const styles = css => css`
     }
     .seek {
       padding: 0;
+    }
+    /* Smaller album art, as on Now playing: the visualizer has all the room
+       above the rest. Without a visualizer the art stays large. */
+    @container style(--now-playing-art: small) {
+      .player:has(.visualizer > *) {
+        grid-template-areas:
+          'visualizer visualizer'
+          'art titles'
+          'seek seek'
+          'controls controls';
+        grid-template-columns: auto minmax(0, 1fr);
+        text-align: start;
+        .stage {
+          --visualizer-art: 0px;
+          display: contents;
+        }
+        .visualizer {
+          grid-area: visualizer;
+          position: relative;
+          height: 100%;
+          min-height: 0;
+          margin-inline: -1rem;
+        }
+        .art {
+          grid-area: art;
+          width: 56px;
+          border-radius: var(--radius-small);
+        }
+        .titles {
+          padding: 0;
+        }
+        /* a wide window: all of it beside the art, as low as it can be */
+        @media (min-width: 400px) and (min-aspect-ratio: 5/4) {
+          grid-template-areas:
+            'visualizer visualizer visualizer'
+            'art titles controls'
+            'art seek seek';
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          row-gap: 0.25rem;
+          .art {
+            width: 72px;
+          }
+        }
+      }
     }
   }
 `;
