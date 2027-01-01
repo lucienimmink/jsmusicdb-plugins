@@ -23,6 +23,8 @@ You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) serv
 - [More than one DAC](#more-than-one-dac)
 - [Share the device](#share-the-device)
 - [Good to know](#good-to-know)
+- [Uninstall](#uninstall)
+- [Code signing policy](#code-signing-policy)
 - [Development](#development)
 
 ## Install it
@@ -108,6 +110,33 @@ A device without a switch can be used in one way only. The default device of you
 - `./jsmusicdb-player devices` lists the audio devices.
 - `JSMUSICDB_PLAYER_CONFIG` names another settings file, for a player with another account.
 - **On Windows**, the device must allow programs to have it to themselves. That is on by default, in the advanced sound settings of the device.
+
+## Uninstall
+
+1. If it starts with the computer, undo that in the folder of the player: `./jsmusicdb-player autostart off`, or `.\jsmusicdb-player.exe autostart off` on Windows.
+2. Stop the player if it still runs. On Windows, close its window.
+3. Delete the folder of the player. On Windows, mpv is in it and goes with it.
+4. Delete the folder with its settings and your sign-in: `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows.
+
+On Linux, `sudo apt remove mpv` removes mpv, if nothing else uses it. If you turned on `loginctl enable-linger` only for the player, `loginctl disable-linger` undoes that.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+**The Windows program is not signed yet**: this project is applying for it. Once it is, this holds:
+
+- Only `jsmusicdb-player.exe` is signed. GitHub Actions builds it from the source in this repository. The mpv in the download is the work of [its own project](https://mpv.io/), and is not signed with this certificate.
+- Committer, reviewer and approver: [Lucien Immink](https://github.com/lucienimmink), who approves the signing of each release by hand.
+
+### Privacy
+
+The player has no analytics and no advertisements, and sends nothing to its maker. It connects to:
+
+- **Your own JSMusicDB server**, at the address you gave: to sign in, to get your collection and the music, and to tell the app which devices there are and what they play.
+- **GitHub**, when it starts and every six hours after that: to look for a new version and download it. That happens by itself. It sends nothing about you or your music, but GitHub sees your IP address, as with any download. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to that.
+
+Your settings and your sign-in stay on your computer, in the folder named under [Uninstall](#uninstall). Your password is not kept.
 
 ## Development
 
