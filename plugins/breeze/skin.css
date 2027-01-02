@@ -135,6 +135,9 @@
   --error-bg: light-dark(#bf2b3a, #c93a4a);
   --error-color: light-dark(#b02433, #ff8f9a);
 
+  /* KDE has no colour of its own for buttons that unlink, clear or delete */
+  --button-destructive-color: var(--text-color);
+
   /* its progress bar: a line around a light fill, and stripes that move
      while the progress is not known */
   --progress-height: 6px;

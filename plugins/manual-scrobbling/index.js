@@ -8,10 +8,13 @@ export async function activate(host) {
   const store = createStore(host);
   await store.load();
 
-  // only switches for linked accounts show
+  // the switches are for linked accounts
   const followAccounts = () => {
     for (const service of SERVICES) {
-      host.settings.setHidden(service, !isLinked(host, service));
+      host.settings.setUnavailable(
+        service,
+        isLinked(host, service) ? undefined : 'Link the account first',
+      );
     }
   };
   followAccounts();

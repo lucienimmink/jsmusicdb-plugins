@@ -498,7 +498,7 @@ describe('listening history: activate', () => {
       path: '/plugins/history',
       title: 'Listening history',
     });
-    assert.equal(host.calls.hidden.source, false);
+    assert.equal(host.calls.unavailable.source, undefined);
     assert.equal(host.calls.hidden['this-week'], false);
   });
 
@@ -506,10 +506,10 @@ describe('listening history: activate', () => {
     const accounts = { lastfm: true, listenbrainz: false };
     const host = fakeHost({ plugin, accounts, settings: { homePanel: true } });
     activate(host);
-    assert.equal(host.calls.hidden.source, true);
+    assert.match(host.calls.unavailable.source, /^Needs both/);
     accounts.listenbrainz = true;
     host.emit('account-change', { account: 'listenbrainz' });
-    assert.equal(host.calls.hidden.source, false);
+    assert.equal(host.calls.unavailable.source, undefined);
   });
 
   it('hides the panel without an account, or from its switch', async () => {

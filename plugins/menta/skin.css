@@ -108,6 +108,17 @@
   --error-bg: #b3202c;
   --error-color: light-dark(#8f0000, #ffa8a0);
 
+  /* unlink, clear, delete: filled, as .destructive-action in Menta */
+  --button-destructive-bg: var(--error-bg);
+  --button-destructive-hover-bg: color-mix(in srgb, var(--error-bg), white 10%);
+  --button-destructive-active-bg: color-mix(
+    in srgb,
+    var(--error-bg),
+    black 20%
+  );
+  --button-destructive-border: transparent;
+  --button-destructive-color: #fff;
+
   /* its progress bar, popover and place to drop */
   --progress-height: 16px;
   --progress-radius: 10px;

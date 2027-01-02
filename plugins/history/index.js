@@ -13,8 +13,16 @@ export function activate(host) {
     const [lastfm, listenbrainz] = ['lastfm', 'listenbrainz'].map(id =>
       host.accounts.linked.includes(id),
     );
-    host.settings.setHidden('source', !(lastfm && listenbrainz));
-    host.settings.setHidden('ownNames', !lastfm);
+    host.settings.setUnavailable(
+      'source',
+      lastfm && listenbrainz
+        ? undefined
+        : 'Needs both Last.fm and ListenBrainz linked',
+    );
+    host.settings.setUnavailable(
+      'ownNames',
+      lastfm ? undefined : 'Needs a linked Last.fm account',
+    );
     host.homePanels.setHidden(
       'this-week',
       !host.settings.get('homePanel') || !(lastfm || listenbrainz),

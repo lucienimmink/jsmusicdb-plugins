@@ -11,12 +11,16 @@ const SERVICES = ['lastfm', 'listenbrainz', 'librefm', 'tealfm', 'pleroma'];
 export function activate(host) {
   const { settings, accounts } = host;
 
-  // only the switches that do something show
+  // the switches are for linked services, where Pano Scrobbler runs
   const follow = () => {
     for (const service of SERVICES) {
-      settings.setHidden(
+      settings.setUnavailable(
         service,
-        !settings.get('here') || !accounts.linked.includes(service),
+        !settings.get('here')
+          ? 'Needs Pano Scrobbler on this device'
+          : !accounts.linked.includes(service)
+            ? 'This account is not linked'
+            : undefined,
       );
     }
   };

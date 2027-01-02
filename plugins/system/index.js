@@ -69,5 +69,10 @@ export function activate(host) {
   if (chosen in LINUX && optionOf(chosen) !== chosen) {
     void host.settings.set('linux', optionOf(chosen));
   }
-  host.settings.setHidden('linux', system !== 'linux');
+  // an app before 6.0 can only hide it
+  if (!host.settings.setUnavailable) {
+    host.settings.setHidden('linux', system !== 'linux');
+  } else if (system !== 'linux') {
+    host.settings.setUnavailable('linux', 'This device does not run Linux');
+  }
 }

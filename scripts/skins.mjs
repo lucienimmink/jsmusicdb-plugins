@@ -245,6 +245,12 @@ function measure(base, css) {
         pair('--switch-thumb', '--switch-track', card, 3);
         pair('--switch-thumb-on', '--primary', card, 3);
       }
+      // buttons that unlink, clear or delete
+      text.style.color = 'var(--button-destructive-color)';
+      for (const surface of ['--background2', '--background3']) {
+        const under = shown(`var(${surface})`);
+        pair('--button-destructive-color', '--button-destructive-bg', under);
+      }
       text.style.color = 'var(--headerbar-color)';
       const bar = shown('var(--headerbar-bg)');
       pair('--headerbar-color', '--headerbar-bg', page);

@@ -94,6 +94,21 @@
   --error-bg: #b3202c;
   --error-color: light-dark(#78292e, #fda1a0);
 
+  /* unlink, clear, delete: filled, as COSMIC's destructive button */
+  --button-destructive-bg: var(--error-color);
+  --button-destructive-hover-bg: color-mix(
+    in srgb,
+    var(--error-color),
+    white 10%
+  );
+  --button-destructive-active-bg: color-mix(
+    in srgb,
+    var(--error-color),
+    black 20%
+  );
+  --button-destructive-border: transparent;
+  --button-destructive-color: light-dark(#fff, #1b1b1b);
+
   /* its progress bar and ring, and the place to drop of COSMIC Files */
   --progress-height: 4px;
   --progress-radius: 99px;

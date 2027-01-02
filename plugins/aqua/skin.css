@@ -142,6 +142,9 @@
   --error-bg: light-dark(#d70015, #c9252d);
   --error-color: light-dark(#c80014, #ff6961);
 
+  /* unlink, clear, delete: red text, light enough to read on a dark button */
+  --button-destructive-color: light-dark(#b80012, #ff9a94);
+
   /* its progress bar, ring and popover, and the ring around a place to drop */
   --progress-radius: 99px;
   --ring-width: 2;

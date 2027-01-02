@@ -91,6 +91,7 @@
   --font-mono: Hack, 'Noto Sans Mono', monospace;
   --error-bg: light-dark(#bf2b3a, #c93a4a);
   --error-color: light-dark(#b02433, #ff8f9a);
+  --button-destructive-color: var(--text-color);
   --progress-height: 6px;
   --progress-fill: color-mix(in srgb, var(--primary) 50%, var(--background3));
   --progress-fill-shadow: inset 0 0 0 1px var(--primary);

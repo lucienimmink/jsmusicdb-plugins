@@ -162,6 +162,9 @@
   --error-bg: #c42b1c;
   --error-color: light-dark(#c42b1c, #ff99a4);
 
+  /* Windows has no colour of its own for buttons that unlink, clear or delete */
+  --button-destructive-color: var(--text-color);
+
   /* its progress bar, on a thinner track, its ring and its flyouts */
   --progress-track: 1px;
   --progress-radius: 1.5px;

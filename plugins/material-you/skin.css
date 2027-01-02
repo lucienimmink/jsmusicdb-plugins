@@ -253,6 +253,21 @@
   --error-bg: light-dark(#ba1a1a, #93000a);
   --error-color: light-dark(#ba1a1a, #ffb4ab);
 
+  /* unlink, clear, delete: tonal, in the error container colours of Material */
+  --button-destructive-bg: light-dark(#ffdad6, #93000a);
+  --button-destructive-hover-bg: color-mix(
+    in srgb,
+    light-dark(#ffdad6, #93000a),
+    currentColor 8%
+  );
+  --button-destructive-active-bg: color-mix(
+    in srgb,
+    light-dark(#ffdad6, #93000a),
+    currentColor 10%
+  );
+  --button-destructive-border: transparent;
+  --button-destructive-color: light-dark(#93000a, #ffdad6);
+
   /* its progress bar and ring: split from their track, with a dot at the end */
   --progress-radius: 99px;
   --progress-track-color: rgb(from var(--primary) r g b / 24%);

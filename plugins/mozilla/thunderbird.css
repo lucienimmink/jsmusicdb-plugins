@@ -89,6 +89,15 @@
   --font-mono: ui-monospace, monospace;
   --error-bg: #b91c1c;
   --error-color: light-dark(#991b1b, #fca5a5);
+  --button-destructive-bg: var(--error-bg);
+  --button-destructive-hover-bg: color-mix(in srgb, var(--error-bg), white 10%);
+  --button-destructive-active-bg: color-mix(
+    in srgb,
+    var(--error-bg),
+    black 20%
+  );
+  --button-destructive-border: light-dark(#991b1b, #ef4444);
+  --button-destructive-color: #fff;
   --drop-border: 2px solid var(--primary);
   --preferences: page;
   --preferences-narrow: list;

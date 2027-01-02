@@ -590,7 +590,10 @@ describe('Pano Scrobbler', () => {
   it('leaves everything to the app until it is turned on', async () => {
     const { host } = start(pano, { settings: { here: false, ...on } });
     assert.deepEqual(host.calls.handOver(['lastfm']), []);
-    assert.equal(host.calls.hidden.lastfm, true);
+    assert.equal(
+      host.calls.unavailable.lastfm,
+      'Needs Pano Scrobbler on this device',
+    );
   });
 
   it('takes the services whose switch is on, not ones it does not know', async () => {
@@ -602,12 +605,13 @@ describe('Pano Scrobbler', () => {
     assert.deepEqual(host.calls.handOver(['lastfm', 'listenbrainz', 'other']), [
       'lastfm',
     ]);
-    assert.deepEqual(host.calls.hidden, {
-      lastfm: false,
-      listenbrainz: false,
-      librefm: true,
-      tealfm: true,
-      pleroma: true,
+    const reason = 'This account is not linked';
+    assert.deepEqual(host.calls.unavailable, {
+      lastfm: undefined,
+      listenbrainz: undefined,
+      librefm: reason,
+      tealfm: reason,
+      pleroma: reason,
     });
   });
 });

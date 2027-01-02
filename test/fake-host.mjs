@@ -96,6 +96,7 @@ export function fakeHost({
     lastfm: [],
     musicbrainz: [],
     hidden: {},
+    unavailable: {},
     pages: {},
     holdBack: [],
     scrobbler: undefined,
@@ -185,6 +186,7 @@ export function fakeHost({
       },
       on: on(changes),
       setHidden: (key, hidden) => void (calls.hidden[key] = hidden),
+      setUnavailable: (key, reason) => void (calls.unavailable[key] = reason),
     },
     accounts: {
       // a test changes `accounts`, then tells the plugin

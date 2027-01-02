@@ -33,8 +33,8 @@ JSMusicDB 5.9 or later.
 
 ## Settings
 
-**Skin on Linux**: a browser does not say which desktop you have. Only shown on
-Linux.
+**Skin on Linux**: a browser does not say which desktop you have. Greyed
+out on other systems.
 
 | Skin                         | Desktop         |
 | ---------------------------- | --------------- |

@@ -78,6 +78,11 @@ The times beside the seek bar are in a pill, on Now playing and in the
 players have them as plain text, or change the pill with `--play-time-bg`,
 `--play-time-color` and `--play-time-radius`.
 
+Buttons that unlink, clear or delete are neutral with red text. When your system
+has them filled, or without a colour, set `--button-destructive-bg`, `-hover-bg`,
+`-active-bg`, `-border` and `-color`, as [elementary](../plugins/elementary/) and
+[breeze](../plugins/breeze/) do.
+
 Also from 6.0 on:
 
 - `--headerbar-inactive-…`: the header bar while another window is in use,

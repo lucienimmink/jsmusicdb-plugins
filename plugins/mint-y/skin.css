@@ -34,6 +34,17 @@
   --error-bg: #b3202c;
   --error-color: light-dark(#b3202c, #ff9490);
 
+  /* unlink, clear, delete: filled, as .destructive-action in Mint-Y */
+  --button-destructive-bg: var(--error-bg);
+  --button-destructive-hover-bg: color-mix(in srgb, var(--error-bg), white 10%);
+  --button-destructive-active-bg: color-mix(
+    in srgb,
+    var(--error-bg),
+    black 20%
+  );
+  --button-destructive-border: transparent;
+  --button-destructive-color: #fff;
+
   /* what is chosen in the accent, as in GTK 3, and lighter buttons; the dashes
      where a list scrolls on are GTK 3's too */
   --selected-bg: var(--primary);

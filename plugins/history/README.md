@@ -62,7 +62,7 @@ Your scrobbles at Last.fm stay as they are.
 | Only your collection              | Off     |
 | Artist names from your collection | On      |
 
-_Source_ only shows when both accounts are linked.
+_Source_ can be chosen once both accounts are linked.
 
 Until JSMusicDB 4.16 listening history was part of the app. What you had set
 there moves to the plugin, and old addresses such as `/history/month` open it.

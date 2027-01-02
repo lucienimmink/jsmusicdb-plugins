@@ -221,11 +221,12 @@ describe('manual scrobbling: in the app', () => {
     await activate(host);
     const [holder] = host.calls.holdBack;
     assert.deepEqual(holder.services(), ['lastfm']);
-    assert.deepEqual(host.calls.hidden, {
-      lastfm: false,
-      listenbrainz: true,
-      librefm: true,
-      tealfm: true,
+    const reason = 'Link the account first';
+    assert.deepEqual(host.calls.unavailable, {
+      lastfm: undefined,
+      listenbrainz: reason,
+      librefm: reason,
+      tealfm: reason,
     });
   });
 

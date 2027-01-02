@@ -176,6 +176,17 @@
   --button-active-bg: color-mix(in srgb, currentColor 30%, transparent);
   /* a line around buttons, fields and lists of choices */
   --button-border: transparent;
+  /* unlink, clear, delete: neutral with red text, as in libadwaita. A skin can
+     have them filled, or with no colour at all, as its system does. */
+  --button-destructive-bg: var(--button-bg);
+  --button-destructive-hover-bg: var(--button-hover-bg);
+  --button-destructive-active-bg: var(--button-active-bg);
+  --button-destructive-border: var(--button-border);
+  /* a little darker than an error in light, to read on the grey of a button */
+  --button-destructive-color: light-dark(
+    color-mix(in srgb, var(--error-color), black 8%),
+    var(--error-color)
+  );
   /* what can't be used now fades, or has colours of its own: buttons can have
      --button-disabled-bg, -color and -border, with their opacity at 1 */
   --disabled-opacity: 0.5;
@@ -751,6 +762,7 @@
       rgb(255 255 255 / 50%)
     ) !important;
     --button-border: var(--border-colour) !important;
+    --button-destructive-border: var(--border-colour) !important;
     --track-line: var(--border-colour) !important;
     --switch-border: var(--border-colour) !important;
     --check-border: var(--text-color) !important;

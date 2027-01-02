@@ -117,6 +117,13 @@
   --error-bg: #c52d4f;
   --error-color: light-dark(#ad2243, #ffb6bf);
 
+  /* unlink, clear, delete: filled, as moz-button type="destructive" */
+  --button-destructive-bg: light-dark(var(--error-bg), #ff8998);
+  --button-destructive-hover-bg: light-dark(#a51f41, #ffb6bf);
+  --button-destructive-active-bg: light-dark(#7f1832, #ffd9df);
+  --button-destructive-border: transparent;
+  --button-destructive-color: light-dark(#fff, #15141a);
+
   --drop-border: 2px solid var(--primary);
 
   /* settings are a page, as a tab of their own */
