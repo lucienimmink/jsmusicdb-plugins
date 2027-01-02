@@ -70,6 +70,7 @@ async function tryAutostart() {
     const off = player('autostart', 'off');
     if (windows) spawnSync('taskkill', ['/f', '/im', 'jsmusicdb-player.exe']);
     assert.equal(off.status, 0, off.stderr);
+    assert.match(off.stdout, /The player stopped/);
     console.log(off.stdout.trim());
   }
 }

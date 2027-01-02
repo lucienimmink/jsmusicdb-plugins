@@ -116,7 +116,7 @@ The window has a switch for it. In a terminal:
 ./jsmusicdb-player autostart
 ```
 
-It starts at once, and each time you sign in. `autostart off` undoes that. The player then runs in the background, without its window. Do it again when you move the folder.
+It starts at once, and each time you sign in. `autostart off` undoes that, and stops it. The player then runs in the background, without its window. Do it again when you move the folder.
 
 On macOS, what it does is in `~/Library/Logs/jsmusicdb-player.log`. On Linux it is a service of systemd, and the mixer of your desktop gets the icon of JSMusicDB for a device that you [share](#share-the-device). On a computer without a screen, let it start without signing in: `loginctl enable-linger`.
 
@@ -124,7 +124,7 @@ On macOS, what it does is in `~/Library/Logs/jsmusicdb-player.log`. On Linux it 
 
 [CHANGELOG.md](CHANGELOG.md) says what is new in each version.
 
-The player looks for a new version when it starts, and every six hours after that. It downloads it, checks that it is whole and that it runs, and puts it in the place of the old one. Your settings stay. The new version starts once nothing has played for half a minute; paused music counts as playing. On Windows it does so in a new, minimised window.
+The player looks for a new version when it starts, and every six hours after that. It downloads it, checks that it is whole and that it runs, and puts it in the place of the old one. Your settings stay. The new version starts once nothing has played for half a minute; paused music counts as playing. On Windows it then goes on in the background, also when you started it in a terminal; `autostart off` stops it.
 
 ```sh
 ./jsmusicdb-player update       # now, while the player does not run
@@ -155,7 +155,7 @@ In the window, change the name and choose **Save**. In a terminal:
 ./jsmusicdb-player rename
 ```
 
-Choose the device and type its new name. The device need not be on. Start the player again after that. If it starts with the computer, `./jsmusicdb-player autostart` does so on Linux and macOS; on Windows, close its window first. `./jsmusicdb-player rename "Old name" "New name"` asks nothing. This needs version 0.11.0 of the player, or later.
+Choose the device and type its new name. The device need not be on. Start the player again after that. If it starts with the computer, `./jsmusicdb-player autostart` does so on Linux and macOS; on Windows, do `autostart off` before it. `./jsmusicdb-player rename "Old name" "New name"` asks nothing. This needs version 0.11.0 of the player, or later.
 
 ## Share the device
 
@@ -185,7 +185,7 @@ A device without a switch can be used in one way only. The default device of you
 ## Uninstall
 
 1. In its window, turn off **Start with the computer** and **Run in the background**. Or in a terminal: `./jsmusicdb-player autostart off`.
-2. Stop the player if it still runs: **Quit** in the menu of its icon in the tray, or close its window.
+2. Stop the player if it still runs: **Quit** in the menu of its icon in the tray, or `autostart off` in a terminal.
 3. Delete the folder of the player. On Windows, mpv is in it and goes with it. A package goes with `sudo apt remove jsmusicdb-player` or `sudo dnf remove jsmusicdb-player`. If you unpacked it yourself on Linux, also delete `~/.local/share/applications/jsmusicdb-player.desktop` and `~/.local/share/icons/hicolor/192x192/apps/JSMusicDB.png`.
 4. Delete the folder with its settings and your sign-in: `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows, `~/Library/Application Support/jsmusicdb-player` on macOS. There, also delete `~/Library/Logs/jsmusicdb-player.log`.
 

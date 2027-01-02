@@ -4,6 +4,14 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Changed
+
+- **On Windows, `autostart off` also stops the player**, as it does on Linux and macOS.
+
+### Fixed
+
+- **On Windows, no terminal stays open** when the player starts with the computer, runs in the background or has updated itself. If it starts with the computer already, you need not do anything after the update.
+
 ## [0.12.0] - 2027-01-02
 
 ### Added

@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use crate::error::{Error, Result};
+use crate::lock::{STOP, say};
 use crate::system::{command, program};
 
 const NAME: &str = "JSMusicDB player";
@@ -158,7 +160,8 @@ pub fn launch_agent(program: &str, args: &[&str], env: &Environment, log: &str) 
 
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 
-/// In a window of its own, out of the way.
+/// Minimised, which tells the program to close the console it gets: without one
+/// of its own, it would be gone with the terminal that starts it.
 pub fn windows_command(program: &str) -> String {
     format!("cmd /c start \"{NAME}\" /min \"{program}\"")
 }
@@ -168,7 +171,7 @@ fn windows_window_command(program: &str) -> String {
     format!("{} {}", windows_command(program), WINDOW.join(" "))
 }
 
-/// Starts the player in a window that stays when this one is gone.
+/// Starts the player apart from this one, so that it stays when this is gone.
 #[cfg(windows)]
 fn start_window(line: &str) -> Result<()> {
     use std::os::windows::process::CommandExt;
@@ -256,7 +259,7 @@ pub async fn autostart() -> Result<String> {
         run("reg", &["add", RUN_KEY, "/v", NAME, "/t", "REG_SZ", "/d", &line, "/f"]).await?;
         start_window(&line)?;
         return Ok(
-            "The player runs now, in a window of its own, and starts when you sign in to Windows."
+            "The player runs now, in the background, and starts when you sign in to Windows."
                 .into(),
         );
     }
@@ -293,10 +296,29 @@ To start it also when nobody signs in, as on a computer without a screen:
     )
 }
 
+/// Asks the player to stop, and waits until it did.
+async fn stop_player() -> Result<()> {
+    let file = crate::config::config_path();
+    if !say(&file, STOP).await {
+        return Ok(());
+    }
+    for _ in 0..50 {
+        if !say(&file, "").await {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    Err(Error::new(
+        "The player no longer starts by itself, but the one that runs now does not stop. End it in Task Manager.",
+    ))
+}
+
 pub async fn autostart_off() -> Result<String> {
     if cfg!(windows) {
         let _ = run("reg", &["delete", RUN_KEY, "/v", NAME, "/f"]).await;
-        return Ok("The player no longer starts by itself. If it runs, close its window.".into());
+        // it has no window to close
+        stop_player().await?;
+        return Ok("The player stopped, and no longer starts by itself.".into());
     }
     if cfg!(target_os = "macos") {
         let agent = format!("{}/{LABEL}", launchd_domain().await?);

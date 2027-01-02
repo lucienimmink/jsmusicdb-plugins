@@ -371,10 +371,16 @@ async fn keep_window(hidden: bool) -> Result<()> {
     }
 }
 
-/// Whether the program was opened with a double click. One that starts with the
-/// computer begins minimised, and is the player alone.
+/// How Windows started the program, when that was not in a terminal.
+#[cfg_attr(not(windows), allow(dead_code))]
+enum Opened {
+    DoubleClick,
+    /// With the computer, or after an update: the player alone.
+    Minimised,
+}
+
 #[cfg(windows)]
-fn double_clicked() -> bool {
+fn opened() -> Option<Opened> {
     use windows_sys::Win32::System::Console::GetConsoleProcessList;
     use windows_sys::Win32::System::Threading::{
         GetStartupInfoW, STARTF_USESHOWWINDOW, STARTUPINFOW,
@@ -391,12 +397,16 @@ fn double_clicked() -> bool {
     };
     let minimised =
         info.dwFlags & STARTF_USESHOWWINDOW != 0 && MINIMISED.contains(&info.wShowWindow);
-    programs == 1 && !minimised
+    (programs == 1).then_some(if minimised {
+        Opened::Minimised
+    } else {
+        Opened::DoubleClick
+    })
 }
 
 #[cfg(not(windows))]
-fn double_clicked() -> bool {
-    false
+fn opened() -> Option<Opened> {
+    None
 }
 
 /// Closes the black window that Windows opened for this program alone.
@@ -458,8 +468,12 @@ fn main() {
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect();
     let mut args: Vec<&str> = args.iter().map(String::as_str).collect();
-    if args.is_empty() && double_clicked() {
-        args.push("window");
+    if args.is_empty() {
+        match opened() {
+            Some(Opened::DoubleClick) => args.push("window"),
+            Some(Opened::Minimised) => without_console(),
+            None => {}
+        }
     }
     match args.as_slice() {
         [WINDOW_PART] => {
