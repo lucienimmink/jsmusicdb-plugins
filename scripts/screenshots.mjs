@@ -53,6 +53,7 @@
  *       sizes,                   // ['wide', 'narrow'] (the default), or one
  *       byHand,                  // true: this script leaves it alone
  *       settings,                // app settings for this shot
+ *       pluginSettings,          // { plugin: { key: value } } for this shot
  *       settle,                  // ms to wait before taking it (1500); for
  *                                // a visualizer, ms of the song it draws
  *                                // (3000)
@@ -827,6 +828,19 @@ const takeShot = async (shot, theme, size, routes) => {
     ...shot.settings,
   })) {
     await setSetting(setting, value);
+  }
+  for (const [id, values] of Object.entries(shot.pluginSettings ?? {})) {
+    for (const [key, value] of Object.entries(values)) {
+      await page.evaluate(
+        (id, key, value) =>
+          document
+            .querySelector('lit-musicdb')
+            .plugins.setSetting(id, key, value),
+        id,
+        key,
+        value,
+      );
+    }
   }
   // for the theme's colours to fade over before the page opens
   await sleep(300);

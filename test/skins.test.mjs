@@ -11,6 +11,7 @@ import {
   pluginsDir,
   readManifest,
   root,
+  skinFolders,
 } from '../scripts/plugins.mjs';
 import { BASE, ruleProblems, skinProblems } from '../scripts/skins.mjs';
 import { variantsOf } from '../scripts/variants.mjs';
@@ -20,12 +21,28 @@ import { fakeHost } from './fake-host.mjs';
 for (const folder of await pluginFolders()) {
   if (!(await addsSkin(folder))) continue;
   describe(`${folder}'s skins`, { concurrency: true }, async () => {
-    const { entry } = await readManifest(folder);
+    const { entry, contributes } = await readManifest(folder);
     const file = path.join(pluginsDir, folder, entry);
     const { activate } = await import(pathToFileURL(file).href);
-    const host = fakeHost();
-    await activate(host);
-    const skins = Object.entries(host.calls.skins);
+    const skinsWith = async settings => {
+      const host = fakeHost({ settings });
+      await activate(host);
+      return Object.entries(host.calls.skins);
+    };
+    const settings = Object.fromEntries(
+      (contributes?.settings ?? []).map(s => [s.key, s.default]),
+    );
+    const skins = [];
+    for (const [id, skin] of await skinsWith(settings)) {
+      const { options } =
+        contributes?.settings?.find(({ key }) => key === skin.styles) ?? {};
+      if (!options) skins.push([id, skin]);
+      // every style of it
+      for (const style of options ?? []) {
+        const styled = await skinsWith({ ...settings, [skin.styles]: style });
+        skins.push([`${id}, ${style},`, Object.fromEntries(styled)[id]]);
+      }
+    }
 
     it('are there once it is on', () => assert.ok(skins.length));
     for (const [id, { title, stylesheet, uses, modern }] of skins) {
@@ -150,7 +167,7 @@ describe('the check of a skin', { concurrency: true }, () => {
   );
 
   it('has its variants up to date', async () => {
-    for (const folder of await pluginFolders()) {
+    for (const folder of await skinFolders()) {
       for (const { file, css } of await variantsOf(folder)) {
         assert.ok(
           css === (await readFile(file, 'utf8')),
@@ -161,7 +178,7 @@ describe('the check of a skin', { concurrency: true }, () => {
   });
 
   it('has the icons of its folder in its stylesheet', async () => {
-    for (const folder of await pluginFolders()) {
+    for (const folder of await skinFolders()) {
       for (const { file, css } of await iconSheets(folder)) {
         assert.ok(
           css === (await readFile(file, 'utf8')),

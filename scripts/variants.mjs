@@ -2,18 +2,19 @@
  * Makes the variants of a skin, such as one with frosted glass:
  *
  *   pnpm variants            every skin that has variants
- *   pnpm variants breeze     one skin
+ *   pnpm variants linux      one plugin, with all its styles
  *
  * plugins/{skin}/variants/{name}.css has only what differs from skin.css. The
  * two together become plugins/{skin}/{name}.css, which is what the app loads:
  * a skin is one stylesheet. Run it after changing either, and after
- * `pnpm icons`: the tests compare them.
+ * `pnpm icons`: the tests compare them. A skin with styles has the same in
+ * plugins/{skin}/styles/{style}/.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
-import { pluginFolders, pluginsDir } from './plugins.mjs';
+import { skinFolders, pluginsDir } from './plugins.mjs';
 
 /** The custom properties of a skin, in order. An icon has no `;` in it. */
 const propertiesOf = css =>
@@ -54,7 +55,7 @@ ${rules.join('\n')}
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  for (const folder of await pluginFolders(process.argv.slice(2))) {
+  for (const folder of await skinFolders(process.argv.slice(2))) {
     for (const { file, css } of await variantsOf(folder)) {
       await writeFile(file, css);
       console.log(`Wrote ${path.relative(pluginsDir, file)}`);

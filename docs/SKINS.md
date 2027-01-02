@@ -4,6 +4,7 @@
 
 - [A skin's icons](#a-skins-icons)
 - [A variant of a skin](#a-variant-of-a-skin)
+- [A skin with styles](#a-skin-with-styles)
 - [The seek bar and what moves](#the-seek-bar-and-what-moves)
 - [Menus, and more of the system](#menus-and-more-of-the-system)
 - [Checking a skin](#checking-a-skin)
@@ -27,6 +28,18 @@ Icons that only the variant has go in `plugins/{skin}/icons/{variant}/`: run
 A skin with frosted glass has `modern: true` in `host.skins.define`: JSMusicDB
 5.6 lists those apart from the classic ones. The tests compare it with the
 stylesheet.
+
+## A skin with styles
+
+One skin can have several looks, as [linux](../plugins/linux/) has one for each
+desktop. From JSMusicDB 6.0 on, name the `choice` setting that says which in
+`styles`, and define the skin again with another stylesheet when it changes:
+Preferences shows that setting right below the choice of a skin. Each style has
+its own folder, `plugins/{skin}/styles/{style}/`, with the same in it as the
+folder of a skin: `skin.css`, `icons/`, `variants/` and `ICONS.md`. `pnpm icons` and
+`pnpm variants` go through all of them, and the tests check every style.
+
+With `replaces` such a skin takes the place of older ones, for who had chosen those.
 
 ## The seek bar and what moves
 
@@ -62,15 +75,15 @@ Older versions ignore these. All of them are in the
 
 From JSMusicDB 6.0 on the menu of a track has icons, also for what plugins add
 to it. Set `--menu-icons: none` for a system whose menus have none, as
-[adwaita](../plugins/adwaita/), [yaru](../plugins/yaru/),
-[elementary](../plugins/elementary/), [cosmic](../plugins/cosmic/) and
+[adwaita](../plugins/linux/styles/adwaita/), [yaru](../plugins/linux/styles/yaru/),
+[elementary](../plugins/linux/styles/elementary/), [cosmic](../plugins/linux/styles/cosmic/) and
 [mozilla](../plugins/mozilla/) do. Leave it out to keep them.
 
 On wide screens the player bar has a menu too, with what plugins add, such as
 _Lyrics_. Set `--player-plugins: buttons` for a system whose apps have buttons
-there instead, as [aqua](../plugins/aqua/), [breeze](../plugins/breeze/),
-[fluent](../plugins/fluent/), [greybird](../plugins/greybird/),
-[menta](../plugins/menta/) and [mint-y](../plugins/mint-y/) do. Leave it out for
+there instead, as [aqua](../plugins/aqua/), [breeze](../plugins/linux/styles/breeze/),
+[fluent](../plugins/fluent/), [greybird](../plugins/linux/styles/greybird/),
+[menta](../plugins/linux/styles/menta/) and [mint-y](../plugins/linux/styles/mint-y/) do. Leave it out for
 the menu.
 
 The times beside the seek bar are in a pill, on Now playing and in the
@@ -80,8 +93,8 @@ players have them as plain text, or change the pill with `--play-time-bg`,
 
 Buttons that unlink, clear or delete are neutral with red text. When your system
 has them filled, or without a colour, set `--button-destructive-bg`, `-hover-bg`,
-`-active-bg`, `-border` and `-color`, as [elementary](../plugins/elementary/) and
-[breeze](../plugins/breeze/) do.
+`-active-bg`, `-border` and `-color`, as [elementary](../plugins/linux/styles/elementary/) and
+[breeze](../plugins/linux/styles/breeze/) do.
 
 Also from 6.0 on:
 

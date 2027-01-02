@@ -1,0 +1,34 @@
+{
+  "id": "linux",
+  "name": "Linux",
+  "version": "1.0.0",
+  "description": "A skin after the desktops of Linux, in one of ten styles: Adwaita, Breeze, COSMIC, elementary, Greybird, Menta, Mint-Y and Yaru, and two with frosted glass. Choose it and its style in Preferences › Appearance.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/linux",
+  "jsmusicdb": "^6.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "contributes": {
+    "settings": [
+      {
+        "type": "choice",
+        "key": "style",
+        "title": "Style",
+        "subtitle": "The desktop whose look the skin has",
+        "options": [
+          "Adwaita (GNOME)",
+          "Adwaita Glass (GNOME)",
+          "Breeze (KDE Plasma)",
+          "Breeze Glass (KDE Plasma)",
+          "COSMIC",
+          "elementary (Pantheon)",
+          "Greybird (Xfce)",
+          "Menta (MATE)",
+          "Mint-Y (Cinnamon)",
+          "Yaru (Ubuntu)"
+        ],
+        "default": "Adwaita (GNOME)"
+      }
+    ]
+  }
+}

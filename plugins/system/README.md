@@ -16,33 +16,20 @@ own: it chooses one of the other skins.
   </tr>
 </table>
 
-| System             | Skin                                      |
-| ------------------ | ----------------------------------------- |
-| Windows            | [Fluent](../fluent/)                      |
-| macOS, iOS, iPadOS | [Aqua](../aqua/)                          |
-| Android, ChromeOS  | [Material 3 Expressive](../material-you/) |
-| Linux              | By desktop: see [Settings](#settings)     |
-| Anything else      | _Default_, the app's own look             |
+| System             | Skin                                       |
+| ------------------ | ------------------------------------------ |
+| Windows            | [Fluent](../fluent/)                       |
+| macOS, iOS, iPadOS | [Aqua](../aqua/)                           |
+| Android, ChromeOS  | [Material 3 Expressive](../material-you/)  |
+| Linux              | [Linux](../linux/), in the style you chose |
+| Anything else      | _Default_, the app's own look              |
 
 Install the skins for the systems you use as well, and turn them on. When the
 one for your system is missing, JSMusicDB says so in a toast and has its own
 look, until the skin is there.
 
 Turn the plugin on, then choose _System_ in Preferences › Appearance. It needs
-JSMusicDB 5.9 or later.
+JSMusicDB 6.0 or later.
 
-## Settings
-
-**Skin on Linux**: a browser does not say which desktop you have. Greyed
-out on other systems.
-
-| Skin                         | Desktop         |
-| ---------------------------- | --------------- |
-| [Adwaita](../adwaita/)       | GNOME (default) |
-| [Yaru](../yaru/)             | Ubuntu          |
-| [Breeze](../breeze/)         | KDE Plasma      |
-| [Mint-Y](../mint-y/)         | Cinnamon        |
-| [Greybird](../greybird/)     | Xfce            |
-| [Menta](../menta/)           | MATE            |
-| [elementary](../elementary/) | Pantheon        |
-| [COSMIC](../cosmic/)         | COSMIC          |
+On Linux, choose the look of your desktop under _Style_, right below the choice of
+the skin: a browser does not say which desktop you have.

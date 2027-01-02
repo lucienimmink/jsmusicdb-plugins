@@ -2,19 +2,20 @@
  * Puts the icons of a skin in its stylesheet:
  *
  *   pnpm icons               every skin that has icons
- *   pnpm icons breeze        one skin
+ *   pnpm icons linux         one plugin, with all its styles
  *
  * plugins/{skin}/icons/{name}.svg becomes `--icon-{name}` in skin.css, between
  * two comments at the end of its rule. The names are those of JSMusicDB's
  * docs/PLUGINS.md; an icon without a file keeps the app's own. What is in
  * icons/{variant}/ goes in variants/{variant}.css the same way. Run it after
- * changing an icon: the tests compare the two.
+ * changing an icon: the tests compare the two. A skin with styles has the same
+ * in plugins/{skin}/styles/{style}/.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
-import { pluginFolders, pluginsDir } from './plugins.mjs';
+import { skinFolders, pluginsDir } from './plugins.mjs';
 
 const START = "  /* the system's own icons, by `pnpm icons`; see ICONS.md */\n";
 const END = '  /* end of the icons */\n';
@@ -76,7 +77,7 @@ async function withIcons(dir, file) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  for (const folder of await pluginFolders(process.argv.slice(2))) {
+  for (const folder of await skinFolders(process.argv.slice(2))) {
     for (const { file, css } of await iconSheets(folder)) {
       await writeFile(file, css);
       console.log(`Wrote the icons of ${path.relative(pluginsDir, file)}`);

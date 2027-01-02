@@ -17,21 +17,14 @@ In the groups of Preferences › Plugins, with what each is an example of.
 Another look for the whole app, to choose in Preferences › Appearance. Each sets
 the layout, controls and forms of its system too, for wide and narrow windows.
 
-| Plugin                                            | What it shows you                                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [Adwaita](../plugins/adwaita/)                    | A skin after GNOME's libadwaita, with solid surfaces, round corners and a blue accent             |
-| [Aqua](../plugins/aqua/)                          | A skin after macOS: only CSS, with light and dark in one stylesheet                               |
-| [Breeze](../plugins/breeze/)                      | A skin after KDE Plasma, with cool greys and thin frames                                          |
-| [COSMIC](../plugins/cosmic/)                      | A skin after COSMIC on Pop!_OS, with calm greys, round shapes and a teal accent                   |
-| [elementary](../plugins/elementary/)              | A skin after Pantheon on elementary OS, with bright surfaces, soft shadows and a blueberry accent |
-| [Firefox and Thunderbird](../plugins/mozilla/)    | Two skins in one plugin, of which the second is a variant with icons of its own                   |
-| [Fluent](../plugins/fluent/)                      | A skin after Windows 11, with a background that takes a little of the accent colour               |
-| [Greybird](../plugins/greybird/)                  | A skin after Xfce, as in Xubuntu, with middle greys, clear lines and a blue accent                |
-| [Material 3 Expressive](../plugins/material-you/) | A skin after Android, by Google: every surface is made from the colour of the album art, in CSS   |
-| [Menta](../plugins/menta/)                        | A skin after MATE, with plain greys, small corners and a soft green accent                        |
-| [Mint-Y](../plugins/mint-y/)                      | A skin after Cinnamon on Linux Mint, with cool greys and an aqua accent                           |
-| [System](../plugins/system/)                      | A skin that follows the system: it uses one of the other skins                                    |
-| [Yaru](../plugins/yaru/)                          | A skin after Ubuntu, with Ubuntu's font, soft greys and an orange accent                          |
+| Plugin                                            | What it shows you                                                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Aqua](../plugins/aqua/)                          | A skin after macOS: only CSS, with light and dark in one stylesheet                                                                               |
+| [Firefox and Thunderbird](../plugins/mozilla/)    | Two skins in one plugin, of which the second is a variant with icons of its own                                                                   |
+| [Fluent](../plugins/fluent/)                      | A skin after Windows 11, with a background that takes a little of the accent colour                                                               |
+| [Linux](../plugins/linux/)                        | One skin with ten styles, after GNOME, KDE Plasma, COSMIC, elementary OS, Xfce, MATE, Cinnamon and Ubuntu: a setting says which stylesheet it has |
+| [Material 3 Expressive](../plugins/material-you/) | A skin after Android, by Google: every surface is made from the colour of the album art, in CSS                                                   |
+| [System](../plugins/system/)                      | A skin that follows the system: it uses one of the other skins                                                                                    |
 
 ## Visualizers
 

@@ -19,12 +19,18 @@ export default {
   shots: [
     { name: 'volume', route: '/playing', settle: 1500 },
     // the slider and the seek bar as each system has them, for the website
-    ...['material-you', 'fluent', 'breeze', 'adwaita'].map(skin => ({
-      name: `volume-${skin}`,
+    ...[
+      ['material-you', 'material-you'],
+      ['fluent', 'fluent'],
+      ['breeze', 'linux', { linux: { style: 'Breeze (KDE Plasma)' } }],
+      ['adwaita', 'linux', { linux: { style: 'Adwaita (GNOME)' } }],
+    ].map(([name, skin, pluginSettings]) => ({
+      name: `volume-${name}`,
       route: '/playing',
       sizes: ['narrow'],
       settle: 1500,
       settings: { skin: `${skin}/${skin}` },
+      pluginSettings,
     })),
   ],
 };
