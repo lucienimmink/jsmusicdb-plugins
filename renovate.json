@@ -1,9 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":semanticCommitsDisabled"],
-  "enabledManagers": ["github-actions"],
+  "enabledManagers": ["github-actions", "npm"],
   "internalChecksFilter": "strict",
   "packageRules": [
+    {
+      "description": "Of npm only pnpm itself, the day after it came out: pnpm refuses younger versions",
+      "matchManagers": ["npm"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["packageManager"],
+      "enabled": true,
+      "minimumReleaseAge": "1 day"
+    },
     {
       "description": "GitHub Actions are pinned to a commit: wait a week, so that a hijacked release is found before it gets here",
       "matchManagers": ["github-actions"],
