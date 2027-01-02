@@ -4,6 +4,8 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-02
+
 ### Added
 
 - **A window for the settings**: sign in, choose your DACs and their names, and choose whether the player starts with the computer, runs in the background and updates itself. On Windows, a double click on the program opens it. Elsewhere it is `jsmusicdb-player window`, and on Linux it is in the menu of your desktop from then on.
@@ -129,7 +131,7 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.10.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.0...main
 [0.10.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.9.0...player@0.10.0
 [0.9.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.1...player@0.9.0
 [0.8.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...player@0.8.1
