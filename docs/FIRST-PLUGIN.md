@@ -35,7 +35,7 @@ server rejects a zip with anything else.
   "version": "1.0.0",
   "description": "The smallest plugin: it shows up in Preferences › Plugins with one switch, and does nothing else.",
   "author": "Jane Doe",
-  "jsmusicdb": "^4.7 || ^5.0",
+  "jsmusicdb": "^4.7 || ^5.0 || ^6.0",
   "entry": "index.js",
   "contributes": {
     "settings": [
@@ -58,9 +58,9 @@ server rejects a zip with anything else.
 - `jsmusicdb`: the plugin API versions the plugin works with. JSMusicDB skips
   a plugin whose range does not include its own API version and says why. A
   caret range stops at the next major: `^4.7` does not include 5.0, so name
-  each major the plugin works with, such as `^4.7 || ^5.0`.
+  each major the plugin works with, such as `^4.7 || ^5.0 || ^6.0`.
 - `requires`, optional: other plugins it needs, such as `{ "lastfm": "^1.0" }`. They
-  start first, and without them it waits. From JSMusicDB 5.16 on.
+  start first, and without them it waits. From JSMusicDB 6.0 on.
 - `entry`: the module JSMusicDB imports.
 - `icon` is optional: an `.svg` in the folder, shown next to the plugin's
   name, and for a service to scrobble to also in Preferences › Accounts. It is

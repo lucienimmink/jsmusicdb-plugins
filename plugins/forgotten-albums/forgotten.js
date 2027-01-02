@@ -41,6 +41,7 @@ export const ofTheDay = (albums, count, now) => {
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []);
 
 export function createForgotten(host) {
+  const linked = id => host.accounts.linked.includes(id);
   const services = {
     async lastfm(user) {
       const top = async period => {
@@ -59,7 +60,8 @@ export function createForgotten(host) {
     },
     async listenbrainz(user) {
       const top = async range => {
-        const answer = await host.listenbrainz.get(
+        const answer = await host.scrobbling.read(
+          'listenbrainz',
           `/stats/user/${encodeURIComponent(user)}/releases`,
           { range, count: String(TOP) },
         );
@@ -79,9 +81,9 @@ export function createForgotten(host) {
 
   const candidates = async now => {
     const name =
-      host.accounts.lastfm && host.lastfm.available
+      linked('lastfm') && host.lastfm.available
         ? 'lastfm'
-        : host.accounts.listenbrainz
+        : linked('listenbrainz')
           ? 'listenbrainz'
           : undefined;
     const user = name && (await host.accounts.user(name));

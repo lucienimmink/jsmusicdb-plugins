@@ -10,7 +10,9 @@ export function activate(host) {
 
   // the source only to choose from when both are linked; the panel needs one
   const follow = () => {
-    const { lastfm, listenbrainz } = host.accounts;
+    const [lastfm, listenbrainz] = ['lastfm', 'listenbrainz'].map(id =>
+      host.accounts.linked.includes(id),
+    );
     host.settings.setHidden('source', !(lastfm && listenbrainz));
     host.settings.setHidden('ownNames', !lastfm);
     host.homePanels.setHidden(

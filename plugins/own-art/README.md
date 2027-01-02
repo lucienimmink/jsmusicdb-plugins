@@ -2,7 +2,7 @@
 
 Shows album art and artist photos from an address of your own, before the app looks elsewhere. For art on your own web server, or by way of a Cloudinary account of your own.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>

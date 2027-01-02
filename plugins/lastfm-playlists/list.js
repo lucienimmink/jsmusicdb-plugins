@@ -85,7 +85,10 @@ export function definePlaylist(host, id, { title, empty, read }) {
 export function followAccount(host, service, ids) {
   const follow = () => {
     for (const id of ids) {
-      host.playlistSources.setHidden(id, !host.accounts[service]);
+      host.playlistSources.setHidden(
+        id,
+        !host.accounts.linked.includes(service),
+      );
     }
   };
   follow();

@@ -17,17 +17,17 @@ export const NAMES = {
 export const SERVICES = Object.keys(NAMES);
 
 /**
- * What a service takes: how many plays a call, and how old, in seconds. The
- * app says so since 5.16 (host.scrobbling.limits), while its plugin runs.
+ * What a service takes: how many plays a call, and how old, in seconds. For
+ * while its plugin does not run; once it does, host.scrobbling.limits says so.
  */
 const LIMITS = {
   lastfm: { batch: 50, maxAge: 14 * 24 * 60 * 60 },
   listenbrainz: { batch: 1000 },
 };
 
-/** Whether an account is linked; before 5.16 the app knew only two. */
+/** Whether an account is linked. */
 export const isLinked = (host, service) =>
-  host.accounts.linked?.includes(service) ?? !!host.accounts[service];
+  host.accounts.linked.includes(service);
 
 /** What services can use of a track besides its names, kept with a play. */
 const DETAILS = [
@@ -70,7 +70,7 @@ export function createStore(host, { now = () => Date.now() } = {}) {
   };
 
   const limits = service =>
-    host.scrobbling.limits?.(service) ?? LIMITS[service] ?? { batch: 1 };
+    host.scrobbling.limits(service) ?? LIMITS[service] ?? { batch: 1 };
   const isOldFor = service => {
     const { maxAge = Infinity } = limits(service);
     return entry => seconds() - entry.scrobbledAt > maxAge;
@@ -92,50 +92,22 @@ export function createStore(host, { now = () => Date.now() } = {}) {
       .filter(entry => entry.pending.length);
 
   /** Sends a batch through the app, which passes it to the service. */
-  const sendBatch = async (service, batch) => {
-    if (host.scrobbling.send) {
-      return host.scrobbling.send(
-        service,
-        batch.map(
-          ({ artist, track, album, duration, details, scrobbledAt }) => ({
-            track: {
-              artists: [artist],
-              albumArtist: '',
-              ...details,
-              artist,
-              title: track,
-              album: album ?? '',
-              duration: duration ?? 0,
-            },
-            scrobbledAt,
-          }),
-        ),
-      );
-    }
-    if (service === 'lastfm') {
-      return host.lastfm.scrobble(
-        batch.map(entry => ({
-          artist: entry.artist,
-          track: entry.track,
-          album: entry.album,
-          timestamp: entry.scrobbledAt,
-          duration: entry.duration,
-        })),
-      );
-    }
-    await host.listenbrainz.submit(
-      batch.map(entry => ({
-        artist: entry.artist,
-        track: entry.track,
-        album: entry.album,
-        listenedAt: entry.scrobbledAt,
-        durationMs: entry.duration
-          ? Math.round(entry.duration * 1000)
-          : undefined,
+  const sendBatch = (service, batch) =>
+    host.scrobbling.send(
+      service,
+      batch.map(({ artist, track, album, duration, details, scrobbledAt }) => ({
+        track: {
+          artists: [artist],
+          albumArtist: '',
+          ...details,
+          artist,
+          title: track,
+          album: album ?? '',
+          duration: duration ?? 0,
+        },
+        scrobbledAt,
       })),
     );
-    return { accepted: batch.length, ignored: 0 };
-  };
 
   const store = {
     on: (type, listener, options) =>

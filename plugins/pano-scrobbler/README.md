@@ -2,7 +2,7 @@
 
 Leaves scrobbling to [Pano Scrobbler](https://github.com/kawaiiDango/pano-scrobbler) on the devices where it runs, so nothing is scrobbled twice.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>

@@ -1,11 +1,11 @@
 {
   "id": "autoeq",
   "name": "AutoEQ",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Finds your headphones in AutoEQ's list and sets the equalizer to correct them.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/autoeq",
-  "jsmusicdb": "^4.11 || ^5.0",
+  "jsmusicdb": "^4.11 || ^5.0 || ^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["equalizer:write", "network:github"],

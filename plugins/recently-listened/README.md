@@ -4,7 +4,7 @@ The last tracks you listened to, on the home page, with what plays now on top. L
 from your other devices and apps are there too, as they come from the service you
 scrobble to.
 
-Needs JSMusicDB 5.16 or newer, and the plugin of a service that tells what you
+Needs JSMusicDB 6.0 or newer, and the plugin of a service that tells what you
 played: [Last.fm](../lastfm/), [ListenBrainz](../listenbrainz/), [Libre.fm](../librefm/),
 [teal.fm](../tealfm/) or [Pleroma](../pleroma/).
 
@@ -35,7 +35,7 @@ the list choose which service it is from. The choice is kept on this device.
 | ---------------- | ------- | ---------------------------------- |
 | Number of tracks | 4       | How long the list is, from 1 to 10 |
 
-JSMusicDB had this list itself before 5.16. The number of tracks you chose there is
+JSMusicDB had this list itself before 6.0. The number of tracks you chose there is
 taken over.
 
 ## How it works

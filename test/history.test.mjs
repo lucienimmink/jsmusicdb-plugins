@@ -507,7 +507,7 @@ describe('listening history: activate', () => {
     const host = fakeHost({ plugin, accounts, settings: { homePanel: true } });
     activate(host);
     assert.equal(host.calls.hidden.source, true);
-    host.accounts.listenbrainz = true;
+    accounts.listenbrainz = true;
     host.emit('account-change', { account: 'listenbrainz' });
     assert.equal(host.calls.hidden.source, false);
   });
@@ -521,7 +521,7 @@ describe('listening history: activate', () => {
     });
     activate(host);
     assert.equal(host.calls.hidden['this-week'], true);
-    host.accounts.lastfm = true;
+    none.lastfm = true;
     host.emit('account-change', { account: 'lastfm' });
     assert.equal(host.calls.hidden['this-week'], false);
     await host.settings.set('homePanel', false);

@@ -1,11 +1,11 @@
 {
   "id": "system",
   "name": "System",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "A skin that follows your system: Fluent on Windows, Aqua on a Mac or iPhone, Material 3 Expressive on Android. Needs those skins as well. Choose it in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/system",
-  "jsmusicdb": "^5.6",
+  "jsmusicdb": "^5.6 || ^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "contributes": {

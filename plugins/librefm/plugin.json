@@ -1,11 +1,11 @@
 {
   "id": "librefm",
   "name": "Libre.fm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Scrobbles what you play to Libre.fm, with your hearts and your last listens.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/librefm",
-  "jsmusicdb": "^5.16",
+  "jsmusicdb": "^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["scrobble:provide", "network:librefm"]

@@ -1,11 +1,11 @@
 {
   "id": "own-art",
   "name": "Own album art",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Shows album art and artist photos from an address of your own, such as your web server or your own Cloudinary account, before the app looks elsewhere.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/own-art",
-  "jsmusicdb": "^5.16",
+  "jsmusicdb": "^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["art:provide", "network:any"],

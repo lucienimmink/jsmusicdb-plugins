@@ -2,7 +2,7 @@
 
 What you listened to on this day in earlier years, on the home page: the album you played most that day.
 
-Needs JSMusicDB 4.11 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>
@@ -23,11 +23,11 @@ Needs JSMusicDB 4.11 or newer.
 </table>
 
 It needs a linked Last.fm or ListenBrainz account; with both, it reads Last.fm.
-ListenBrainz needs JSMusicDB 5.16. An album that is in your collection opens its
+An album that is in your collection opens its
 page.
 
 ## How it works
 
 [days.js](days.js) reads the listens of this day in each of the last 15 years, with
-`host.lastfm` or `host.listenbrainz`, once a day. The five most recent years with
+`host.lastfm` or the [ListenBrainz](../listenbrainz/) plugin, once a day. The five most recent years with
 listens show.

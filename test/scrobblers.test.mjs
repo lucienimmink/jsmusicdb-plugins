@@ -23,7 +23,7 @@ const play = { track, scrobbledAt: NOW };
 
 const send = async (_, plays) => ({ accepted: plays.length, ignored: 0 });
 
-/** The scrobbler a plugin adds, in an app from 5.16 on. */
+/** The scrobbler a plugin adds. */
 const start = (activate, options = {}) => {
   const host = fakeHost({ send, ...options });
   activate(host);
@@ -198,6 +198,40 @@ describe('ListenBrainz', () => {
     await assert.rejects(scrobbler.link.check({ token: 'x' }), /know/);
   });
 
+  it('reads for other plugins what anyone can read, without the token', async () => {
+    const { scrobbler } = start(listenbrainz);
+    answer({ payload: {} });
+    const stats = '/stats/user/a%2Fb/artists';
+    assert.deepEqual(await scrobbler.read(stats, { range: 'week' }), {
+      payload: {},
+    });
+    assert.equal(
+      asked[0].url,
+      'https://api.listenbrainz.org/1/stats/user/a%2Fb/artists?range=week',
+    );
+    assert.equal('Authorization' in asked[0].headers, false);
+    answer(undefined, 204);
+    assert.equal(
+      await scrobbler.read('/stats/user/new/artists', {}),
+      undefined,
+    );
+  });
+
+  it('refuses to read anything else', async () => {
+    const { scrobbler } = start(listenbrainz);
+    for (const path of [
+      '/validate-token',
+      '/stats/user/../../validate-token',
+      '/stats/user/name/artists?range=week',
+      '/stats/user/name',
+      '.evil.example/1/stats/user/name/artists',
+      '@evil.example/1/stats/user/name/artists',
+    ]) {
+      await assert.rejects(scrobbler.read(path, {}));
+    }
+    assert.equal(asked.length, 0);
+  });
+
   it('sends a listen, later ones as an import, and what plays now', async () => {
     const { scrobbler } = start(listenbrainz);
     for (let i = 0; i < 3; i++) answer({ status: 'ok' });
@@ -217,7 +251,7 @@ describe('ListenBrainz', () => {
           release_name: 'Endless Forms',
           additional_info: {
             submission_client: 'JSMusicDB',
-            submission_client_version: '5.16.0',
+            submission_client_version: '6.0.0',
             duration_ms: 283_400,
           },
         },
@@ -374,7 +408,7 @@ describe('teal.fm', () => {
       artists: [{ artistName: 'Nightwish' }, { artistName: 'Troy' }],
       releaseName: 'Endless Forms',
       duration: 283,
-      submissionClientAgent: 'jsmusicdb/5.16.0',
+      submissionClientAgent: 'jsmusicdb/6.0.0',
       playedTime: new Date(NOW * 1000).toISOString(),
     });
   });

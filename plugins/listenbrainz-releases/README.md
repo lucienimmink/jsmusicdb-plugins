@@ -2,7 +2,7 @@
 
 New releases by artists in your collection, from [ListenBrainz](https://listenbrainz.org/explore/fresh-releases/), on the home page and the artist pages. No account and no feed needed.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>

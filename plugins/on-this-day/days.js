@@ -35,6 +35,7 @@ export const topAlbum = listens => {
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []);
 
 export function createDays(host) {
+  const linked = id => host.accounts.linked.includes(id);
   const lastfm = async (user, { from, to }) => {
     const { recenttracks } = await host.lastfm.get('user.getRecentTracks', {
       user,
@@ -49,9 +50,9 @@ export function createDays(host) {
         album: album?.['#text'],
       }));
   };
-  // since JSMusicDB 5.16
   const listenbrainz = async (user, { from, to }) => {
-    const answer = await host.listenbrainz.get(
+    const answer = await host.scrobbling.read(
+      'listenbrainz',
       `/user/${encodeURIComponent(user)}/listens`,
       { max_ts: String(to), count: String(LIMIT) },
     );
@@ -65,10 +66,10 @@ export function createDays(host) {
 
   /** Where the listens are, with the user's name. */
   const service = async () => {
-    if (host.accounts.lastfm && host.lastfm.available) {
+    if (linked('lastfm') && host.lastfm.available) {
       return { name: 'lastfm', read: lastfm };
     }
-    return host.accounts.listenbrainz
+    return linked('listenbrainz')
       ? { name: 'listenbrainz', read: listenbrainz }
       : undefined;
   };

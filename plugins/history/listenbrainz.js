@@ -39,7 +39,7 @@ export function createListenbrainz(host) {
     const key = `${path}?${new URLSearchParams(params)}`;
     const hit = shared.get(key);
     if (hit && Date.now() - hit.at < SHARED_FOR) return hit.answer;
-    const answer = host.listenbrainz.get(path, params);
+    const answer = host.scrobbling.read('listenbrainz', path, params);
     shared.set(key, { at: Date.now(), answer });
     answer.catch(() => shared.delete(key));
     return answer;

@@ -1,11 +1,11 @@
 {
   "id": "missing-albums",
   "name": "Missing albums",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A button on the artist page that lists the artist's albums that are not in your collection, according to MusicBrainz.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/missing-albums",
-  "jsmusicdb": "^4.11 || ^5.0",
+  "jsmusicdb": "^4.11 || ^5.0 || ^6.0",
   "entry": "index.js",
   "icon": "missing.svg",
   "permissions": ["library:read", "musicbrainz:read"],

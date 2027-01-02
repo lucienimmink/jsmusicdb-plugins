@@ -2,7 +2,7 @@
 
 Scrobbles what you play to [Last.fm](https://www.last.fm), tells it what plays now, keeps your hearts there and shows your last listens on the home page.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>
@@ -28,7 +28,7 @@ In Preferences › Accounts, choose _Link_ next to Last.fm and sign in with your
 name and password. Your password only goes to Last.fm. JSMusicDB keeps the key that
 Last.fm gives, on this device.
 
-Was your account linked before JSMusicDB 5.16? It still is: install the plugin and
+Was your account linked before JSMusicDB 6.0? It still is: install the plugin and
 turn it on. What you played in between was kept, and is sent then.
 
 ## How it works

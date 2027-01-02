@@ -70,17 +70,13 @@ describe('manual scrobbling: sending', () => {
     const result = await store.send('lastfm');
 
     assert.deepEqual(
-      host.calls.scrobble.map(batch => batch.length),
+      host.calls.send.map(({ plays }) => plays.length),
       [50, 50, 20],
     );
-    assert.equal(host.calls.scrobble[0][0].track, 'T0');
-    assert.deepEqual(host.calls.scrobble[0][0], {
-      artist: 'Dream Theater',
-      track: 'T0',
-      album: 'A Dramatic Turn of Events',
-      timestamp: NOW - 1000,
-      duration: 523,
-    });
+    const [{ service, plays }] = host.calls.send;
+    assert.equal(service, 'lastfm');
+    assert.equal(plays[0].track.title, 'T0');
+    assert.equal(plays[0].scrobbledAt, NOW - 1000);
     assert.equal(result.sent, 120);
     // still waiting for ListenBrainz
     assert.deepEqual(store.counts(), {
@@ -98,18 +94,17 @@ describe('manual scrobbling: sending', () => {
     }
     await store.send('listenbrainz');
     assert.deepEqual(
-      host.calls.submit.map(batch => batch.length),
+      host.calls.send.map(({ plays }) => plays.length),
       [1000, 1],
     );
-    assert.equal(host.calls.submit[0][0].durationMs, 523_000);
-    assert.equal(host.calls.submit[0][0].listenedAt, NOW - 60);
+    assert.equal(host.calls.send[0].service, 'listenbrainz');
     assert.equal(store.entries().length, 0);
   });
 
   it('keeps a batch that fails, and what comes after it', async () => {
     let calls = 0;
     const { store } = await setup({
-      scrobble: async scrobbles => {
+      send: async (_, scrobbles) => {
         if (++calls === 2) throw new Error('Last.fm is down');
         return { accepted: scrobbles.length, ignored: 0 };
       },
@@ -125,7 +120,7 @@ describe('manual scrobbling: sending', () => {
 
   it('counts what Last.fm ignored, and does not send it again', async () => {
     const { store } = await setup({
-      scrobble: async () => ({ accepted: 1, ignored: 1 }),
+      send: async () => ({ accepted: 1, ignored: 1 }),
     });
     await store.add(play('One'), ['lastfm']);
     await store.add(play('Two'), ['lastfm']);
@@ -143,7 +138,7 @@ describe('manual scrobbling: sending', () => {
     const result = await store.send('lastfm');
     assert.equal(result.skipped, 1);
     assert.deepEqual(
-      host.calls.scrobble.flat().map(s => s.track),
+      host.calls.send.flatMap(({ plays }) => plays.map(s => s.track.title)),
       ['New'],
     );
 
@@ -234,7 +229,7 @@ describe('manual scrobbling: in the app', () => {
     });
   });
 
-  it('holds back for the other services of an app from 5.16 on', async () => {
+  it('holds back for the other services', async () => {
     const host = fakeHost({
       accounts: { librefm: true, pleroma: true },
       settings: { librefm: true, lastfm: true },
@@ -244,7 +239,7 @@ describe('manual scrobbling: in the app', () => {
     assert.deepEqual(host.calls.holdBack[0].services(), ['librefm']);
   });
 
-  it('sends through the app from 5.16 on, as many as a service takes', async () => {
+  it('sends what it knows of a track, as many as a service takes', async () => {
     const { host, store } = await setup({
       send: async (_, plays) => ({ accepted: plays.length, ignored: 0 }),
       limits: { tealfm: { batch: 2, maxAge: 3600 } },

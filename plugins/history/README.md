@@ -6,7 +6,8 @@ artists, albums and tracks, a timeline and a listening clock. _This week_ on
 the home page shows the top artist, the top album and the number of
 scrobbles.
 
-Needs JSMusicDB 4.11 or newer, and a linked Last.fm or ListenBrainz account.
+Needs JSMusicDB 6.0 or newer, and a linked account of the
+[Last.fm](../lastfm/) or [ListenBrainz](../listenbrainz/) plugin.
 
 <table>
   <tr>

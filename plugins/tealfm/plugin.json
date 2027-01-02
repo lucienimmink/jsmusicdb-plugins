@@ -1,11 +1,11 @@
 {
   "id": "tealfm",
   "name": "teal.fm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Scrobbles what you play to teal.fm, in your own Bluesky or other Atmosphere account.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/tealfm",
-  "jsmusicdb": "^5.16",
+  "jsmusicdb": "^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["scrobble:provide", "network:any"]

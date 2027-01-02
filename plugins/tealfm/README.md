@@ -2,7 +2,7 @@
 
 Scrobbles what you play to [teal.fm](https://teal.fm), in your own account of the Atmosphere, such as a Bluesky account, shows there what plays now and can show your last listens on the home page.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 > **New, and not yet tried with a real teal.fm account.** Does something not work? Please
 > [open an issue](https://github.com/lucienimmink/jsmusicdb-plugins/issues).

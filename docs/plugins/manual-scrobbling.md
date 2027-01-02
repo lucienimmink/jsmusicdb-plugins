@@ -64,9 +64,10 @@ import it.
 
 ## The plugin
 
-Since 1.1.0 it holds Libre.fm and teal.fm back too, through
-`host.scrobbling.send` and `limits` of JSMusicDB 5.16. What follows is the first
-design, for two services.
+It holds Libre.fm and teal.fm back too by now, and sends through
+`host.scrobbling.send` of JSMusicDB 6.0, which no longer has
+`host.lastfm.scrobble`, `host.listenbrainz`, `host.accounts.lastfm` and
+`host.accounts.listenbrainz`. What follows is the first design, for two services.
 
 A plugin with the id `manual-scrobbling`. It brings the feature back for
 Last.fm and adds ListenBrainz: each service has a switch of its own, so a

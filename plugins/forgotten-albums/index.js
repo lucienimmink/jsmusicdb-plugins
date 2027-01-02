@@ -13,7 +13,7 @@ export function activate(host) {
   const follow = () =>
     host.homePanels.setHidden(
       'forgotten',
-      !(host.accounts.lastfm || host.accounts.listenbrainz),
+      !['lastfm', 'listenbrainz'].some(id => host.accounts.linked.includes(id)),
     );
   follow();
   host.on('account-change', follow);

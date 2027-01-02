@@ -3,7 +3,7 @@ export function createTracks(host) {
   let reading;
   const read = async () => {
     try {
-      // since JSMusicDB 5.16; before it, there is no such call
+      // since JSMusicDB 6.0; before it, there is no such call
       const all = await host.library.tracks();
       if (all.length) return all;
     } catch {

@@ -2,7 +2,7 @@
 
 Albums in your collection that you once played a lot, and not in the last year, on the home page. Others every day.
 
-Needs JSMusicDB 4.11 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>

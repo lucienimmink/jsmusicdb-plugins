@@ -1,11 +1,11 @@
 {
   "id": "recently-listened",
   "name": "Recently listened",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The last tracks you listened to, on the home page, with what plays now on top. From the service you choose.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/recently-listened",
-  "jsmusicdb": "^5.16",
+  "jsmusicdb": "^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": ["accounts:read", "playback:read"],

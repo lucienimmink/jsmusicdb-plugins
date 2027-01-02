@@ -27,12 +27,16 @@ export function activate(host) {
     async read() {
       const user = await host.accounts.user('listenbrainz');
       if (!user) throw new Error('No ListenBrainz account linked');
-      const made = await host.listenbrainz.get(
+      const made = await host.scrobbling.read(
+        'listenbrainz',
         `/user/${encodeURIComponent(user)}/playlists/createdfor`,
       );
       const id = newestJams(made?.playlists ?? []);
       if (!id) return { name: 'Weekly Jams', songs: [] };
-      const answer = await host.listenbrainz.get(`/playlist/${id}`);
+      const answer = await host.scrobbling.read(
+        'listenbrainz',
+        `/playlist/${id}`,
+      );
       const { title, track = [] } = answer?.playlist ?? {};
       return {
         name: title ?? 'Weekly Jams',

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 /**
@@ -53,11 +54,9 @@ export function fakeHost({
   artists = async () => [],
   albums = async () => [],
   tracks = async () => [],
-  scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
-  submit = async () => {},
   legacy = [],
-  // an app from 5.16 on: its plugins add the services to scrobble to
-  send,
+  // what the plugins of the services to scrobble to do
+  send = async (_, plays) => ({ accepted: plays.length, ignored: 0 }),
   limits = {},
   recent = async () => [],
   lastfmCall = async () => {
@@ -96,8 +95,6 @@ export function fakeHost({
   const calls = {
     lastfm: [],
     musicbrainz: [],
-    scrobble: [],
-    submit: [],
     hidden: {},
     pages: {},
     holdBack: [],
@@ -179,7 +176,7 @@ export function fakeHost({
     signal: controller.signal,
     language,
     plugin,
-    apiVersion: '5.16.0',
+    apiVersion: '6.0.0',
     settings: {
       get: key => settings[key],
       set: async (key, value) => {
@@ -190,10 +187,9 @@ export function fakeHost({
       setHidden: (key, hidden) => void (calls.hidden[key] = hidden),
     },
     accounts: {
-      ...accounts,
-      // undefined in an app from before 5.16
+      // a test changes `accounts`, then tells the plugin
       get linked() {
-        return send && Object.keys(accounts).filter(id => accounts[id]);
+        return Object.keys(accounts).filter(id => accounts[id]);
       },
       name: service => `The ${service}`,
       user: async service => (accounts[service] ? users[service] : undefined),
@@ -332,21 +328,23 @@ export function fakeHost({
     },
     scrobbling: {
       holdBack: holder => void calls.holdBack.push(holder),
-      // without `send` it is an app from before 5.16
-      ...(send && {
-        define: scrobbler => void (calls.scrobbler = scrobbler),
-        handOver: covers => void (calls.handOver = covers),
-        send: async (service, plays) => {
-          calls.send.push(structuredClone({ service, plays }));
-          return send(service, plays);
-        },
-        limits: service => limits[service],
-        recent: async (service, limit) => {
-          calls.recent.push({ service, limit });
-          return recent(service, limit);
-        },
-        on: on(services),
-      }),
+      define: scrobbler => void (calls.scrobbler = scrobbler),
+      handOver: covers => void (calls.handOver = covers),
+      send: async (service, plays) => {
+        calls.send.push(structuredClone({ service, plays }));
+        return send(service, plays);
+      },
+      limits: service => limits[service],
+      recent: async (service, limit) => {
+        calls.recent.push({ service, limit });
+        return recent(service, limit);
+      },
+      read: async (service, path, params) => {
+        assert.equal(service, 'listenbrainz');
+        calls.listenbrainz.push({ path, params });
+        return listenbrainz(path, params);
+      },
+      on: on(services),
     },
     storage: {
       get: async key => structuredClone(stored.get(key)),
@@ -359,25 +357,11 @@ export function fakeHost({
         calls.lastfm.push({ method, params, ...(options && { options }) });
         return lastfm(method, params);
       },
-      scrobble: async scrobbles => {
-        calls.scrobble.push(structuredClone(scrobbles));
-        return scrobble(scrobbles);
-      },
       call: async (method, params) => {
         calls.lastfmCalls.push({ method, params });
         return lastfmCall(method, params);
       },
       takeLegacyScrobbles: async () => legacy.splice(0),
-    },
-    listenbrainz: {
-      get: async (path, params) => {
-        calls.listenbrainz.push({ path, params });
-        return listenbrainz(path, params);
-      },
-      submit: async listens => {
-        calls.submit.push(structuredClone(listens));
-        return submit(listens);
-      },
     },
     musicbrainz: {
       get: async (path, params) => {

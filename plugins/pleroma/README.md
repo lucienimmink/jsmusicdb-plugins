@@ -2,7 +2,7 @@
 
 Shows what you play on your profile on a [Pleroma](https://pleroma.social) server, and can show your last listens on the home page.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 > **New, and not yet tried with a real Pleroma account.** Does something not work? Please
 > [open an issue](https://github.com/lucienimmink/jsmusicdb-plugins/issues).

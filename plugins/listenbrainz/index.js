@@ -6,6 +6,12 @@ const API = 'https://api.listenbrainz.org/1';
 /** ListenBrainz takes at most this many listens a call. */
 const BATCH = 1000;
 const TIMEOUT = 20_000;
+/**
+ * What other plugins may read: what ListenBrainz tells anyone, which is a user's
+ * statistics, listens and the playlists made for them, and a public playlist.
+ */
+const PUBLIC =
+  /^\/1\/(stats\/user\/[^/]+\/[a-z-]+|user\/[^/]+\/(listens|playlists\/createdfor)|playlist\/[\da-f-]{36})$/;
 
 /** An error the app does not try again after: what was sent is not wanted. */
 const refused = message => Object.assign(new Error(message), { refused: true });
@@ -15,12 +21,14 @@ export function activate(host) {
     const response = await fetch(`${API}${path}`, {
       method: body ? 'POST' : 'GET',
       headers: {
-        Authorization: `Token ${token}`,
+        ...(token && { Authorization: `Token ${token}` }),
         ...(body && { 'Content-Type': 'application/json' }),
       },
       ...(body && { body: JSON.stringify(body) }),
       signal: AbortSignal.any([host.signal, AbortSignal.timeout(TIMEOUT)]),
     });
+    // its statistics are worked out once a day: none yet for a new account
+    if (response.status === 204) return undefined;
     if (response.ok) return response.json();
     const message = `ListenBrainz answered ${response.status}: ${await response.text()}`;
     throw response.status === 400 ? refused(message) : new Error(message);
@@ -102,6 +110,23 @@ export function activate(host) {
         recording_mbid: await recordingOf(track, data.token),
         score: loved ? 1 : 0,
       });
+    },
+
+    /** Without the token, so never more than anyone can read. */
+    async read(path, params) {
+      const url = new URL(`${API}${path}`);
+      if (
+        !path.startsWith('/') ||
+        url.search ||
+        url.hash ||
+        !PUBLIC.test(url.pathname)
+      ) {
+        throw new Error(
+          'ListenBrainz reads take a path such as /stats/user/{name}/artists',
+        );
+      }
+      const query = new URLSearchParams(params).toString();
+      return request(query ? `${path}?${query}` : path);
     },
 
     async recent(limit, { user, data }) {

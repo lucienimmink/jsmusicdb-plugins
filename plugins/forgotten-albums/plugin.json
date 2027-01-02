@@ -1,11 +1,11 @@
 {
   "id": "forgotten-albums",
   "name": "Forgotten albums",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Albums in your collection that you once played a lot, and not in the last year, on the home page. From Last.fm or ListenBrainz.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/forgotten-albums",
-  "jsmusicdb": "^4.11 || ^5.0",
+  "jsmusicdb": "^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": [

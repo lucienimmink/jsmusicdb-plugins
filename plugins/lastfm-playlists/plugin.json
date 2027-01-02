@@ -1,11 +1,11 @@
 {
   "id": "lastfm-playlists",
   "name": "Last.fm playlists",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Your loved tracks and your most played tracks on Last.fm as playlists, played from your own collection.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/lastfm-playlists",
-  "jsmusicdb": "^5.16",
+  "jsmusicdb": "^6.0",
   "requires": {
     "lastfm": "^1.0"
   },

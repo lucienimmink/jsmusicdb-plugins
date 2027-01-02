@@ -4,9 +4,7 @@ Holds scrobbles to Last.fm, ListenBrainz, Libre.fm and teal.fm back, each if you
 choose so, keeps them on this device, and sends them when you choose. For listening without a
 connection, or to check what you played before it goes out.
 
-Needs JSMusicDB 4.8 with plugin support, including `host.scrobbling`,
-`host.accounts`, `host.lastfm.scrobble`, `host.listenbrainz.submit` and
-the header's _Plugins_ view for plugin pages. Libre.fm and teal.fm need 5.16.
+Needs JSMusicDB 6.0 or newer, and the plugins of the services you use.
 
 Pleroma is not among them: it takes no time with a play, so one sent later would
 count as played then.

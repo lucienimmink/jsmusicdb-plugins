@@ -110,7 +110,7 @@ export function definePages(host, stations) {
   const follow = () =>
     host.playlistSources.setHidden(
       'preference',
-      !host.lastfm.available || !host.accounts.lastfm,
+      !host.lastfm.available || !host.accounts.linked.includes('lastfm'),
     );
   follow();
   host.on('account-change', follow);

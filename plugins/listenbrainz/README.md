@@ -2,7 +2,7 @@
 
 Sends what you play to [ListenBrainz](https://listenbrainz.org), tells it what plays now, keeps your hearts there and shows your last listens on the home page.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>
@@ -28,7 +28,7 @@ In Preferences › Accounts, choose _Link_ next to ListenBrainz. The form has a 
 your settings on ListenBrainz: copy your user token there, and paste it in the form.
 JSMusicDB keeps it on this device.
 
-Was your account linked before JSMusicDB 5.16? It still is: install the plugin and
+Was your account linked before JSMusicDB 6.0? It still is: install the plugin and
 turn it on. What you played in between was kept, and is sent then.
 
 ## How it works
@@ -40,3 +40,21 @@ later, as an `import`, up to 1000 listens at a time.
 A listen has the MusicBrainz ids from the tags of your files, when they have them.
 ListenBrainz keeps hearts with a MusicBrainz recording. Without its id, the plugin
 looks it up by name; a track MusicBrainz does not know cannot be loved there.
+
+## For other plugins
+
+What ListenBrainz tells anyone, other plugins read through this one (since 1.1.0), such
+as _Listening history_:
+
+```js
+const answer = await host.scrobbling.read(
+  'listenbrainz',
+  `/stats/user/${encodeURIComponent(name)}/artists`,
+  { range: 'month' },
+);
+```
+
+It reads a user's statistics (`/stats/user/{name}/…`), listens (`/user/{name}/listens`)
+and the playlists made for them (`/user/{name}/playlists/createdfor`), and a public
+playlist (`/playlist/{mbid}`), and nothing else. It never sends your token.
+`undefined` means ListenBrainz has not worked them out yet.

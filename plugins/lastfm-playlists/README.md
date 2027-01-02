@@ -2,7 +2,7 @@
 
 Your loved tracks and your most played tracks on [Last.fm](https://www.last.fm) as playlists, played from your own collection.
 
-Needs JSMusicDB 5.16 or newer, and the [Last.fm](../lastfm/) plugin.
+Needs JSMusicDB 6.0 or newer, and the [Last.fm](../lastfm/) plugin.
 
 <table>
   <tr>
@@ -36,4 +36,4 @@ read again when it ends. _Refresh_ reads it now.
 ## How it works
 
 The numbers come from Last.fm through the app, and a track shows when it is in
-your collection. JSMusicDB had these playlists itself before 5.16.
+your collection. JSMusicDB had these playlists itself before 6.0.

@@ -1,11 +1,11 @@
 {
   "id": "on-this-day",
   "name": "On this day",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "What you listened to on this day in earlier years, on the home page. From Last.fm or ListenBrainz.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/on-this-day",
-  "jsmusicdb": "^4.11 || ^5.0",
+  "jsmusicdb": "^6.0",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": [

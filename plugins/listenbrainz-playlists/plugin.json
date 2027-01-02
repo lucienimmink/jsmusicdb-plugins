@@ -1,13 +1,13 @@
 {
   "id": "listenbrainz-playlists",
   "name": "ListenBrainz playlists",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "The Weekly Jams ListenBrainz makes for you as a playlist, played from your own collection.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/listenbrainz-playlists",
-  "jsmusicdb": "^5.16",
+  "jsmusicdb": "^6.0",
   "requires": {
-    "listenbrainz": "^1.0"
+    "listenbrainz": "^1.1"
   },
   "entry": "index.js",
   "icon": "icon.svg",

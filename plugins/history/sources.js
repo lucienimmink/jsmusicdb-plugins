@@ -4,7 +4,7 @@ import { SOURCE_NAME } from './model.js';
 export const linkedSources = async host => {
   const sources = await Promise.all(
     Object.keys(SOURCE_NAME).map(async kind => {
-      if (!host.accounts[kind]) return undefined;
+      if (!host.accounts.linked.includes(kind)) return undefined;
       // a build of the app without a Last.fm key cannot read it
       if (kind === 'lastfm' && !host.lastfm.available) return undefined;
       const user = await host.accounts.user(kind).catch(() => undefined);

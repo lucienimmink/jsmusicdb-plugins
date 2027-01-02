@@ -2,7 +2,7 @@
 
 Scrobbles what you play to [Libre.fm](https://libre.fm), the free network that works like Last.fm, tells it what plays now, keeps your hearts there and can show your last listens on the home page.
 
-Needs JSMusicDB 5.16 or newer.
+Needs JSMusicDB 6.0 or newer.
 
 <table>
   <tr>
