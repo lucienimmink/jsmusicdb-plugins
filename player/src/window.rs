@@ -393,7 +393,7 @@ pub fn show() -> Result<()> {
     let (to, incoming) = channel();
     let mut viewport = ViewportBuilder::default()
         .with_app_id("jsmusicdb-player")
-        .with_inner_size([460.0, 640.0])
+        .with_inner_size([460.0, 700.0])
         .with_min_inner_size([360.0, 320.0]);
     if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png")) {
         viewport = viewport.with_icon(icon);

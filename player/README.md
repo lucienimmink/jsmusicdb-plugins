@@ -81,6 +81,13 @@ A new version for macOS can come some time after the one for the other systems.
 
 ## The window
 
+<table>
+  <tr>
+    <td align="center"><img src="../docs/screenshots/player-light.webp" width="368" alt="The window of the player: a DAC with the name Living room, and switches for how the player runs, in light mode" /></td>
+    <td align="center"><img src="../docs/screenshots/player-dark.webp" width="368" alt="The window of the player: a DAC with the name Living room, and switches for how the player runs, in dark mode" /></td>
+  </tr>
+</table>
+
 It opens with a double click on Windows, from the menu of your desktop on Linux, and with `./jsmusicdb-player window` everywhere. It says whether the player is connected, and has:
 
 - **Audio devices**: check the ones to play on, and give each a name for **Play on**. More than one can play at the same time.
