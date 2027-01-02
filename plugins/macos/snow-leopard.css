@@ -32,7 +32,7 @@
   --soft-backdrop: 0;
   --backdrop-greyscale: 0;
   --album-header-art: 0;
-  --panel-info-filter: blur(30px) saturate(1.8);
+  --panel-info-filter: blur(0);
   --focus-ring: color-mix(in srgb, var(--primary) 80%, transparent);
   --radius-small: 3px;
   --radius-medium: 4px;

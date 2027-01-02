@@ -54,6 +54,7 @@
   );
 
   --frosted-glass: 0;
+  --panel-info-filter: blur(0);
   --soft-backdrop: 0;
   --album-header-art: 0;
   --card-shadow: 0 0 0 1px var(--border-colour);
