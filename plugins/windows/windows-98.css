@@ -103,8 +103,7 @@
   --window-title-weight: 700;
   --window-subtitle: beside;
   --font:
-    'Pixelated MS Sans Serif', 'MS Sans Serif', 'Microsoft Sans Serif', Arimo,
-    Arial, sans-serif;
+    'Pixelated MS Sans Serif', 'Microsoft Sans Serif', Arimo, Arial, sans-serif;
   --font-mono: 'Courier New', monospace;
   --text-line-height: 1.3;
   --error-bg: #a00000;

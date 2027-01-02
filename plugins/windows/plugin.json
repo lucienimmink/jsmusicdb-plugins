@@ -1,7 +1,7 @@
 {
   "id": "windows",
   "name": "Windows",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A skin after Windows, in five styles: Windows 11, 10, 7, XP and 98. Choose it and its style in Preferences › Appearance.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/windows",

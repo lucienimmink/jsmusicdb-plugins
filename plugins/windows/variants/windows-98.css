@@ -215,9 +215,10 @@
   --spinner-spokes: 1;
   --spinner-fade: 1;
 
+  /* not 'MS Sans Serif': that is a bitmap font of Windows, with a few sizes, and
+     text of any other size does not show at all */
   --font:
-    'Pixelated MS Sans Serif', 'MS Sans Serif', 'Microsoft Sans Serif', Arimo,
-    Arial, sans-serif;
+    'Pixelated MS Sans Serif', 'Microsoft Sans Serif', Arimo, Arial, sans-serif;
   --font-mono: 'Courier New', monospace;
   --text-line-height: 1.3;
 
