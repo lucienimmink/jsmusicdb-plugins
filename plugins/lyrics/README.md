@@ -30,7 +30,8 @@ place of LRCLIB.
 
 Choose _Lyrics_ on Now playing to show or hide them. The button on the player
 bar, on wide screens, opens Now playing with the lyrics. The app remembers on
-the device that they are on.
+the device that they are on. From JSMusicDB 6.0 on they are in a window
+with a title bar and a close button, in the look of your skin.
 
 The [Mini player](../mini-player/) can show them too, in its own window.
 

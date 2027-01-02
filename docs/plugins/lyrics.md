@@ -85,7 +85,8 @@ the middle uses `scrollIntoView({ block: 'center' })` and CSS
   change: that would talk over the music.
 - The text keeps its contrast against the backdrop in light and dark, and in
   every accent colour.
-- Escape or the button closes the lyrics again.
+- Escape, the button or the close button in the title bar (from JSMusicDB 6.0) closes the
+  lyrics again.
 
 ## Settings
 

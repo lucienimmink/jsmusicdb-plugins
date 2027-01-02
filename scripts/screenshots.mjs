@@ -88,6 +88,7 @@ import { replayable } from './screenshots-page.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
+  allowNegative: true, // --no-animations
   options: {
     url: { type: 'string', default: 'http://localhost:5173' },
     jsmusicdb: { type: 'string', default: path.join(root, '..', 'JSMusicDB') },
