@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.12.3] - 2027-01-02
+
+For Windows only.
+
 ### Fixed
 
 - **On Windows, "The request is not supported (os error 50)"** when the player runs in the background or with its window. It could also keep the player from finding your devices and from updating itself. If you have 0.12.1 or 0.12.2 and it does not update, do `.\jsmusicdb-player.exe autostart off` and then `.\jsmusicdb-player.exe update` in a terminal, or download it again.
@@ -153,7 +157,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.2...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.3...main
+[0.12.3]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.2...player@0.12.3
 [0.12.2]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.1...player@0.12.2
 [0.12.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.0...player@0.12.1
 [0.12.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.11.0...player@0.12.0
