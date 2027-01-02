@@ -60,7 +60,7 @@ Older versions ignore these. All of them are in the
 
 ## Menus, and more of the system
 
-From JSMusicDB 5.17 on the menu of a track has icons, also for what plugins add
+From JSMusicDB 5.16 on the menu of a track has icons, also for what plugins add
 to it. Set `--menu-icons: none` for a system whose menus have none, as
 [adwaita](../plugins/adwaita/), [yaru](../plugins/yaru/),
 [elementary](../plugins/elementary/), [cosmic](../plugins/cosmic/) and
@@ -78,7 +78,7 @@ The times beside the seek bar are in a pill, on Now playing and in the
 players have them as plain text, or change the pill with `--play-time-bg`,
 `--play-time-color` and `--play-time-radius`.
 
-Also from 5.17 on:
+Also from 5.16 on:
 
 - `--headerbar-inactive-…`: the header bar while another window is in use,
 - `--scrollbar-width`: how wide scrollbars are,

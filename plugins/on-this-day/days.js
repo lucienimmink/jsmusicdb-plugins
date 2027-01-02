@@ -49,7 +49,7 @@ export function createDays(host) {
         album: album?.['#text'],
       }));
   };
-  // since JSMusicDB 5.17
+  // since JSMusicDB 5.16
   const listenbrainz = async (user, { from, to }) => {
     const answer = await host.listenbrainz.get(
       `/user/${encodeURIComponent(user)}/listens`,

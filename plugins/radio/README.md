@@ -2,7 +2,7 @@
 
 Radio from your own collection: by an artist, by a track, or by what you listen to on Last.fm. It also keeps the music going when a playlist ends.
 
-Needs JSMusicDB 5.17 or newer.
+Needs JSMusicDB 5.16 or newer.
 
 <table>
   <tr>

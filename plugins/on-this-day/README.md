@@ -23,7 +23,7 @@ Needs JSMusicDB 4.11 or newer.
 </table>
 
 It needs a linked Last.fm or ListenBrainz account; with both, it reads Last.fm.
-ListenBrainz needs JSMusicDB 5.17. An album that is in your collection opens its
+ListenBrainz needs JSMusicDB 5.16. An album that is in your collection opens its
 page.
 
 ## How it works

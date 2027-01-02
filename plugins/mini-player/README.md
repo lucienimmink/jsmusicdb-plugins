@@ -5,7 +5,7 @@ the track, a bar to seek with, and previous, play and next. Around the art is th
 visualizer you chose, of whichever plugin. With the [Lyrics](../lyrics/) plugin it
 can show the lyrics instead.
 
-Needs JSMusicDB 5.17 or newer, on a computer with Chrome, Edge or Firefox.
+Needs JSMusicDB 5.16 or newer, on a computer with Chrome, Edge or Firefox.
 Phones and Safari do not have such windows: the button is not there.
 
 <table>

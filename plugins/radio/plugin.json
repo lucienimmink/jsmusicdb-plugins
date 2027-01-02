@@ -1,11 +1,11 @@
 {
   "id": "radio",
   "name": "Radio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Radio from your own collection: by an artist, by a track or by what you listen to on Last.fm. Also keeps the music going when a playlist ends.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/radio",
-  "jsmusicdb": "^5.17",
+  "jsmusicdb": "^5.16",
   "entry": "index.js",
   "icon": "icon.svg",
   "permissions": [
