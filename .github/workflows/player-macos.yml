@@ -32,7 +32,11 @@ jobs:
       ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
     steps:
       - run: |
-          newest=$(gh api --paginate "$REPO/git/matching-refs/tags/player@" --jq '.[].ref' | sort -V | tail -n 1)
+          tags=$(gh api --paginate "$REPO/git/matching-refs/tags/player@" --jq '.[].ref')
+          # one for another system alone does not count, nor the tag without a
+          # system that its release got
+          alone=$(sed -nE 's/-(linux|windows|macos)$//p' <<< "$tags")
+          newest=$(grep -vE -e '-(linux|windows)$' <<< "$tags" | grep -vxF -e "$alone" | sort -V | tail -n 1)
           if [ "$newest" != "refs/tags/$TAG" ]; then
             echo "$newest is newer."
             exit

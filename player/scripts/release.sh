@@ -12,6 +12,8 @@ set -euo pipefail
 
 system=${1:-}
 version=${TAG#player@}
+# a tag for one system: the release goes without, where players look for it
+version=${version%-"$system"}
 json=player${system:+-$system}.json
 test "$version" = "$(sed -n 's/^version = "\(.*\)"/\1/p' player/Cargo.toml)"
 
@@ -36,7 +38,7 @@ release() {
   for file in "${add[@]}"; do gh release upload "$1" "$file" --clobber; done
 }
 
-release "$TAG" "Player $version"
+release "player@$version" "Player $version"
 
 # a newer version can be out by now: that one stays
 newest=$(gh release download player --pattern "$json" --output - | jq -r .version) || newest=

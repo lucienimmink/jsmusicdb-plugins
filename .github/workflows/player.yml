@@ -6,7 +6,8 @@ name: Player
 # releases it: a release of its own, and "player" with the newest one, for
 # links that stay. Each system is released when it is done, and waits for no
 # other: Windows takes longer than Linux, and GitHub has few machines with
-# macOS. Started by hand, it builds without a release.
+# macOS. A tag such as player@0.1.1-windows does so for that system alone.
+# Started by hand, it builds without a release.
 on:
   push:
     branches: [main]
@@ -25,8 +26,22 @@ permissions:
   contents: read
 
 jobs:
+  # which systems: player/scripts/plan.sh
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      test: ${{ steps.plan.outputs.test }}
+      build: ${{ steps.plan.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: plan
+        run: bash player/scripts/plan.sh
+
   # with mpv itself, on each system the player is for
   test-linux:
+    needs: [plan]
+    if: contains(needs.plan.outputs.test, 'linux')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -51,7 +66,8 @@ jobs:
           PLAYER_MPV: required
 
   build-linux:
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    needs: [plan]
+    if: contains(needs.plan.outputs.build, 'linux')
     strategy:
       fail-fast: false
       matrix:
@@ -107,6 +123,8 @@ jobs:
 
   # with the mpv that comes along
   test-windows:
+    needs: [plan]
+    if: contains(needs.plan.outputs.test, 'windows')
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -128,7 +146,8 @@ jobs:
           PLAYER_MPV: required
 
   build-windows:
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    needs: [plan]
+    if: contains(needs.plan.outputs.build, 'windows')
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -166,7 +185,8 @@ jobs:
   # one machine for all of it, and only Apple silicon: Homebrew has no mpv for
   # Intel any more. Experimental
   macos:
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    needs: [plan]
+    if: contains(needs.plan.outputs.build, 'macos')
     runs-on: macos-26
     # a newer release stops this one of an older: nobody needs that any more, and
     # it would keep a machine
