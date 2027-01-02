@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Fixed
+
+- **On Windows, "The request is not supported (os error 50)"** when the player runs in the background or with its window. It could also keep the player from finding your devices and from updating itself. If you have 0.12.1 or 0.12.2 and it does not update, do `.\jsmusicdb-player.exe autostart off` and then `.\jsmusicdb-player.exe update` in a terminal, or download it again.
+
 ## [0.12.2] - 2027-01-02
 
 For Windows only: on Linux the player is in the menu already.

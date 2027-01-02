@@ -114,18 +114,39 @@ async function tryUpdate() {
     ...env,
     JSMUSICDB_PLAYER_RELEASES: `http://127.0.0.1:${server.address().port}`,
   };
-  const running = spawn(own, [], { env: updating });
+  const installedVersion = () =>
+    spawnSync(own, ['--version'], { encoding: 'utf8' }).stdout?.trim();
+  let running;
   let output = '';
-  running.stdout.on('data', data => (output += data));
-  running.stderr.on('data', data => (output += data));
+  if (windows) {
+    // as with the computer: with a console of its own, which it closes. It
+    // starts other programs without one, and nobody sees what it says
+    execFileSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-Command',
+        `Start-Process -WindowStyle Minimized -FilePath '${own}'`,
+      ],
+      { env: updating, stdio: 'inherit' },
+    );
+  } else {
+    running = spawn(own, [], { env: updating });
+    running.stdout.on('data', data => (output += data));
+    running.stderr.on('data', data => (output += data));
+  }
   try {
     // it waits half a minute without music before it starts again
-    for (let i = 0; i < 180 && !/Starting the new/.test(output); i++)
-      await wait(500);
-    assert.match(output, /Version 99\.0\.0 is here/, output);
-    assert.match(output, /Starting the new version/, output);
-    const now = spawnSync(own, ['--version'], { encoding: 'utf8' });
-    assert.equal(now.stdout.trim(), next);
+    if (windows) {
+      for (let i = 0; i < 90 && installedVersion() !== next; i++)
+        await wait(1000);
+    } else {
+      for (let i = 0; i < 180 && !/Starting the new/.test(output); i++)
+        await wait(500);
+      assert.match(output, /Version 99\.0\.0 is here/, output);
+      assert.match(output, /Starting the new version/, output);
+    }
+    assert.equal(installedVersion(), next);
     let second;
     for (let i = 0; i < 20; i++) {
       await wait(500);
@@ -138,7 +159,8 @@ async function tryUpdate() {
     }
     assert.match(second.stderr, /runs already/, output + second.stdout);
     assert.ok((await readdir(installed)).includes('README.txt'));
-    for (let i = 0; i < 20; i++) {
+    // the new version removes it, which on Windows is the sign that it started
+    for (let i = 0; i < (windows ? 120 : 20); i++) {
       if (!(await readdir(installed)).some(each => each.startsWith('.update-')))
         break;
       await wait(500);

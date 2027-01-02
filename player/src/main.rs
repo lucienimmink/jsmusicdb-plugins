@@ -412,13 +412,22 @@ fn opened() -> Option<Opened> {
 /// Closes the black window that Windows opened for this program alone.
 fn without_console() {
     #[cfg(windows)]
-    // SAFETY: it has no conditions; without a console it does nothing
+    // SAFETY: nothing else runs yet that uses the console; without one it does
+    // nothing
     unsafe {
-        use windows_sys::Win32::System::Console::{FreeConsole, GetConsoleProcessList};
+        use windows_sys::Win32::System::Console::{
+            FreeConsole, GetConsoleProcessList, STD_ERROR_HANDLE, STD_INPUT_HANDLE,
+            STD_OUTPUT_HANDLE, SetStdHandle,
+        };
 
         let mut ids = [0; 2];
         if GetConsoleProcessList(ids.as_mut_ptr(), 2) == 1 {
             FreeConsole();
+            // these are closed now, and soon the numbers of something else: a
+            // program that is started would get that, which Windows refuses
+            for handle in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE] {
+                SetStdHandle(handle, std::ptr::null_mut());
+            }
         }
     }
 }
