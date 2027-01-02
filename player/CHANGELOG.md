@@ -132,6 +132,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **Starts with the computer**: `autostart`.
 
 [Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.0...main
+[0.12.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.11.0...player@0.12.0
+[0.11.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.10.0...player@0.11.0
 [0.10.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.9.0...player@0.10.0
 [0.9.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.1...player@0.9.0
 [0.8.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.8.0...player@0.8.1
