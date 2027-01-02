@@ -420,9 +420,60 @@ fn save_entry(file: &Path, args: &[&str]) -> Result<()> {
     Ok(())
 }
 
-/// In the menu of the desktop, on Linux. Written again when the folder of the
-/// player moved.
+/// A shortcut of Windows that opens the window.
+#[cfg(windows)]
+pub fn save_shortcut(file: &Path, program: &Path) -> Result<()> {
+    use windows::Win32::System::Com::{
+        CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+        CoUninitialize, IPersistFile,
+    };
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+    use windows::core::{HSTRING, Interface};
+
+    let write = || -> windows::core::Result<()> {
+        // SAFETY: this thread has COM by now, and each text outlives its call
+        unsafe {
+            let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+            link.SetPath(&HSTRING::from(program))?;
+            link.SetArguments(&HSTRING::from(WINDOW[0]))?;
+            link.SetDescription(&HSTRING::from("Plays JSMusicDB on a DAC"))?;
+            if let Some(folder) = program.parent() {
+                link.SetWorkingDirectory(&HSTRING::from(folder))?;
+            }
+            link.cast::<IPersistFile>()?
+                .Save(&HSTRING::from(file), true)
+        }
+    };
+    if let Some(folder) = file.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    // a thread of its own: what others do with COM does not matter then
+    let written = std::thread::scope(|scope| {
+        scope
+            .spawn(|| {
+                // SAFETY: what it gives is gone before CoUninitialize
+                unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.ok()?;
+                let written = write();
+                unsafe { CoUninitialize() };
+                written
+            })
+            .join()
+    });
+    written
+        .map_err(|_| Error::new("The shortcut was not made."))?
+        .map_err(|error| Error::new(format!("{}: {error}", file.display())))
+}
+
+/// In the menu of the desktop on Linux, and the start menu of Windows. Written
+/// again when the folder of the player moved.
 pub fn add_to_menu() {
+    #[cfg(windows)]
+    if crate::system::IS_PROGRAM {
+        let menu = folder_of("APPDATA", &["AppData", "Roaming"])
+            .join(r"Microsoft\Windows\Start Menu\Programs");
+        // it opens without one too
+        let _ = save_shortcut(&menu.join(format!("{NAME}.lnk")), program());
+    }
     // a package has its own
     if cfg!(target_os = "linux") && crate::system::IS_PROGRAM && !crate::system::from_package() {
         let _ = save_entry(&menu_entry(), &["window"]);

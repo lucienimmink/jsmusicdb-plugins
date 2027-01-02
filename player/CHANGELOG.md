@@ -4,6 +4,10 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Added
+
+- **On Windows, the player is in the start menu** once you have opened its window, as **JSMusicDB player**. If you move its folder, open it there once.
+
 ## [0.12.1] - 2027-01-02
 
 ### Changed

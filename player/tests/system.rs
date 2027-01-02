@@ -74,6 +74,25 @@ fn starts_with_the_computer_from_a_folder_with_any_name() {
     );
 }
 
+#[cfg(windows)]
+#[test]
+fn makes_a_shortcut_that_opens_the_window() {
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("menu").join("JSMusicDB player.lnk");
+    let program = std::env::current_exe().unwrap();
+    // the second time, it is there already
+    for _ in 0..2 {
+        jsmusicdb_player::autostart::save_shortcut(&file, &program).unwrap();
+    }
+    let data = std::fs::read(&file).unwrap();
+    let has = |text: &str| {
+        let text: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        data.windows(text.len()).any(|part| part == text)
+    };
+    assert!(has("window"), "its argument");
+    assert!(has(&program.file_name().unwrap().to_string_lossy()));
+}
+
 /// Windows does not let a folder be touched, and has no such icons.
 #[cfg(unix)]
 #[test]

@@ -40,7 +40,7 @@ In [its window](#the-window), sign in to your server, and choose the audio devic
 ### Windows
 
 1. Download [jsmusicdb-player-windows-x64.zip](https://github.com/lucienimmink/jsmusicdb-plugins/releases/download/player/jsmusicdb-player-windows-x64.zip) and unpack it to a folder where it can stay.
-2. Start `jsmusicdb-player.exe`. Windows does not know its maker, and warns: choose **More info** and then **Run anyway**. Its window opens.
+2. Start `jsmusicdb-player.exe`. Windows does not know its maker, and warns: choose **More info** and then **Run anyway**. Its window opens. From then on, **JSMusicDB player** is in the start menu. If you move the folder, open the program there once.
 
 ### Linux
 
@@ -88,7 +88,7 @@ A new version for macOS can come some time after the one for the other systems.
   </tr>
 </table>
 
-It opens with a double click on Windows, from the menu of your desktop on Linux, and with `./jsmusicdb-player window` everywhere. It says whether the player is connected, and has:
+It opens from the start menu on Windows, or with a double click on the program, from the menu of your desktop on Linux, and with `./jsmusicdb-player window` everywhere. It says whether the player is connected, and has:
 
 - **Audio devices**: check the ones to play on, and give each a name for **Play on**. More than one can play at the same time.
 - **Start with the computer**: each time you sign in. The window stays closed then; the icon in the tray opens it.
@@ -186,7 +186,7 @@ A device without a switch can be used in one way only. The default device of you
 
 1. In its window, turn off **Start with the computer** and **Run in the background**. Or in a terminal: `./jsmusicdb-player autostart off`.
 2. Stop the player if it still runs: **Quit** in the menu of its icon in the tray, or `autostart off` in a terminal.
-3. Delete the folder of the player. On Windows, mpv is in it and goes with it. A package goes with `sudo apt remove jsmusicdb-player` or `sudo dnf remove jsmusicdb-player`. If you unpacked it yourself on Linux, also delete `~/.local/share/applications/jsmusicdb-player.desktop` and `~/.local/share/icons/hicolor/192x192/apps/JSMusicDB.png`.
+3. Delete the folder of the player. On Windows, mpv is in it and goes with it; also delete `%APPDATA%\Microsoft\Windows\Start Menu\Programs\JSMusicDB player.lnk`. A package goes with `sudo apt remove jsmusicdb-player` or `sudo dnf remove jsmusicdb-player`. If you unpacked it yourself on Linux, also delete `~/.local/share/applications/jsmusicdb-player.desktop` and `~/.local/share/icons/hicolor/192x192/apps/JSMusicDB.png`.
 4. Delete the folder with its settings and your sign-in: `~/.config/jsmusicdb-player` on Linux, `%APPDATA%\jsmusicdb-player` on Windows, `~/Library/Application Support/jsmusicdb-player` on macOS. There, also delete `~/Library/Logs/jsmusicdb-player.log`.
 
 `brew uninstall mpv` removes mpv on macOS. On Linux, `sudo apt remove mpv` removes mpv, if nothing else uses it. If you turned on `loginctl enable-linger` only for the player, `loginctl disable-linger` undoes that.
