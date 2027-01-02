@@ -38,12 +38,20 @@ export function show(host, container, signal, choice) {
   const menu = host.nowPlayingMenu.show(extras, {
     signal,
     overlay: choice.overlay,
-    onOverlay: key => {
-      choice.overlay = key;
-      void host.storage.set('overlay', key ?? '');
-      sync();
-    },
+    onOverlay: key => choose(key),
   });
+  const choose = key => {
+    choice.overlay = key;
+    void host.storage.set('overlay', key ?? '');
+    sync();
+  };
+  /** With the button in its title bar. */
+  const closeOverlay = () => {
+    choose(undefined);
+    menu.setOverlay(undefined);
+    // the focus went with the button
+    extras.firstElementChild?.focus();
+  };
   // not the menu of the browser, which has nothing for a player
   container.addEventListener('contextmenu', event => menu.open(event), {
     signal,
@@ -165,8 +173,12 @@ export function show(host, container, signal, choice) {
         const options = {
           signal: AbortSignal.any([signal, stage.controller.signal]),
         };
-        if (overlay) host.nowPlayingOverlays.show(overlay, element, options);
-        else void host.nowPlayingVisualizers.show(element, options);
+        if (overlay) {
+          host.nowPlayingOverlays.show(overlay, element, {
+            ...options,
+            onClose: closeOverlay,
+          });
+        } else void host.nowPlayingVisualizers.show(element, options);
       }
     }
     draw();

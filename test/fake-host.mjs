@@ -262,7 +262,10 @@ export function fakeHost({
       show: (container, options) => {
         const menu = { container, ...options, opened: [] };
         calls.menus.push(menu);
-        return { open: event => void menu.opened.push(event) };
+        return {
+          open: event => void menu.opened.push(event),
+          setOverlay: key => void (menu.overlay = key),
+        };
       },
     },
     nowPlayingOverlays: {
@@ -273,8 +276,8 @@ export function fakeHost({
       setHidden: (id, hidden) => void (calls.hidden[id] = hidden),
       list: () => overlays,
       on: on(overlayChanges),
-      show: (key, container, { signal }) =>
-        void calls.shownOverlays.push({ key, container, signal }),
+      show: (key, container, { signal, onClose }) =>
+        void calls.shownOverlays.push({ key, container, signal, onClose }),
     },
     skins: { define: (id, skin) => void (calls.skins[id] = skin) },
     nowPlayingVisualizers: {

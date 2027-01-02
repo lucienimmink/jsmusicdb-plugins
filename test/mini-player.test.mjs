@@ -176,6 +176,18 @@ describe('what other plugins add', () => {
     assert.equal(art(), '');
   });
 
+  it('closes with the button in its title bar', async () => {
+    const { host } = await open({ overlays: [LYRICS] });
+    const { menus, shownOverlays, shownVisualizers } = host.calls;
+    menus[0].onOverlay(LYRICS.key);
+    menus[0].overlay = LYRICS.key;
+    shownOverlays[0].onClose();
+    assert.equal(shownOverlays[0].signal.aborted, true);
+    assert.equal(shownVisualizers.length, 2);
+    assert.equal(menus[0].overlay, undefined);
+    assert.equal(await host.storage.get('overlay'), '');
+  });
+
   it('still shows when the window opens again', async () => {
     const { host, run } = await open({ overlays: [LYRICS] });
     host.calls.menus[0].onOverlay(LYRICS.key);

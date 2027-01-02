@@ -37,8 +37,8 @@ In a high window, what your other plugins add to Now playing is there too: in a 
 or as a button when it is one thing. The right mouse button opens the menu too, in
 place of the browser's own; with Shift you get that one. For example:
 
-- **[Lyrics](../lyrics/)** come in place of the visualizer, and go with the same
-  item. They follow the music, and a click on a line goes there in the track. The
+- **[Lyrics](../lyrics/)** come in place of the visualizer, in a window with a title
+  bar as on Now playing. They go with its close button or the same item. They follow the music, and a click on a line goes there in the track. The
   device remembers that they show. Meanwhile that plugin looks them up at
   lrclib.net.
 - **[Volume](../volume/)** opens its slider.
