@@ -4,9 +4,6 @@ Scrobbles what you play to [Libre.fm](https://libre.fm), the free network that w
 
 Needs JSMusicDB 5.16 or newer.
 
-> **New, and not yet tried with a real Libre.fm account.** Does something not work? Please
-> [open an issue](https://github.com/lucienimmink/jsmusicdb-plugins/issues).
-
 <table>
   <tr>
     <th></th>
