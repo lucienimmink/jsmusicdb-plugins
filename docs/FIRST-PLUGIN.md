@@ -63,7 +63,8 @@ server rejects a zip with anything else.
   start first, and without them it waits. From JSMusicDB 5.16 on.
 - `entry`: the module JSMusicDB imports.
 - `icon` is optional: an `.svg` in the folder, shown next to the plugin's
-  name.
+  name, and for a service to scrobble to also in Preferences › Accounts. It is
+  drawn in the text colour: use one colour.
 - `contributes`: what the plugin adds. JSMusicDB reads this **before** it
   runs any code, which is why the switch appears without a line of code
   behind it. A `boolean` setting is a switch; `number`, `choice` and `text`
