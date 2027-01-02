@@ -9,13 +9,14 @@ use futures_util::future::LocalBoxFuture;
 use futures_util::{FutureExt, StreamExt};
 use jsmusicdb_player::collection::{Track, Tracks, parse_collection};
 use jsmusicdb_player::config::{
-    Account, Config, Dac, Output, pair_outputs, path_for, read_config, rename_output, save_output,
-    save_tokens, server_origin, with_output, write_config,
+    Account, Config, Dac, Output, change, pair_outputs, path_for, read_config, rename_output,
+    save_output, save_tokens, server_origin, with_output, write_config,
 };
 use jsmusicdb_player::devices::{
     AudioDevice, Sinks, free_device_with, pair_devices, parse_devices, parse_sinks,
 };
 use jsmusicdb_player::error::{Error, Result};
+use jsmusicdb_player::keeper::{choices, chosen};
 use jsmusicdb_player::library::{LibrarySource, ServerLibrary};
 use jsmusicdb_player::mpv::{Target, loadfile_has_index, mpv_arguments};
 use jsmusicdb_player::player::Library;
@@ -690,4 +691,69 @@ fn has_pipewire_let_go_of_a_device_that_nothing_plays_on() {
         assert_eq!(calls("pulse/dac", &["IDLE"]).await, none);
         free_device_with("pipewire/dac", |_| async { Err(Error::new("no pactl")) }).await;
     });
+}
+
+#[test]
+fn the_window_lists_the_chosen_devices_first_and_keeps_what_they_had() {
+    let dacs = [
+        dac("DX5 II, USB Audio", Some("hw"), Some("mix")),
+        dac("Speakers", None, Some("speakers")),
+    ];
+    let outputs = [
+        output("Study", "hw", false, Some("mix")),
+        output("Attic", "gone", true, None),
+    ];
+    let mut devices = choices(&outputs, &dacs, "computer");
+    let seen: Vec<_> = devices
+        .iter()
+        .map(|device| (device.name.as_str(), device.chosen, device.here))
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            ("Study", true, true),
+            ("Attic", true, false),
+            ("Speakers", false, true)
+        ]
+    );
+    // the first one gets the name of the computer
+    assert_eq!(choices(&[], &dacs, "computer")[0].name, "computer");
+
+    devices[0].name = " Desk ".into();
+    devices[1].chosen = false;
+    devices[2].chosen = true;
+    let after = chosen(&outputs, &dacs, &devices).unwrap();
+    let desk = Output {
+        name: "Desk".into(),
+        ..outputs[0].clone()
+    };
+    assert_eq!(after[0], desk);
+    assert_eq!(
+        (after[1].name.as_str(), after[1].shared),
+        ("Speakers", true)
+    );
+    assert_eq!(after.len(), 2);
+
+    devices[2].name = "Desk".into();
+    assert!(chosen(&outputs, &dacs, &devices).is_err(), "twice");
+    devices[2].name = " ".into();
+    assert!(chosen(&outputs, &dacs, &devices).is_err(), "no name");
+    devices[2].name = "Speakers".into();
+    assert!(chosen(&outputs, &dacs[..1], &devices).is_err(), "gone");
+}
+
+#[test]
+fn the_choices_of_the_window_stay_in_the_settings() {
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("config.json");
+    let edit = |config: &mut Config| {
+        config.window.get_or_insert_default().background = Some(true);
+    };
+    change(&file, edit).unwrap();
+    assert!(read_config(&file).unwrap().is_none(), "nobody signed in");
+    write_config(&Config::default(), &file).unwrap();
+    change(&file, edit).unwrap();
+    save_tokens(&account("new", "token"), &file).unwrap();
+    let window = read_config(&file).unwrap().unwrap().window.unwrap();
+    assert_eq!((window.background, window.tray), (Some(true), None));
 }

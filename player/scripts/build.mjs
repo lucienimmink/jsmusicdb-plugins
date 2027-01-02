@@ -65,12 +65,17 @@ await writeFile(
 
 ${how}
 
-The first time it asks for your node-mp3stream server, your account and your DAC.
+${
+  windows
+    ? 'A window opens. There you sign in to your node-mp3stream server, and choose your DAC.'
+    : 'The first time it asks for your node-mp3stream server, your account and your DAC.'
+}
 In JSMusicDB, choose the player under Play on.
 
 Turn your amplifier down before the first track: the volume is always 100%.
 
 In a terminal in this folder:
+  ${start} window      opens a window with the settings
   ${start} autostart   starts it with the computer
   ${start} update      gets the newest version; it also does so by itself
   ${start} --help      says what else it can do

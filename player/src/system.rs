@@ -57,3 +57,37 @@ pub fn command(program: impl AsRef<std::ffi::OsStr>) -> tokio::process::Command 
     command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     command
 }
+
+/// Whether it was installed with a .deb or .rpm: the system keeps its files,
+/// so it does not replace them itself.
+pub fn from_package() -> bool {
+    cfg!(target_os = "linux") && IS_PROGRAM && program().starts_with("/usr/bin")
+}
+
+/// Whether the desktop is a dark one, as it tells every program on Linux.
+#[cfg(target_os = "linux")]
+pub async fn prefers_dark() -> Option<bool> {
+    let asking = async {
+        let desktop = zbus::Connection::session().await.ok()?;
+        let reply = desktop
+            .call_method(
+                Some("org.freedesktop.portal.Desktop"),
+                "/org/freedesktop/portal/desktop",
+                Some("org.freedesktop.portal.Settings"),
+                "ReadOne",
+                &("org.freedesktop.appearance", "color-scheme"),
+            )
+            .await
+            .ok()?;
+        let value: zbus::OwnedVariant = reply.body().deserialize().ok()?;
+        // 0: no preference, 2: light
+        u32::try_from(value).ok().map(|scheme| scheme == 1)
+    };
+    let limit = std::time::Duration::from_secs(1);
+    tokio::time::timeout(limit, asking).await.ok().flatten()
+}
+
+#[cfg(not(target_os = "linux"))]
+pub async fn prefers_dark() -> Option<bool> {
+    None
+}

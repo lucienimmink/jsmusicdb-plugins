@@ -17,6 +17,11 @@ use crate::sse::ServerEvent;
 use crate::tasks::spawn_now;
 use crate::types::{Command, CommandType, ErrorCode, OutputMode, PlaybackState, Problem, Report};
 
+/// What the log says of the connection: the window shows it by these.
+pub const READY: &str = "Ready: choose this player under Play on in JSMusicDB.";
+pub const CONNECTED_AGAIN: &str = "Connected again.";
+pub const NO_CONNECTION: &str = "No connection:";
+
 pub trait ReceiverServer {
     fn events(&self) -> LocalBoxStream<'static, Result<ServerEvent>>;
     fn register(&self) -> LocalBoxFuture<'static, Result<()>>;
@@ -109,18 +114,21 @@ impl Receiver {
     /// Until `stop`, or the server signs the player out.
     pub async fn run(&self, stop: CancellationToken) -> Result<()> {
         let mut lost = false;
+        // said once, until it is back
+        let mut told = false;
         while !stop.is_cancelled() {
             let end = tokio::select! {
                 biased;
                 () = stop.cancelled() => break,
-                end = self.listen(&mut lost) => end,
+                end = self.listen(&mut lost, &mut told) => end,
             };
             if let Err(error) = end {
                 if error.signed_out {
                     return Err(error);
                 }
-                if !lost {
-                    self.log(&format!("No connection: {error} Trying again."));
+                if !told {
+                    self.log(&format!("{NO_CONNECTION} {error} Trying again."));
+                    told = true;
                 }
             }
             lost = true;
@@ -134,7 +142,7 @@ impl Receiver {
     }
 
     /// For as long as the connection holds.
-    async fn listen(&self, lost: &mut bool) -> Result<()> {
+    async fn listen(&self, lost: &mut bool, told: &mut bool) -> Result<()> {
         let server = &self.options.server;
         let mut events = server.events();
         let mut _heartbeat = None;
@@ -143,12 +151,9 @@ impl Receiver {
             match event.as_str() {
                 "open" => {
                     server.register().await?;
-                    self.log(if *lost {
-                        "Connected again."
-                    } else {
-                        "Ready: choose this player under Play on in JSMusicDB."
-                    });
+                    self.log(if *lost { CONNECTED_AGAIN } else { READY });
                     *lost = false;
+                    *told = false;
                     _heartbeat = Some(self.heartbeat());
                 }
                 "playback.command" => {

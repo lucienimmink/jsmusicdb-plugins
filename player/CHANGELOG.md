@@ -4,6 +4,23 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+### Added
+
+- **A window for the settings**: sign in, choose your DACs and their names, and choose whether the player starts with the computer, runs in the background and updates itself. On Windows, a double click on the program opens it. Elsewhere it is `jsmusicdb-player window`, and on Linux it is in the menu of your desktop from then on.
+- **An icon in the tray**, where the window goes when you close or minimise it. A desktop without a tray does without.
+- **A .deb and a .rpm for Linux**, which bring mpv along. They do not update themselves: the window says when there is a new version.
+
+A player without a screen works as before, with the same commands.
+
+### Changed
+
+- The program is larger: 19 MB instead of 7 MB on Linux. Without the window it takes 9 MB of memory, where it was 6 MB.
+
+### Fixed
+
+- Signing in again with `setup` turned updates back on for those who had turned them off.
+- When the connection was lost after a while, the log did not always say so.
+
 ## [0.11.0] - 2027-01-01
 
 ### Added

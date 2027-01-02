@@ -111,11 +111,12 @@ fn xml(text: &str) -> String {
     format!("<string>{text}</string>")
 }
 
-pub fn launch_agent(program: &str, env: &Environment, log: &str) -> String {
+pub fn launch_agent(program: &str, args: &[&str], env: &Environment, log: &str) -> String {
     let env: Vec<String> = env
         .iter()
         .map(|(name, value)| format!("<key>{name}</key>\n    {}", xml(value)))
         .collect();
+    let program: Vec<String> = [&[program], args].concat().into_iter().map(xml).collect();
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -146,7 +147,7 @@ pub fn launch_agent(program: &str, env: &Environment, log: &str) -> String {
 </plist>
 "#,
         label = xml(LABEL),
-        program = xml(program),
+        program = program.join("\n    "),
         env = env.join("\n    "),
         log = xml(log),
     )
@@ -160,6 +161,11 @@ const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 /// In a window of its own, out of the way.
 pub fn windows_command(program: &str) -> String {
     format!("cmd /c start \"{NAME}\" /min \"{program}\"")
+}
+
+/// For the window, which hides the other one.
+fn windows_window_command(program: &str) -> String {
+    format!("{} {}", windows_command(program), WINDOW.join(" "))
 }
 
 /// Starts the player in a window that stays when this one is gone.
@@ -258,7 +264,7 @@ pub async fn autostart() -> Result<String> {
         let (agent, log) = (agent_path(), log_path());
         save(
             &agent,
-            launch_agent(&program, &environment(), &log.to_string_lossy()),
+            launch_agent(&program, &[], &environment(), &log.to_string_lossy()),
         )?;
         let domain = launchd_domain().await?;
         let _ = run("launchctl", &["bootout", &format!("{domain}/{LABEL}")]).await;
@@ -299,8 +305,219 @@ pub async fn autostart_off() -> Result<String> {
     } else {
         let _ = systemctl(&["disable", "--now", SERVICE]).await;
         let _ = std::fs::remove_file(service_path());
-        let _ = remove_icon(&icons_path());
+        // the menu of the desktop may have it too
+        if !menu_entry().exists() {
+            let _ = remove_icon(&icons_path());
+        }
         systemctl(&["daemon-reload"]).await?;
     }
     Ok("The player stopped, and no longer starts by itself.".into())
+}
+
+// The window, and what it asks for
+
+/// How the window starts with the computer: only its icon in the tray.
+pub const WINDOW: [&str; 2] = ["window", "--tray"];
+
+/// What starts when the user signs in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Starts {
+    /// The player alone.
+    Player,
+    /// The window, which starts the player.
+    Window,
+}
+
+fn folder_of(variable: &str, otherwise: &[&str]) -> PathBuf {
+    std::env::var_os(variable)
+        .filter(|folder| !folder.is_empty())
+        .map_or_else(|| in_home(otherwise), PathBuf::from)
+}
+
+const ENTRY: &str = "jsmusicdb-player.desktop";
+
+fn autostart_entry() -> PathBuf {
+    folder_of("XDG_CONFIG_HOME", &[".config"])
+        .join("autostart")
+        .join(ENTRY)
+}
+
+fn menu_entry() -> PathBuf {
+    folder_of("XDG_DATA_HOME", &[".local", "share"])
+        .join("applications")
+        .join(ENTRY)
+}
+
+/// An entry for the menu of a desktop, or for what starts with it.
+pub fn desktop_entry(program: &str, args: &[&str], config: Option<&str>) -> String {
+    // quoted twice: as an argument, and as a text in this file
+    let argument = |text: &str| {
+        let mut quoted = String::new();
+        for letter in text.chars() {
+            match letter {
+                '"' | '`' | '$' => quoted.extend(['\\', '\\', letter]),
+                '\\' => quoted.push_str(r"\\\\"),
+                '%' => quoted.push_str("%%"),
+                _ => quoted.push(letter),
+            }
+        }
+        format!("\"{quoted}\"")
+    };
+    let settings = config
+        .map(|file| {
+            format!(
+                "env {} ",
+                argument(&format!("JSMUSICDB_PLAYER_CONFIG={file}"))
+            )
+        })
+        .unwrap_or_default();
+    format!(
+        "[Desktop Entry]
+Type=Application
+Name={NAME}
+Comment=Plays JSMusicDB on a DAC
+Exec={settings}{} {}
+Icon=JSMusicDB
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupWMClass=jsmusicdb-player
+",
+        argument(program),
+        args.join(" ")
+    )
+}
+
+fn save_entry(file: &Path, args: &[&str]) -> Result<()> {
+    let env = environment();
+    let config = env.get("JSMUSICDB_PLAYER_CONFIG").map(String::as_str);
+    save(
+        file,
+        desktop_entry(&program().to_string_lossy(), args, config),
+    )?;
+    let _ = add_icon(&icons_path());
+    Ok(())
+}
+
+/// In the menu of the desktop, on Linux. Written again when the folder of the
+/// player moved.
+pub fn add_to_menu() {
+    // a package has its own
+    if cfg!(target_os = "linux") && crate::system::IS_PROGRAM && !crate::system::from_package() {
+        let _ = save_entry(&menu_entry(), &["window"]);
+    }
+}
+
+async fn registered() -> Option<String> {
+    let output = command("reg")
+        .args(["query", RUN_KEY, "/v", NAME])
+        .output()
+        .await
+        .ok()?;
+    output
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+pub async fn starts() -> Option<Starts> {
+    if cfg!(windows) {
+        let line = registered().await?;
+        return Some(if line.ends_with(&WINDOW.join(" ")) {
+            Starts::Window
+        } else {
+            Starts::Player
+        });
+    }
+    if cfg!(target_os = "macos") {
+        let agent = std::fs::read_to_string(agent_path()).ok()?;
+        return Some(if agent.contains(&xml(WINDOW[0])) {
+            Starts::Window
+        } else {
+            Starts::Player
+        });
+    }
+    if service_path().exists() {
+        return Some(Starts::Player);
+    }
+    autostart_entry().exists().then_some(Starts::Window)
+}
+
+/// Whether the window starts when the user signs in. The player itself does
+/// not start then: the window does that.
+pub async fn autostart_window(on: bool) -> Result<()> {
+    let program = program().to_string_lossy();
+    if cfg!(windows) {
+        let line = windows_window_command(&program);
+        if on {
+            #[rustfmt::skip]
+            return run("reg", &["add", RUN_KEY, "/v", NAME, "/t", "REG_SZ", "/d", &line, "/f"]).await;
+        }
+        let _ = run("reg", &["delete", RUN_KEY, "/v", NAME, "/f"]).await;
+    } else if cfg!(target_os = "macos") {
+        if on {
+            let log = log_path();
+            let agent = launch_agent(&program, &WINDOW, &environment(), &log.to_string_lossy());
+            return save(&agent_path(), agent);
+        }
+        let _ = std::fs::remove_file(agent_path());
+    } else {
+        if on {
+            return save_entry(&autostart_entry(), &WINDOW);
+        }
+        let _ = std::fs::remove_file(autostart_entry());
+    }
+    Ok(())
+}
+
+/// Starts the player as a program of its own, that goes on when this one stops.
+pub fn start_apart() -> Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        use std::process::Stdio;
+
+        std::process::Command::new(program())
+            .process_group(0)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    start_window(&windows_command(&program().to_string_lossy()))
+}
+
+/// Has the system stop a player that started with the computer, for one that
+/// does not stop when it is asked to: a version before it had a window.
+pub async fn stop_service() {
+    if cfg!(target_os = "macos") {
+        if let Ok(domain) = launchd_domain().await {
+            let _ = run("launchctl", &["bootout", &format!("{domain}/{LABEL}")]).await;
+        }
+    } else if cfg!(target_os = "linux") {
+        let _ = systemctl(&["stop", SERVICE]).await;
+    }
+}
+
+/// Starts the window anew, in the place of this one. Returns only when that
+/// fails.
+pub fn restart_window(open: bool) -> Error {
+    let args = if open { &WINDOW[..1] } else { &WINDOW[..] };
+    let mut command = std::process::Command::new(program());
+    command.args(args);
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        command.exec().into()
+    }
+    #[cfg(not(unix))]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        match command.spawn() {
+            Ok(_) => std::process::exit(0),
+            Err(error) => error.into(),
+        }
+    }
 }

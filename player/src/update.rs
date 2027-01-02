@@ -35,6 +35,9 @@ pub fn newest() -> String {
     format!("player-{}.json", std::env::consts::OS)
 }
 
+/// Where people get the newest version.
+pub const DOWNLOADS: &str = "https://github.com/lucienimmink/jsmusicdb-plugins/releases/tag/player";
+
 /// What is in that file.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Release {

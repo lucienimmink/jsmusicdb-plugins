@@ -1,8 +1,10 @@
 mod common;
 
 use common::run;
-use jsmusicdb_player::autostart::{Environment, launch_agent, systemd_unit, windows_command};
-use jsmusicdb_player::lock::lock;
+use jsmusicdb_player::autostart::{
+    Environment, desktop_entry, launch_agent, systemd_unit, windows_command,
+};
+use jsmusicdb_player::lock::{SHOW, STOP, lock, lock_and_hear, say, window_lock};
 use jsmusicdb_player::system::mpv_missing;
 
 #[test]
@@ -23,6 +25,33 @@ fn runs_once_for_each_settings_file() {
 }
 
 #[test]
+fn hears_what_others_say_to_it() {
+    run(async {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("config.json");
+        assert!(!say(&file, STOP).await, "nobody there");
+        let (to, mut heard) = tokio::sync::mpsc::unbounded_channel();
+        let hear = move |word: &str| {
+            if !word.is_empty() {
+                to.send(word.to_owned()).unwrap();
+            }
+        };
+        let player = lock_and_hear(&file, hear).await.unwrap();
+        // the window is another one
+        let window = lock(&window_lock(&file)).await.unwrap();
+        for word in ["", STOP, "", SHOW] {
+            assert!(say(&file, word).await);
+        }
+        let mut words = [heard.recv().await.unwrap(), heard.recv().await.unwrap()];
+        words.sort();
+        assert_eq!(words, [SHOW, STOP]);
+        window.release().await;
+        player.release().await;
+        assert!(!say(&file, "").await);
+    });
+}
+
+#[test]
 fn starts_with_the_computer_from_a_folder_with_any_name() {
     let env = Environment::from([("PATH".into(), "/bin".into())]);
     let unit = systemd_unit("/home/a b/100% \"$x\"/player", &env);
@@ -30,9 +59,15 @@ fn starts_with_the_computer_from_a_folder_with_any_name() {
     assert!(unit.contains(wanted), "{unit}");
     let wanted = "Environment=\"PATH=/bin\"\nRestart=on-failure\n";
     assert!(unit.contains(wanted), "{unit}");
-    let agent = launch_agent("/Users/a&b/player", &env, "/log");
+    let agent = launch_agent("/Users/a&b/player", &[], &env, "/log");
     assert!(agent.contains("<string>/Users/a&amp;b/player</string>"));
     assert!(agent.contains("<key>PATH</key>\n    <string>/bin</string>"));
+    let agent = launch_agent("/player", &["window", "--tray"], &env, "/log");
+    let wanted = "<string>/player</string>\n    <string>window</string>";
+    assert!(agent.contains(wanted), "{agent}");
+    let entry = desktop_entry("/home/a b/50%/$x", &["window"], Some("/c.json"));
+    let wanted = r#"Exec=env "JSMUSICDB_PLAYER_CONFIG=/c.json" "/home/a b/50%%/\\$x" window"#;
+    assert!(entry.contains(wanted), "{entry}");
     assert_eq!(
         windows_command(r"C:\My music\player.exe"),
         r#"cmd /c start "JSMusicDB player" /min "C:\My music\player.exe""#

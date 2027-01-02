@@ -76,7 +76,7 @@ fn ask_name(fallback: &str) -> Result<String> {
 }
 
 /// The server takes names of up to 100 characters.
-fn short(name: &str) -> String {
+pub fn short(name: &str) -> String {
     name.trim().chars().take(100).collect()
 }
 
@@ -133,8 +133,7 @@ pub async fn setup() -> Result<()> {
     let password = ask_secret("Password")?;
     let config = Config {
         account: sign_in(&server, &name, &password).await?,
-        outputs: before.map(|config| config.outputs).unwrap_or_default(),
-        ..Config::default()
+        ..before.unwrap_or_default()
     };
     if config.outputs.is_empty() {
         add_output(config).await

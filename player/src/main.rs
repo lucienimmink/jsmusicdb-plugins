@@ -7,28 +7,32 @@ use futures_util::FutureExt;
 use futures_util::future::join_all;
 use tokio_util::sync::CancellationToken;
 
-use jsmusicdb_player::autostart::{autostart, autostart_off, restart};
+use jsmusicdb_player::autostart::{autostart, autostart_off, restart, restart_window};
 use jsmusicdb_player::config::{
     Config, Output, config_path, pair_outputs, read_config, save_output, save_tokens, write_config,
 };
 use jsmusicdb_player::devices::list_dacs;
 use jsmusicdb_player::error::{Error, Result};
+use jsmusicdb_player::keeper::{End, PLAYER_PART, UPDATED, WINDOW_PART, keep};
 use jsmusicdb_player::library::ServerLibrary;
-use jsmusicdb_player::lock::lock;
+use jsmusicdb_player::lock::{STOP, lock, lock_and_hear};
 use jsmusicdb_player::mpv::MpvProcess;
 use jsmusicdb_player::output::{ANSWER, OutputSwitch, OutputSwitchOptions};
 use jsmusicdb_player::player::{Player, PlayerOptions};
 use jsmusicdb_player::receiver::{Receiver, ReceiverOptions, ReceiverServer};
 use jsmusicdb_player::server::Server;
 use jsmusicdb_player::setup::{add, dac_label, not_set_up, remove, rename, setup};
-use jsmusicdb_player::system::{IS_PROGRAM, VERSION, program, program_folder};
+use jsmusicdb_player::system::{IS_PROGRAM, VERSION, from_package, program, program_folder};
+use jsmusicdb_player::tray::beside_tray;
 use jsmusicdb_player::update::{
-    AutoUpdateOptions, auto_update, clean_up, find_update, install, releases,
+    AutoUpdateOptions, DOWNLOADS, auto_update, clean_up, find_update, install, releases,
 };
+use jsmusicdb_player::window;
 
 const USAGE: &str = "Usage: jsmusicdb-player [command]
 
   (none)          Play what JSMusicDB sends, until Ctrl+C
+  window          Show a window with the devices and the settings
   setup           Sign in, and choose the audio device
   add             Add another audio device
   rename          Give an audio device another name, also while it is off
@@ -65,28 +69,49 @@ async fn settings() -> Result<Config> {
 }
 
 /// Installs a newer version when there is one, and says which.
-async fn update() -> Result<Option<String>> {
+async fn update(only_if_on: bool) -> Result<Option<String>> {
     let folder = program_folder();
-    clean_up(folder).await;
+    if !from_package() {
+        clean_up(folder).await;
+    }
+    // it may have been turned off while the player runs
+    if only_if_on && read_config(&config_path())?.is_some_and(|it| it.auto_update == Some(false)) {
+        return Ok(None);
+    }
     let releases = releases();
     let Some(release) = find_update(VERSION, &releases).await? else {
         return Ok(None);
     };
+    if from_package() {
+        log(&new_package(&release.version));
+        return Ok(None);
+    }
     let name = program().file_name().unwrap_or_default();
     install(&release, folder, name, &releases).await?;
     Ok(Some(release.version))
+}
+
+fn new_package(version: &str) -> String {
+    format!("Version {version} is here. Get the package, and install it: {DOWNLOADS}")
 }
 
 async fn update_now() -> Result<String> {
     if !IS_PROGRAM {
         return Ok("This player runs from its source: update that with git pull.".into());
     }
+    if from_package() {
+        let newer = find_update(VERSION, &releases()).await?;
+        return Ok(newer.map_or_else(
+            || format!("Version {VERSION} is the newest."),
+            |release| new_package(&release.version),
+        ));
+    }
     let lock = lock(&config_path()).await.map_err(|error| {
         Error::new(format!(
             "{error} It updates by itself once nothing plays. To do it now, stop it first."
         ))
     })?;
-    let updated = update().await;
+    let updated = update(false).await;
     lock.release().await;
     Ok(match updated? {
         Some(version) => format!("Updated to version {version}."),
@@ -99,12 +124,13 @@ fn set_auto_update(on: bool) -> Result<String> {
     let mut config = read_config(&file)?.ok_or_else(not_set_up)?;
     config.auto_update = (!on).then_some(false);
     write_config(&config, &file)?;
-    let now = if on {
-        "updates itself"
-    } else {
-        "no longer updates itself"
+    let now = match (from_package(), on) {
+        (false, true) => "updates itself",
+        (false, false) => "no longer updates itself",
+        (true, true) => "looks for new versions",
+        (true, false) => "no longer looks for new versions",
     };
-    Ok(format!("The player {now}. If it runs, start it again."))
+    Ok(format!("The player {now}."))
 }
 
 /// The devices, each with what it is called in the other way, if it has one.
@@ -258,16 +284,31 @@ async fn play(shared: Rc<Shared>, output: Output, first: bool) -> Result<()> {
     end
 }
 
-async fn run() -> Result<()> {
+/// Plays until it is to stop; the answer is the program's exit code. With a
+/// window, it also stops when that is gone.
+async fn run(with_window: bool) -> Result<i32> {
     let mut config = settings().await?;
-    let lock = lock(&config_path()).await?;
+    let stop = CancellationToken::new();
+    let asked = stop.clone();
+    let lock = lock_and_hear(&config_path(), move |word| {
+        if word == STOP {
+            asked.cancel();
+        }
+    })
+    .await?;
     paired(&mut config).await?;
     let server = Server::new(
         config.account.clone(),
         Box::new(|account| save_tokens(account, &config_path())),
     )?;
-    let stop = CancellationToken::new();
     stop_on_signals(&stop)?;
+    if with_window {
+        let stop = stop.clone();
+        tokio::task::spawn_local(async move {
+            let _ = tokio::io::copy(&mut tokio::io::stdin(), &mut tokio::io::sink()).await;
+            stop.cancel();
+        });
+    }
     let shared = Rc::new(Shared {
         library: Rc::new(ServerLibrary::new(Rc::new(server.clone()))),
         server,
@@ -278,14 +319,14 @@ async fn run() -> Result<()> {
     });
     drop(shared.library.refresh());
     let updated = Rc::new(Cell::new(false));
-    if IS_PROGRAM && config.auto_update != Some(false) {
+    if IS_PROGRAM {
         let (shared, updated) = (shared.clone(), updated.clone());
         tokio::task::spawn_local(async move {
             let busy = || shared.players.borrow().iter().any(|player| player.loaded());
             let ready = auto_update(
                 shared.stop.clone(),
                 AutoUpdateOptions {
-                    update,
+                    update: async || update(true).await,
                     busy,
                     log,
                     every: Duration::from_secs(6 * 60 * 60),
@@ -299,8 +340,6 @@ async fn run() -> Result<()> {
                 shared.stop.cancel();
             }
         });
-    } else if IS_PROGRAM {
-        tokio::task::spawn_local(clean_up(program_folder()));
     }
     let ends = join_all(
         config
@@ -314,15 +353,72 @@ async fn run() -> Result<()> {
     if updated.get() {
         log("Starting the new version.");
         lock.release().await;
+        if with_window {
+            return Ok(UPDATED);
+        }
         return Err(restart());
     }
-    Ok(())
+    Ok(0)
+}
+
+/// The window, and what belongs to it, until the user quits.
+async fn keep_window(hidden: bool) -> Result<()> {
+    let stop = CancellationToken::new();
+    stop_on_signals(&stop)?;
+    match keep(config_path(), hidden, stop).await? {
+        End::Quit => Ok(()),
+        End::Updated { open } => Err(restart_window(open)),
+    }
+}
+
+/// Whether the program was opened with a double click. One that starts with the
+/// computer begins minimised, and is the player alone.
+#[cfg(windows)]
+fn double_clicked() -> bool {
+    use windows_sys::Win32::System::Console::GetConsoleProcessList;
+    use windows_sys::Win32::System::Threading::{
+        GetStartupInfoW, STARTF_USESHOWWINDOW, STARTUPINFOW,
+    };
+
+    const MINIMISED: [u16; 3] = [2, 6, 7];
+    let mut ids = [0; 2];
+    // SAFETY: both only write to what they are given, which is as large as they
+    // are told
+    let (programs, info) = unsafe {
+        let mut info: STARTUPINFOW = std::mem::zeroed();
+        GetStartupInfoW(&raw mut info);
+        (GetConsoleProcessList(ids.as_mut_ptr(), 2), info)
+    };
+    let minimised =
+        info.dwFlags & STARTF_USESHOWWINDOW != 0 && MINIMISED.contains(&info.wShowWindow);
+    programs == 1 && !minimised
+}
+
+#[cfg(not(windows))]
+fn double_clicked() -> bool {
+    false
+}
+
+/// Closes the black window that Windows opened for this program alone.
+fn without_console() {
+    #[cfg(windows)]
+    // SAFETY: it has no conditions; without a console it does nothing
+    unsafe {
+        use windows_sys::Win32::System::Console::{FreeConsole, GetConsoleProcessList};
+
+        let mut ids = [0; 2];
+        if GetConsoleProcessList(ids.as_mut_ptr(), 2) == 1 {
+            FreeConsole();
+        }
+    }
 }
 
 /// Does what is asked; the answer is the program's exit code.
 async fn start(args: &[&str]) -> Result<i32> {
     match args {
-        [] => run().await?,
+        [] => return run(false).await,
+        [PLAYER_PART] => return run(true).await,
+        ["window", ..] => keep_window(args.contains(&"--tray")).await?,
         ["setup", ..] => setup().await?,
         ["add", ..] => add().await?,
         ["rename"] => println!("{}", rename(None)?),
@@ -361,12 +457,32 @@ fn main() {
         .skip(1)
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect();
-    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let mut args: Vec<&str> = args.iter().map(String::as_str).collect();
+    if args.is_empty() && double_clicked() {
+        args.push("window");
+    }
+    match args.as_slice() {
+        [WINDOW_PART] => {
+            if let Err(error) = window::show() {
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
+        }
+        ["window", ..] => {
+            without_console();
+            let args: Vec<String> = args.iter().map(|&arg| arg.into()).collect();
+            beside_tray(move || run_to_end(&args.iter().map(String::as_str).collect::<Vec<_>>()));
+        }
+        args => run_to_end(args),
+    }
+}
+
+fn run_to_end(args: &[&str]) {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .expect("the system lets a program wait");
-    let code = match tokio::task::LocalSet::new().block_on(&runtime, start(&args)) {
+    let code = match tokio::task::LocalSet::new().block_on(&runtime, start(args)) {
         Ok(code) => code,
         Err(error) => {
             eprintln!("{error}");

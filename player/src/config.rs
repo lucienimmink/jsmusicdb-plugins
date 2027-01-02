@@ -46,6 +46,18 @@ pub struct Account {
     pub refresh_token: String,
 }
 
+/// How the player runs when it is started from its window.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowSettings {
+    /// The player is a program of its own, that goes on without the window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub background: Option<bool>,
+    /// False when closing the window leaves nothing in the tray.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tray: Option<bool>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
@@ -57,6 +69,8 @@ pub struct Config {
     /// False when the program is not to update itself.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_update: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<WindowSettings>,
     /// Of a newer version: it stays.
     #[serde(flatten)]
     pub rest: Map<String, Value>,
@@ -190,7 +204,7 @@ pub fn rename_output(client_id: &str, name: &str, file: &Path) -> Result<()> {
 }
 
 /// In one go, without an `await`: each keeps what the one before it wrote.
-fn change(file: &Path, edit: impl FnOnce(&mut Config)) -> Result<()> {
+pub fn change(file: &Path, edit: impl FnOnce(&mut Config)) -> Result<()> {
     if let Some(mut config) = read_config(file)? {
         edit(&mut config);
         write_config(&config, file)?;
@@ -208,7 +222,7 @@ pub struct Dac {
 }
 
 impl Dac {
-    fn is_of(&self, output: &Output) -> bool {
+    pub fn is_of(&self, output: &Output) -> bool {
         let device = if output.shared {
             &self.shared
         } else {
@@ -222,7 +236,7 @@ pub fn output_of<'a>(outputs: &'a [Output], dac: &Dac) -> Option<&'a Output> {
     outputs.iter().find(|output| dac.is_of(output))
 }
 
-fn taken(name: &str) -> Error {
+pub fn taken(name: &str) -> Error {
     Error::new(format!("There is already a player named {name}."))
 }
 
