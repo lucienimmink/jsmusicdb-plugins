@@ -75,14 +75,21 @@ Ways to make a playlist, and what plays after it.
 
 ## Listening history
 
-What you played, from and to Last.fm and ListenBrainz.
+What you played, and the services that keep it, such as Last.fm and ListenBrainz.
 
 | Plugin                                             | What it shows you                                                                                                                                                              |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Forgotten albums](../plugins/forgotten-albums/)   | A home panel with settings, two rankings compared, finding albums in the collection                                                                                            |
+| [Last.fm](../plugins/lastfm/)                      | A service to scrobble to, with the app's own signed calls, hearts and the last listens                                                                                         |
+| [Libre.fm](../plugins/librefm/)                    | A service to scrobble to, linked in two steps with a page that allows the app                                                                                                  |
+| [ListenBrainz](../plugins/listenbrainz/)           | A service to scrobble to, linked with a token, in large batches, with MusicBrainz ids                                                                                          |
 | [Listening history](../plugins/history/)           | A page with a period in its address, a home panel with a link, Last.fm and ListenBrainz statistics, finding music in the collection, a cache in storage, tests of its elements |
-| [Manual scrobbling](../plugins/manual-scrobbling/) | Holding the app's scrobbles back, Last.fm and ListenBrainz through the host, a page in the Plugins view, settings that hide, tests                                             |
+| [Manual scrobbling](../plugins/manual-scrobbling/) | Holding the app's scrobbles back for four services, sending them through the host, a page in the Plugins view, settings that hide, tests                                       |
 | [On this day](../plugins/on-this-day/)             | A home panel that stays away when it has nothing, the listens of Last.fm and ListenBrainz, a cache of a day                                                                    |
+| [Pano Scrobbler](../plugins/pano-scrobbler/)       | No UI but its settings: leaving services to another program on the device                                                                                                      |
+| [Pleroma](../plugins/pleroma/)                     | A service on a server of your choice, linked with OAuth, with a token that is renewed                                                                                          |
+| [Recently listened](../plugins/recently-listened/) | A home panel with buttons to choose a service, the last listens of any of them, rows that come and go                                                                          |
+| [teal.fm](../plugins/tealfm/)                      | A service on the AT Protocol, with tokens that are renewed in one tab at a time                                                                                                |
 | [Webhook scrobbler](../plugins/webhook-scrobbler/) | No UI: playback events, a text setting, and a request to a URL of your own                                                                                                     |
 
 ## Collection and album art

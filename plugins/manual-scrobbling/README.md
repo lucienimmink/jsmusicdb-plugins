@@ -1,12 +1,15 @@
 # Manual scrobbling
 
-Holds Last.fm scrobbles, ListenBrainz listens or both back, keeps them on
-this device, and sends them when you choose. For listening without a
+Holds scrobbles to Last.fm, ListenBrainz, Libre.fm and teal.fm back, each if you
+choose so, keeps them on this device, and sends them when you choose. For listening without a
 connection, or to check what you played before it goes out.
 
 Needs JSMusicDB 4.8 with plugin support, including `host.scrobbling`,
 `host.accounts`, `host.lastfm.scrobble`, `host.listenbrainz.submit` and
-the header's _Plugins_ view for plugin pages.
+the header's _Plugins_ view for plugin pages. Libre.fm and teal.fm need 5.16.
+
+Pleroma is not among them: it takes no time with a play, so one sent later would
+count as played then.
 
 <table>
   <tr>
@@ -34,8 +37,10 @@ In Preferences › Plugins › Manual scrobbling.
 | ------------------------------ | ------- | ---------------------- |
 | Hold back Last.fm scrobbles    | On      | Last.fm is linked      |
 | Hold back ListenBrainz listens | Off     | ListenBrainz is linked |
+| Hold back Libre.fm scrobbles   | Off     | Libre.fm is linked     |
+| Hold back teal.fm scrobbles    | Off     | teal.fm is linked      |
 
-With both accounts linked, hold back either or both. A service whose switch
+Hold back any of the services you linked. A service whose switch
 is off gets its scrobbles at once, as usual. "Now playing" and loving a
 track are never held back.
 

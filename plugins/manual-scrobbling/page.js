@@ -3,7 +3,7 @@
  * Plugins view: what waits for each service, with buttons to send, drop and
  * clear, and the list itself.
  */
-import { NAMES, SERVICES } from './store.js';
+import { isLinked, NAMES, SERVICES } from './store.js';
 
 /** At most this many rows, so a long list stays quick to show. */
 const SHOWN = 300;
@@ -125,7 +125,7 @@ export function define(host, store) {
       const { host } = current;
       if (!count) return nothing;
       const name = NAMES[service];
-      if (!host.accounts[service]) {
+      if (!isLinked(host, service)) {
         return html`<p class="message small muted">
           ${count} waiting for ${name}. Link ${name} in Accounts to send them.
         </p>`;
@@ -139,6 +139,26 @@ export function define(host, store) {
       </button>`;
     }
 
+    renderOld(service) {
+      const { store } = current;
+      const old = store.oldFor(service);
+      if (!old) return nothing;
+      const days = Math.round(store.maxAge(service) / (24 * 60 * 60));
+      return html`<div class="actions">
+        <p class="message small muted">
+          ${old} ${old === 1 ? 'play is' : 'plays are'} over ${days} days old.
+          ${NAMES[service]} ignores those.
+        </p>
+        <button
+          class="btn btn-secondary"
+          ?disabled=${this.busy}
+          @click=${() => store.dropOldFor(service)}
+        >
+          Drop them for ${NAMES[service]}
+        </button>
+      </div>`;
+    }
+
     render() {
       return html`<div class="container">
         <h2 class="page-title">Saved scrobbles</h2>
@@ -150,24 +170,25 @@ export function define(host, store) {
       const { host, store } = current;
       const counts = store.counts();
       const entries = store.entries();
-      const old = store.oldForLastfm();
       const sendable = SERVICES.filter(
-        service => counts[service] && host.accounts[service],
+        service => counts[service] && isLinked(host, service),
       );
       if (
         !entries.length &&
-        !SERVICES.some(service => host.accounts[service])
+        !SERVICES.some(service => isLinked(host, service))
       ) {
         return html`<p class="message small muted">
-          Link Last.fm or ListenBrainz in Preferences › Accounts first. Plays
-          are held back for the accounts that are linked.
+          Link an account, such as Last.fm or ListenBrainz, in Preferences ›
+          Accounts first. Plays are held back for the accounts that are linked.
         </p>`;
       }
       if (!entries.length) {
         return html`<p class="message small muted">
           Nothing saved. Plays held back from
-          ${SERVICES.map(service => NAMES[service]).join(' or ')} show here
-          until you send them.
+          ${SERVICES.filter(service => isLinked(host, service))
+            .map(service => NAMES[service])
+            .join(' or ')}
+          show here until you send them.
         </p>`;
       }
       return html`
@@ -192,23 +213,7 @@ export function define(host, store) {
               ? html`<p class="message" role="status">${this.message}</p>`
               : nothing
         }
-        ${
-          old
-            ? html`<div class="actions">
-                <p class="message small muted">
-                  ${old} ${old === 1 ? 'play is' : 'plays are'} over 14 days
-                  old. Last.fm ignores those.
-                </p>
-                <button
-                  class="btn btn-secondary"
-                  ?disabled=${this.busy}
-                  @click=${() => store.dropOldForLastfm()}
-                >
-                  Drop them for Last.fm
-                </button>
-              </div>`
-            : nothing
-        }
+        ${SERVICES.map(service => this.renderOld(service))}
         <ul class="boxed-list" aria-label="Saved plays">
           ${entries.slice(0, SHOWN).map(
             entry =>

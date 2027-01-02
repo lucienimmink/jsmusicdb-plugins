@@ -2,7 +2,7 @@
 
 The Weekly Jams [ListenBrainz](https://listenbrainz.org) makes for you as a playlist, played from your own collection.
 
-Needs JSMusicDB 5.17 or newer.
+Needs JSMusicDB 5.16 or newer, and the [ListenBrainz](../listenbrainz/) plugin.
 
 <table>
   <tr>
@@ -35,4 +35,4 @@ read again when it ends. _Refresh_ reads it now.
 
 The plugin finds the newest Weekly Jams among the playlists made for you, which
 anyone can read: your token stays in the app. A track shows when it is in your
-collection. JSMusicDB had this playlist itself before 5.17.
+collection. JSMusicDB had this playlist itself before 5.16.

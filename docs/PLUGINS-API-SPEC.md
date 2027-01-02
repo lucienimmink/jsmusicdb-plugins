@@ -179,19 +179,20 @@ The contents of `plugin.json`. It lives in the spec so that there is one copy:
 node-mp3stream validates uploads against it with ajv, JSMusicDB gets its types
 from it, and the plugin template publishes it as a JSON Schema for editors.
 
-| Property      | Type                  | Required | Notes                                                       |
-| ------------- | --------------------- | -------- | ----------------------------------------------------------- |
-| `id`          | string                | yes      | Same pattern as `PluginId`                                  |
-| `name`        | string                | yes      | 1 to 64 characters                                          |
-| `version`     | string                | yes      | Same pattern as `PluginVersion`                             |
-| `description` | string                | yes      | At most 500 characters                                      |
-| `jsmusicdb`   | string                | yes      | A semver range of the plugin API (`^4.6`)                   |
-| `entry`       | string                | yes      | A `.js` file in the zip                                     |
-| `author`      | string                | no       |                                                             |
-| `homepage`    | string, `uri`         | no       | `https` only                                                |
-| `icon`        | string                | no       | An `.svg`, `.png` or `.webp` file in the zip                |
-| `permissions` | array of string       | no       | `{area}:{scope}`, such as `playback:read` or `network:host` |
-| `contributes` | `PluginContributions` | no       |                                                             |
+| Property      | Type                  | Required | Notes                                                                           |
+| ------------- | --------------------- | -------- | ------------------------------------------------------------------------------- |
+| `id`          | string                | yes      | Same pattern as `PluginId`                                                      |
+| `name`        | string                | yes      | 1 to 64 characters                                                              |
+| `version`     | string                | yes      | Same pattern as `PluginVersion`                                                 |
+| `description` | string                | yes      | At most 500 characters                                                          |
+| `jsmusicdb`   | string                | yes      | A semver range of the plugin API (`^4.6`)                                       |
+| `entry`       | string                | yes      | A `.js` file in the zip                                                         |
+| `author`      | string                | no       |                                                                                 |
+| `homepage`    | string, `uri`         | no       | `https` only                                                                    |
+| `icon`        | string                | no       | An `.svg`, `.png` or `.webp` file in the zip                                    |
+| `permissions` | array of string       | no       | `{area}:{scope}`, such as `playback:read` or `network:host`                     |
+| `requires`    | object                | no       | Plugins this one needs, id to semver range (`{ "lastfm": "^1.0" }`); at most 16 |
+| `contributes` | `PluginContributions` | no       |                                                                                 |
 
 `additionalProperties: false`, so a typo in a manifest is caught at upload,
 not when someone opens the page.

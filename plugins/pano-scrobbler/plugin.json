@@ -1,0 +1,57 @@
+{
+  "id": "pano-scrobbler",
+  "name": "Pano Scrobbler",
+  "version": "1.0.0",
+  "description": "Leaves scrobbling to Pano Scrobbler on the devices where it runs, so nothing is scrobbled twice.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/pano-scrobbler",
+  "jsmusicdb": "^5.16",
+  "entry": "index.js",
+  "permissions": ["scrobble:provide", "accounts:read"],
+  "contributes": {
+    "settings": [
+      {
+        "type": "boolean",
+        "key": "here",
+        "title": "Pano Scrobbler runs on this device",
+        "subtitle": "It scrobbles what plays here, instead of JSMusicDB",
+        "default": false
+      },
+      {
+        "type": "boolean",
+        "key": "lastfm",
+        "title": "Leave Last.fm to Pano Scrobbler",
+        "subtitle": "Turn off when Last.fm is not set up in Pano Scrobbler",
+        "default": true
+      },
+      {
+        "type": "boolean",
+        "key": "listenbrainz",
+        "title": "Leave ListenBrainz to Pano Scrobbler",
+        "subtitle": "Turn off when ListenBrainz is not set up in Pano Scrobbler",
+        "default": true
+      },
+      {
+        "type": "boolean",
+        "key": "librefm",
+        "title": "Leave Libre.fm to Pano Scrobbler",
+        "subtitle": "Turn off when Libre.fm is not set up in Pano Scrobbler",
+        "default": true
+      },
+      {
+        "type": "boolean",
+        "key": "tealfm",
+        "title": "Leave teal.fm to Pano Scrobbler",
+        "subtitle": "Turn off when teal.fm is not set up in Pano Scrobbler",
+        "default": true
+      },
+      {
+        "type": "boolean",
+        "key": "pleroma",
+        "title": "Leave Pleroma to Pano Scrobbler",
+        "subtitle": "Turn off when Pleroma is not set up in Pano Scrobbler",
+        "default": true
+      }
+    ]
+  }
+}

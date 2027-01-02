@@ -56,6 +56,13 @@ export function fakeHost({
   scrobble = async scrobbles => ({ accepted: scrobbles.length, ignored: 0 }),
   submit = async () => {},
   legacy = [],
+  // an app from 5.16 on: its plugins add the services to scrobble to
+  send,
+  limits = {},
+  recent = async () => [],
+  lastfmCall = async () => {
+    throw new Error('A signed Last.fm call was not expected');
+  },
   plugin = { id: 'test', version: '1.0.0' },
   // whether the browser has windows that float over other apps
   floatingWindow = true,
@@ -94,6 +101,11 @@ export function fakeHost({
     hidden: {},
     pages: {},
     holdBack: [],
+    scrobbler: undefined,
+    handOver: undefined,
+    send: [],
+    recent: [],
+    lastfmCalls: [],
     player: {},
     played: [],
     homePanels: {},
@@ -135,6 +147,7 @@ export function fakeHost({
   const playback = new EventTarget();
   const volumes = new EventTarget();
   const overlayChanges = new EventTarget();
+  const services = new EventTarget();
   const changeVolume = change => {
     calls.volume.push(change);
     Object.assign(volume, change);
@@ -157,6 +170,8 @@ export function fakeHost({
     emitVolume: () => emit(volumes, 'change', { ...volume }),
     /** Tells the plugin that the overlays of others changed. */
     emitOverlays: () => emit(overlayChanges, 'change', {}),
+    /** Tells the plugin that a service to scrobble to started or stopped. */
+    emitServices: () => emit(services, 'change', {}),
     /** The app stops the plugin. */
     abort: () => controller.abort(),
     calls,
@@ -164,6 +179,7 @@ export function fakeHost({
     signal: controller.signal,
     language,
     plugin,
+    apiVersion: '5.16.0',
     settings: {
       get: key => settings[key],
       set: async (key, value) => {
@@ -175,6 +191,11 @@ export function fakeHost({
     },
     accounts: {
       ...accounts,
+      // undefined in an app from before 5.16
+      get linked() {
+        return send && Object.keys(accounts).filter(id => accounts[id]);
+      },
+      name: service => `The ${service}`,
       user: async service => (accounts[service] ? users[service] : undefined),
     },
     on: on(events),
@@ -311,6 +332,21 @@ export function fakeHost({
     },
     scrobbling: {
       holdBack: holder => void calls.holdBack.push(holder),
+      // without `send` it is an app from before 5.16
+      ...(send && {
+        define: scrobbler => void (calls.scrobbler = scrobbler),
+        handOver: covers => void (calls.handOver = covers),
+        send: async (service, plays) => {
+          calls.send.push(structuredClone({ service, plays }));
+          return send(service, plays);
+        },
+        limits: service => limits[service],
+        recent: async (service, limit) => {
+          calls.recent.push({ service, limit });
+          return recent(service, limit);
+        },
+        on: on(services),
+      }),
     },
     storage: {
       get: async key => structuredClone(stored.get(key)),
@@ -326,6 +362,10 @@ export function fakeHost({
       scrobble: async scrobbles => {
         calls.scrobble.push(structuredClone(scrobbles));
         return scrobble(scrobbles);
+      },
+      call: async (method, params) => {
+        calls.lastfmCalls.push({ method, params });
+        return lastfmCall(method, params);
       },
       takeLegacyScrobbles: async () => legacy.splice(0),
     },

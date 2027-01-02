@@ -34,7 +34,12 @@ describe('manual scrobbling: keeping plays', () => {
     const [newest, oldest] = store.entries();
     assert.equal(newest.track, 'Two');
     assert.deepEqual(oldest.pending, ['lastfm', 'listenbrainz']);
-    assert.deepEqual(store.counts(), { lastfm: 2, listenbrainz: 1 });
+    assert.deepEqual(store.counts(), {
+      lastfm: 2,
+      listenbrainz: 1,
+      librefm: 0,
+      tealfm: 0,
+    });
     assert.equal(host.stored.get('entries').length, 2);
   });
 
@@ -78,7 +83,12 @@ describe('manual scrobbling: sending', () => {
     });
     assert.equal(result.sent, 120);
     // still waiting for ListenBrainz
-    assert.deepEqual(store.counts(), { lastfm: 0, listenbrainz: 120 });
+    assert.deepEqual(store.counts(), {
+      lastfm: 0,
+      listenbrainz: 120,
+      librefm: 0,
+      tealfm: 0,
+    });
   });
 
   it('sends ListenBrainz in batches of 1000, then the entries go', async () => {
@@ -128,7 +138,7 @@ describe('manual scrobbling: sending', () => {
     const { host, store } = await setup();
     await store.add(play('Old', NOW - 15 * DAY), ['lastfm', 'listenbrainz']);
     await store.add(play('New'), ['lastfm']);
-    assert.equal(store.oldForLastfm(), 1);
+    assert.equal(store.oldFor('lastfm'), 1);
 
     const result = await store.send('lastfm');
     assert.equal(result.skipped, 1);
@@ -137,8 +147,8 @@ describe('manual scrobbling: sending', () => {
       ['New'],
     );
 
-    await store.dropOldForLastfm();
-    assert.equal(store.oldForLastfm(), 0);
+    await store.dropOldFor('lastfm');
+    assert.equal(store.oldFor('lastfm'), 0);
     // ListenBrainz takes old listens: still there for it
     assert.deepEqual(store.entries()[0].pending, ['listenbrainz']);
   });
@@ -155,7 +165,12 @@ describe('manual scrobbling: removing', () => {
     assert.equal(store.entries().length, 2);
 
     await store.clear('lastfm');
-    assert.deepEqual(store.counts(), { lastfm: 0, listenbrainz: 2 });
+    assert.deepEqual(store.counts(), {
+      lastfm: 0,
+      listenbrainz: 2,
+      librefm: 0,
+      tealfm: 0,
+    });
 
     await store.clear();
     assert.equal(store.entries().length, 0);
@@ -211,6 +226,56 @@ describe('manual scrobbling: in the app', () => {
     await activate(host);
     const [holder] = host.calls.holdBack;
     assert.deepEqual(holder.services(), ['lastfm']);
-    assert.deepEqual(host.calls.hidden, { lastfm: false, listenbrainz: true });
+    assert.deepEqual(host.calls.hidden, {
+      lastfm: false,
+      listenbrainz: true,
+      librefm: true,
+      tealfm: true,
+    });
+  });
+
+  it('holds back for the other services of an app from 5.16 on', async () => {
+    const host = fakeHost({
+      accounts: { librefm: true, pleroma: true },
+      settings: { librefm: true, lastfm: true },
+      send: async (_, plays) => ({ accepted: plays.length, ignored: 0 }),
+    });
+    await activate(host);
+    assert.deepEqual(host.calls.holdBack[0].services(), ['librefm']);
+  });
+
+  it('sends through the app from 5.16 on, as many as a service takes', async () => {
+    const { host, store } = await setup({
+      send: async (_, plays) => ({ accepted: plays.length, ignored: 0 }),
+      limits: { tealfm: { batch: 2, maxAge: 3600 } },
+    });
+    const withIds = play('One');
+    withIds.track.mbid = 'release';
+    await store.add(play('Old', NOW - 7200), ['tealfm']);
+    await store.add(withIds, ['tealfm']);
+    await store.add(play('Two'), ['tealfm']);
+    await store.add(play('Three'), ['tealfm']);
+
+    const result = await store.send('tealfm');
+    assert.deepEqual([result.sent, result.skipped], [3, 1]);
+    assert.deepEqual(
+      host.calls.send.map(({ service, plays }) => [service, plays.length]),
+      [
+        ['tealfm', 2],
+        ['tealfm', 1],
+      ],
+    );
+    assert.deepEqual(host.calls.send[0].plays[0], {
+      track: {
+        artist: 'Dream Theater',
+        artists: ['Dream Theater'],
+        albumArtist: '',
+        title: 'One',
+        album: 'A Dramatic Turn of Events',
+        duration: 523,
+        mbid: 'release',
+      },
+      scrobbledAt: NOW - 60,
+    });
   });
 });

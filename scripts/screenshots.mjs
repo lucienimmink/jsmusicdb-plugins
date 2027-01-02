@@ -64,7 +64,8 @@
  *   }
  *
  * The context: { page, theme, size, routes, navigate, click, openEqualizer,
- * sleep, log }. click(name) clicks the visible button, link or row with
+ * openLink, sleep, log }. openLink(id) opens the form in Preferences ›
+ * Accounts that links an account to a service. click(name) clicks the visible button, link or row with
  * that label, title or text, through shadow roots.
  */
 import { execFile } from 'node:child_process';
@@ -273,6 +274,66 @@ const log = message => {
 };
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
+/**
+ * Renews the session in the profile itself, when it ends within half a day. A
+ * refresh token works once: used in the copy, which goes, it would leave the
+ * profile with a used one, and signed out the next time.
+ */
+const renewSession = async () => {
+  const browser = await puppeteer.launch({
+    executablePath,
+    headless: true,
+    userDataDir: PROFILE,
+  });
+  try {
+    const page = await browser.newPage();
+    // the storage of the app, without the app
+    await page.setBypassServiceWorker(true);
+    await page.setRequestInterception(true);
+    page.on('request', request =>
+      request.isNavigationRequest()
+        ? request.respond({ contentType: 'text/html', body: '' })
+        : request.continue(),
+    );
+    await page.goto(options.url);
+    return await page.evaluate(async () => {
+      const result = request =>
+        new Promise((done, failed) => {
+          request.onsuccess = () => done(request.result);
+          request.onerror = () => failed(request.error);
+        });
+      const opening = indexedDB.open('keyval-store');
+      opening.onupgradeneeded = () =>
+        opening.result.createObjectStore('keyval');
+      const db = await result(opening);
+      const store = mode =>
+        db.transaction('keyval', mode).objectStore('keyval');
+      const read = key => result(store('readonly').get(key));
+      const jwt = await read('jwt');
+      const refreshToken = await read('refresh-token');
+      const server = await read('server');
+      if (!jwt || !refreshToken || !server) return 'not signed in';
+      const payload = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const left = JSON.parse(atob(payload)).exp * 1000 - Date.now();
+      if (left > 12 * 60 * 60 * 1000) return 'still valid';
+      const response = await fetch(`${server}/refresh-token`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!response.ok) return `not renewed: ${response.status}`;
+      const tokens = await response.json();
+      const keyval = store('readwrite');
+      keyval.put(tokens.jwt, 'jwt');
+      await result(keyval.put(tokens.refreshToken, 'refresh-token'));
+      return 'renewed';
+    });
+  } finally {
+    await browser.close();
+  }
+};
+log(`The session of the profile: ${await renewSession()}`);
+
 const profile = await mkdtemp(path.join(tmpdir(), 'jsmusicdb-screenshots-'));
 await cp(PROFILE, profile, {
   recursive: true,
@@ -357,8 +418,8 @@ const signedIn = () =>
       }),
   );
 
-/** Puts a made-up Last.fm name in this copy of the profile: pages show it. */
-const inventUserName = () =>
+/** Links made-up accounts in this copy of the profile: pages show the name. */
+const inventAccounts = () =>
   page.evaluate(
     () =>
       new Promise((done, failed) => {
@@ -366,7 +427,21 @@ const inventUserName = () =>
         request.onerror = () => failed(request.error);
         request.onsuccess = () => {
           const transaction = request.result.transaction('keyval', 'readwrite');
-          transaction.objectStore('keyval').put('demo', 'lastfm-username');
+          transaction.objectStore('keyval').put(
+            {
+              lastfm: {
+                name: 'Last.fm',
+                user: 'demo',
+                data: { sessionKey: 'demo' },
+              },
+              listenbrainz: {
+                name: 'ListenBrainz',
+                user: 'demo',
+                data: { token: 'demo' },
+              },
+            },
+            'scrobble-accounts',
+          );
           transaction.oncomplete = () => done();
           transaction.onerror = () => failed(transaction.error);
         };
@@ -514,6 +589,20 @@ const openEqualizer = async () => {
   await page.waitForSelector('>>> equalizer-preferences >>> .graph', {
     timeout: 10000,
   });
+};
+
+/** Opens the form that links an account, also when one is linked. */
+const openLink = async id => {
+  const accounts = await page.waitForSelector(
+    '>>> preferences-dialog >>> accounts-preferences',
+    { timeout: 10000 },
+  );
+  await accounts.evaluate((element, id) => {
+    const row = element.renderRoot.querySelector(`[data-service="${id}"]`);
+    const name = row.closest('.row').querySelector('.row-title').textContent;
+    element._open(id, name.trim());
+  }, id);
+  await page.waitForSelector('>>> accounts-preferences >>> form');
 };
 
 /** Closes every open dialog, menu and the search bar. */
@@ -919,7 +1008,15 @@ const wide = async () => {
 const storageOf = list =>
   Object.fromEntries(list.map(({ id, storage = {} }) => [id, storage]));
 
-const helpers = { page, navigate, click, openEqualizer, sleep, log };
+const helpers = {
+  page,
+  navigate,
+  click,
+  openEqualizer,
+  openLink,
+  sleep,
+  log,
+};
 
 try {
   await page.goto(options.url, { waitUntil: 'domcontentloaded' });
@@ -929,10 +1026,9 @@ try {
       `The profile is not signed in: run "pnpm screenshots --login" in ${jsmusicdb}`,
     );
   }
-  await inventUserName();
+  await inventAccounts();
   await clearCachedListens(page);
   await setSetting('feed', '');
-  await setSetting('recentlyListenedLimit', '4');
   await fillStorage(storageOf(everyPlugin));
   // the plugins read their storage when they start
   await page.reload({ waitUntil: 'domcontentloaded' });

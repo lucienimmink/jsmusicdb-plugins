@@ -1,9 +1,8 @@
 /**
- * Manual scrobbling: holds Last.fm scrobbles, ListenBrainz listens or both
- * back, keeps them on this device and sends them when you choose, from its
- * page in the app's Plugins view. See README.md.
+ * Manual scrobbling: holds scrobbles back from the services you choose, keeps
+ * them on this device and sends them when you want, from its page in the app's Plugins view. See README.md.
  */
-import { createStore, SERVICES } from './store.js';
+import { createStore, isLinked, SERVICES } from './store.js';
 
 export async function activate(host) {
   const store = createStore(host);
@@ -12,7 +11,7 @@ export async function activate(host) {
   // only switches for linked accounts show
   const followAccounts = () => {
     for (const service of SERVICES) {
-      host.settings.setHidden(service, !host.accounts[service]);
+      host.settings.setHidden(service, !isLinked(host, service));
     }
   };
   followAccounts();
@@ -21,7 +20,7 @@ export async function activate(host) {
   host.scrobbling.holdBack({
     services: () =>
       SERVICES.filter(
-        service => host.accounts[service] && host.settings.get(service),
+        service => isLinked(host, service) && host.settings.get(service),
       ),
     hold: (scrobble, services) => store.add(scrobble, services),
   });

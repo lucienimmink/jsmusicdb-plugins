@@ -9,6 +9,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { satisfies } from 'semver';
 import { manifestSchema } from './manifest-schema.mjs';
 import {
   allowedExtensions,
@@ -90,6 +91,23 @@ async function check(folder) {
     problems.push(
       `plugin.json: id "${manifest.id}" must match its folder, plugins/${folder}`,
     );
+  }
+
+  // those of someone else may be meant, so one that is not here is fine
+  for (const [id, range] of Object.entries(manifest.requires ?? {})) {
+    if (id === manifest.id) {
+      problems.push('plugin.json: a plugin cannot require itself');
+    }
+    if (!(await pluginFolders()).includes(id)) {
+      console.warn(`  ${folder} requires ${id}, which is not in plugins/`);
+      continue;
+    }
+    const { version } = await readManifest(id);
+    if (!satisfies(version, range)) {
+      problems.push(
+        `plugin.json: requires ${id} ${range}, but plugins/${id} is ${version}`,
+      );
+    }
   }
 
   const files = await pluginFiles(folder);

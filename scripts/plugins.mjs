@@ -102,7 +102,8 @@ export async function pluginType(folder) {
     return 'playlists';
   }
   if (
-    may('accounts:read', 'lastfm:scrobble', 'listenbrainz:submit') ||
+    may('accounts:read', 'scrobble:provide', 'scrobble:send') ||
+    may('lastfm:scrobble', 'listenbrainz:submit') ||
     /\bscrobbl/i.test(description)
   ) {
     return 'listening';

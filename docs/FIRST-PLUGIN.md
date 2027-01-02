@@ -59,6 +59,8 @@ server rejects a zip with anything else.
   a plugin whose range does not include its own API version and says why. A
   caret range stops at the next major: `^4.7` does not include 5.0, so name
   each major the plugin works with, such as `^4.7 || ^5.0`.
+- `requires`, optional: other plugins it needs, such as `{ "lastfm": "^1.0" }`. They
+  start first, and without them it waits. From JSMusicDB 5.16 on.
 - `entry`: the module JSMusicDB imports.
 - `icon` is optional: an `.svg` in the folder, shown next to the plugin's
   name.

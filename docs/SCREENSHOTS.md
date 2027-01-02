@@ -43,7 +43,8 @@ export default {
 
 It can also put things in the plugin's storage first, answer the plugin's
 `fetch()` calls instead of the network, and click through the app before a
-shot; [scripts/screenshots.mjs](../scripts/screenshots.mjs) describes it all,
+shot, such as with `openLink('lastfm')`, which opens the form that links an
+account; [scripts/screenshots.mjs](../scripts/screenshots.mjs) describes it all,
 and [lyrics](../plugins/lyrics/screenshots.mjs),
 [manual-scrobbling](../plugins/manual-scrobbling/screenshots.mjs) and
 [starter](../plugins/starter/screenshots.mjs) use it. The file is for this

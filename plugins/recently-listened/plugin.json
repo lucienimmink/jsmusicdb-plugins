@@ -1,0 +1,26 @@
+{
+  "id": "recently-listened",
+  "name": "Recently listened",
+  "version": "1.0.0",
+  "description": "The last tracks you listened to, on the home page, with what plays now on top. From the service you choose.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/recently-listened",
+  "jsmusicdb": "^5.16",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": ["accounts:read", "playback:read"],
+  "contributes": {
+    "homePanels": [{ "id": "recent", "title": "Recently listened" }],
+    "settings": [
+      {
+        "key": "count",
+        "type": "number",
+        "title": "Number of tracks",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 4
+      }
+    ]
+  }
+}
