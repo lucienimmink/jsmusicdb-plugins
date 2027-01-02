@@ -4,6 +4,8 @@ What changed for those who use [the player](https://github.com/lucienimmink/jsmu
 
 ## [Unreleased]
 
+## [0.12.1] - 2027-01-02
+
 ### Changed
 
 - **On Windows, `autostart off` also stops the player**, as it does on Linux and macOS.
@@ -139,7 +141,8 @@ The first version, for Windows, macOS and Linux, also on ARM such as a Raspberry
 - **More than one DAC**, each with a name of its own: `add` and `remove`.
 - **Starts with the computer**: `autostart`.
 
-[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.0...main
+[Unreleased]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.1...main
+[0.12.1]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.12.0...player@0.12.1
 [0.12.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.11.0...player@0.12.0
 [0.11.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.10.0...player@0.11.0
 [0.10.0]: https://github.com/lucienimmink/jsmusicdb-plugins/compare/player@0.9.0...player@0.10.0

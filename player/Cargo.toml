@@ -1,6 +1,6 @@
 [package]
 name = "jsmusicdb-player"
-version = "0.12.0"
+version = "0.12.1"
 edition = "2024"
 rust-version = "1.90"
 description = "Plays JSMusicDB on a DAC: gapless, at the file's own sample rate"
