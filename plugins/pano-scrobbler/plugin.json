@@ -1,12 +1,13 @@
 {
   "id": "pano-scrobbler",
   "name": "Pano Scrobbler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Leaves scrobbling to Pano Scrobbler on the devices where it runs, so nothing is scrobbled twice.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/pano-scrobbler",
   "jsmusicdb": "^5.16",
   "entry": "index.js",
+  "icon": "icon.svg",
   "permissions": ["scrobble:provide", "accounts:read"],
   "contributes": {
     "settings": [

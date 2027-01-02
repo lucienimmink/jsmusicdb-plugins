@@ -1,11 +1,12 @@
 {
   "id": "pleroma",
   "name": "Pleroma",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Scrobbles what you play to your profile on a Pleroma server.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/pleroma",
   "jsmusicdb": "^5.16",
   "entry": "index.js",
+  "icon": "icon.svg",
   "permissions": ["scrobble:provide", "network:any"]
 }

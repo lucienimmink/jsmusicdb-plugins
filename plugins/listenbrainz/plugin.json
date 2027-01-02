@@ -1,11 +1,12 @@
 {
   "id": "listenbrainz",
   "name": "ListenBrainz",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Scrobbles what you play to ListenBrainz, with your hearts and your last listens.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/listenbrainz",
   "jsmusicdb": "^5.16",
   "entry": "index.js",
+  "icon": "icon.svg",
   "permissions": ["scrobble:provide", "network:listenbrainz"]
 }

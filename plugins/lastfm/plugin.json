@@ -1,11 +1,12 @@
 {
   "id": "lastfm",
   "name": "Last.fm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Scrobbles what you play to Last.fm, with your hearts and your last listens.",
   "author": "Lucien Immink",
   "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/lastfm",
   "jsmusicdb": "^5.16",
   "entry": "index.js",
+  "icon": "icon.svg",
   "permissions": ["scrobble:provide", "lastfm:sign"]
 }
