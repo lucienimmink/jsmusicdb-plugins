@@ -1,0 +1,153 @@
+/*
+ * Material Design, as in Android 5 to 11: paper with shadows on grey, an app bar
+ * in the colour of the album art, square corners, capitals on buttons and tabs,
+ * and a round button that floats.
+ */
+:root {
+  --seed: var(--dynamic-accent, #3f51b5);
+  --bar: oklch(from var(--seed) clamp(0.34, l, 0.405) min(c, 0.17) h);
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.48) min(c, 0.2) h),
+    oklch(from var(--seed) max(l, 0.8) min(c, 0.12) h)
+  );
+  --background: light-dark(#fafafa, #303030);
+  --background2: light-dark(#f0f0f0, #383838);
+  --background3: light-dark(#ffffff, #424242);
+  --headerbar-bg: var(--bar);
+  --headerbar-color: #ffffff;
+  --headerbar-focus-ring: #ffffff;
+  --headerbar-accent: #ffffff;
+  --headerbar-shade: transparent;
+  --headerbar-soft-shade: rgb(0 0 0 / 40%);
+  --headerbar-height: 56px;
+  --sidebar-bg: light-dark(#ffffff, #383838);
+  --secondary-sidebar-bg: var(--background);
+  --text-color: light-dark(rgb(0 0 0 / 87%), #ffffff);
+  --border-colour: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
+  --dim-opacity: 0.7;
+
+  --hover-bg: color-mix(in srgb, currentColor 6%, transparent);
+  --active-bg: color-mix(in srgb, currentColor 13%, transparent);
+  --button-bg: light-dark(#e0e0e0, #4d4d4d);
+  --button-hover-bg: light-dark(#d9d9d9, #545454);
+  --button-active-bg: light-dark(#cccccc, #5a5a5a);
+  --button-shadow:
+    0 2px 2px rgb(0 0 0 / 14%), 0 3px 1px -2px rgb(0 0 0 / 20%),
+    0 1px 5px rgb(0 0 0 / 12%);
+  --button-active-shadow:
+    0 8px 10px 1px rgb(0 0 0 / 14%), 0 3px 14px 2px rgb(0 0 0 / 12%);
+  --button-case: uppercase;
+  --tab-case: uppercase;
+  --button-destructive-bg: var(--button-bg);
+  --button-destructive-hover-bg: var(--button-hover-bg);
+  --button-destructive-active-bg: var(--button-active-bg);
+  --button-destructive-color: light-dark(#a30000, #ffc4bd);
+
+  --frosted-glass: 0;
+  --soft-backdrop: 0;
+  --album-header-art: 0;
+  --card-shadow: 0 1px 3px rgb(0 0 0 / 22%), 0 1px 2px rgb(0 0 0 / 24%);
+  --dialog-shadow:
+    0 24px 38px 3px rgb(0 0 0 / 14%), 0 9px 46px 8px rgb(0 0 0 / 12%),
+    0 11px 15px -7px rgb(0 0 0 / 20%);
+
+  --radius-small: 2px;
+  --radius-medium: 2px;
+  --radius-large: 2px;
+  --radius-button: 2px;
+  --radius-dialog: 2px;
+  --radius-popover: 2px;
+  --radius-toast: 2px;
+  --field-radius: 0px;
+  --search-radius: 2px;
+  --track-radius: 0px;
+  --title-weight: 400;
+  --strong-weight: 500;
+  --window-title-size: 1.25rem;
+  --window-title-weight: 500;
+  --heading-weight: 500;
+
+  /* a line under the chosen tab, over the whole width */
+  --navigation: top;
+  --tab-selected-bg: transparent;
+  --tab-selected-color: currentColor;
+  --tab-selected-line: currentColor;
+  --tab-selected-line-size: 100% 2px;
+  --selected-bg: light-dark(#e0e0e0, #545454);
+  --selected-hover-bg: light-dark(#e0e0e0, #545454);
+  --selected-color: var(--text-color);
+  --dialog-header-bg: var(--bar);
+  --dialog-header-color: #ffffff;
+  --dialog-header-focus-ring: #ffffff;
+  --dialog-close-bg: transparent;
+  --dialog-close-hover-bg: rgb(255 255 255 / 12%);
+  --dialog-close-active-bg: rgb(255 255 255 / 22%);
+  --dialog-close-color: #ffffff;
+
+  /* a thumb that is larger than its track */
+  --switch-width: 36px;
+  --switch-height: 14px;
+  --switch-thumb-size: 20px;
+  --switch-thumb-off-scale: 1;
+  --switch-track: light-dark(#767676, #8f8f8f);
+  --switch-border: transparent;
+  --switch-thumb: light-dark(#fafafa, #1f1f1f);
+  --switch-thumb-on: light-dark(#ffffff, #1f1f1f);
+  --switch-track-on: var(--primary);
+  --switch-thumb-shadow: 0 1px 3px rgb(0 0 0 / 50%), 0 0 0 1px rgb(0 0 0 / 15%);
+
+  --toast-bg: #323232;
+  --toast-color: #ffffff;
+  --tooltip-bg: #616161;
+  --tooltip-color: #ffffff;
+
+  /* the floating action button */
+  --play-button-radius: 50%;
+  --play-button-shadow:
+    0 3px 5px -1px rgb(0 0 0 / 20%), 0 6px 10px rgb(0 0 0 / 14%),
+    0 1px 18px rgb(0 0 0 / 12%);
+
+  --progress-split: 0;
+  --progress-gap: 0px;
+  --progress-stop: 0px;
+  --progress-radius: 0px;
+  --ring-gap: 0;
+  --slider-track: 2px;
+  --slider-thumb-width: 12px;
+  --slider-thumb-height: 12px;
+  --slider-thumb: var(--primary);
+  --slider-thumb-active: var(--primary);
+  --slider-gap: 0px;
+  --slider-inset: 2px;
+  --seek-track: 2px;
+  --seek-thumb-width: 12px;
+  --seek-thumb-height: 12px;
+
+  --form: plain;
+  --form-narrow: plain;
+  --field-bg: transparent;
+  --field-border: transparent;
+  --field-shadow: inset 0 -1px
+    light-dark(rgb(0 0 0 / 42%), rgb(255 255 255 / 70%));
+  --check-border: light-dark(rgb(0 0 0 / 54%), rgb(255 255 255 / 70%));
+  --toggle-group-gap: 0px;
+  --toggle-group-shadow: inset 0 0 0 1px var(--border-colour);
+  --toggle-bg: transparent;
+  --toggle-inner-radius: 0px;
+  --toggle-selected-bg: light-dark(#d5d5d5, #5c5c5c);
+  --toggle-selected-color: var(--text-color);
+  --toggle-selected-radius: 0px;
+
+  --motion-fast: 0.2s;
+  --motion: 0.3s;
+  --motion-dialog: 0.25s;
+  --popover-motion: 0.2s;
+  --state-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --open-easing: cubic-bezier(0, 0, 0.2, 1);
+  --edge-easing: cubic-bezier(0, 0, 0.2, 1);
+  --slide-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --row-scale: 1;
+
+  --font: Roboto, system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
+}

@@ -1,0 +1,28 @@
+{
+  "id": "android",
+  "name": "Android",
+  "version": "1.0.0",
+  "description": "A skin after Android, in four styles: Material 3 Expressive, Material You, Material Design and Holo. They take the colour of the album art. Choose it and its style in Preferences › Appearance.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/android",
+  "jsmusicdb": "^6.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "contributes": {
+    "settings": [
+      {
+        "type": "choice",
+        "key": "style",
+        "title": "Style",
+        "subtitle": "The version of Android whose look the skin has",
+        "options": [
+          "Material 3 Expressive (Android 16)",
+          "Material You (Android 12)",
+          "Material Design (Android 5)",
+          "Holo (Android 4)"
+        ],
+        "default": "Material 3 Expressive (Android 16)"
+      }
+    ]
+  }
+}

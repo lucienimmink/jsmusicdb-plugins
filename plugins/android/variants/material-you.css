@@ -1,0 +1,65 @@
+/*
+ * Material You, the design of Android 12 to 15: the same colours as Expressive,
+ * with calmer type, solid surfaces, a round handle on a thin slider and motion
+ * that does not bounce.
+ */
+:root {
+  --headerbar-bg: var(--background);
+  --frosted-glass: 0;
+  --soft-backdrop: 0;
+  --album-header-art: 0;
+
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 12px;
+  --radius-button: 999px;
+  --title-weight: 400;
+  --strong-weight: 500;
+  --window-title-weight: 400;
+  --heading-weight: 500;
+  --track-radius: 0px;
+
+  --motion-fast: 0.2s;
+  --motion: 0.3s;
+  --motion-dialog: 0.3s;
+  --popover-motion: 0.2s;
+  --state-easing: cubic-bezier(0.2, 0, 0, 1);
+  --open-easing: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --edge-easing: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --slide-easing: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --row-scale: 1;
+
+  --play-button-radius: 16px;
+  --progress-split: 0;
+  --progress-gap: 0px;
+  --progress-stop: 0px;
+  --progress-radius: 0px;
+  --ring-gap: 0;
+
+  --slider-track: 4px;
+  --slider-thumb-width: 20px;
+  --slider-thumb-height: 20px;
+  --slider-thumb: var(--primary);
+  --slider-thumb-active: var(--primary);
+  --slider-thumb-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  --slider-gap: 0px;
+  --slider-inset: 2px;
+  --seek-track: 4px;
+  --seek-thumb-width: 12px;
+  --seek-thumb-height: 12px;
+
+  /* plain lists, and segmented buttons with an outline */
+  --form: plain;
+  --form-narrow: plain;
+  --toggle-group-gap: 0px;
+  --toggle-group-shadow: inset 0 0 0 1px var(--switch-border);
+  --toggle-bg: transparent;
+  --toggle-separator: var(--switch-border);
+  --toggle-inner-radius: 0px;
+  --toggle-selected-bg: var(--tab-selected-bg);
+  --toggle-selected-color: var(--tab-selected-color);
+  --toggle-selected-radius: 0px;
+  --toggle-radius: 999px;
+
+  --font: 'Google Sans', 'Google Sans Text', Roboto, system-ui, sans-serif;
+}

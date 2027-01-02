@@ -46,7 +46,7 @@ With `replaces` such a skin takes the place of older ones, for who had chosen th
 With `--seek: slider` the seek bar is a slider of the system, with the
 `--slider-*` values of the skin. From JSMusicDB 5.15 on that is so on the player
 bar as well as on Now playing, and `--seek-buffered` is the colour of what has
-loaded: give it one when the track is dark, as [fluent](../plugins/fluent/)
+loaded: give it one when the track is dark, as [windows](../plugins/windows/)
 does. It shows for music that plays in the browser, and with DAC player 0.7 on
 a DAC player.
 
@@ -81,8 +81,8 @@ to it. Set `--menu-icons: none` for a system whose menus have none, as
 
 On wide screens the player bar has a menu too, with what plugins add, such as
 _Lyrics_. Set `--player-plugins: buttons` for a system whose apps have buttons
-there instead, as [aqua](../plugins/aqua/), [breeze](../plugins/linux/styles/breeze/),
-[fluent](../plugins/fluent/), [greybird](../plugins/linux/styles/greybird/),
+there instead, as [macos](../plugins/macos/), [breeze](../plugins/linux/styles/breeze/),
+[windows](../plugins/windows/), [greybird](../plugins/linux/styles/greybird/),
 [menta](../plugins/linux/styles/menta/) and [mint-y](../plugins/linux/styles/mint-y/) do. Leave it out for
 the menu.
 

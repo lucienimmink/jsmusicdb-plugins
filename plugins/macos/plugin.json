@@ -1,0 +1,28 @@
+{
+  "id": "macos",
+  "name": "macOS",
+  "version": "1.0.0",
+  "description": "A skin after macOS, in four styles: today's, Yosemite, Snow Leopard, and Cheetah with the first Aqua. Choose it and its style in Preferences › Appearance.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/macos",
+  "jsmusicdb": "^6.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "contributes": {
+    "settings": [
+      {
+        "type": "choice",
+        "key": "style",
+        "title": "Style",
+        "subtitle": "The version of macOS whose look the skin has",
+        "options": [
+          "macOS 11 and later",
+          "Yosemite (10.10)",
+          "Snow Leopard (10.6)",
+          "Cheetah (10.0)"
+        ],
+        "default": "macOS 11 and later"
+      }
+    ]
+  }
+}

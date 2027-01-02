@@ -20,8 +20,8 @@ export default {
     { name: 'volume', route: '/playing', settle: 1500 },
     // the slider and the seek bar as each system has them, for the website
     ...[
-      ['material-you', 'material-you'],
-      ['fluent', 'fluent'],
+      ['android', 'android'],
+      ['windows', 'windows'],
       ['breeze', 'linux', { linux: { style: 'Breeze (KDE Plasma)' } }],
       ['adwaita', 'linux', { linux: { style: 'Adwaita (GNOME)' } }],
     ].map(([name, skin, pluginSettings]) => ({

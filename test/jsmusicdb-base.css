@@ -176,6 +176,28 @@
   --button-active-bg: color-mix(in srgb, currentColor 30%, transparent);
   /* a line around buttons, fields and lists of choices */
   --button-border: transparent;
+  /* for buttons that are not flat: over their colour, and around them */
+  --button-image: none;
+  --button-shadow: none;
+  --button-active-image: var(--button-image);
+  --button-active-shadow: var(--button-shadow);
+  --button-case: none;
+  /* the button that does it, such as Play album */
+  --button-primary-bg: var(--primary);
+  --button-primary-hover-bg: color-mix(
+    in srgb,
+    var(--button-primary-bg),
+    var(--button-primary-color) 10%
+  );
+  --button-primary-active-bg: color-mix(
+    in srgb,
+    var(--button-primary-bg),
+    black 20%
+  );
+  --button-primary-color: var(--letter-color);
+  --button-primary-border: transparent;
+  --button-primary-image: var(--button-image);
+  --button-primary-shadow: var(--button-shadow);
   /* unlink, clear, delete: neutral with red text, as in libadwaita. A skin can
      have them filled, or with no colour at all, as its system does. */
   --button-destructive-bg: var(--button-bg);
@@ -195,6 +217,7 @@
   /* text fields */
   --field-bg: var(--button-bg);
   --field-shadow: none;
+  --field-border: var(--button-border);
   --field-radius: var(--radius-small);
   --field-padding: 0.375rem 0.75rem;
   /* with the focus: a ring, or the accent as a line along its bottom */
@@ -227,6 +250,12 @@
   --check-border: color-mix(in srgb, var(--text-color) 40%, transparent);
   --check-border-width: 2px;
   --check-bg: transparent;
+  --check-image: none;
+  --check-shadow: none;
+  /* while it is on */
+  --check-on-bg: var(--primary);
+  --check-on-border: var(--primary);
+  --check-mark: var(--letter-color);
 
   /* a choice from a list, in a row: its field, and its menu, that of the
      browser (native) or in the look of the skin (menu). By touch it is always
@@ -262,6 +291,7 @@
   --selected-dim-opacity: var(--dim-opacity);
   --selected-weight: var(--strong-weight);
   --selected-line: transparent;
+  --selected-image: none;
   /* and while its list has the focus */
   --selected-focus-bg: var(--selected-bg);
   --selected-focus-hover-bg: var(--selected-hover-bg);
@@ -271,6 +301,7 @@
   --menu-hover-bg: var(--hover-bg);
   --menu-active-bg: var(--active-bg);
   --menu-hover-color: currentColor;
+  --menu-hover-image: none;
   /* the icons before the items of a menu: flex or none */
   --menu-icons: flex;
   /* A row of buttons to choose one of: a trough, with the chosen one raised in
@@ -288,6 +319,7 @@
   --toggle-hover-bg: var(--hover-bg);
   --toggle-active-bg: var(--active-bg);
   --toggle-shadow: none;
+  --toggle-image: none;
   /* the corners at the ends of the row, and those next to another button */
   --toggle-radius: calc(
     var(--toggle-group-radius) - var(--toggle-group-padding)
@@ -300,6 +332,7 @@
     0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%);
   --toggle-selected-radius: var(--toggle-inner-radius);
   --toggle-selected-line: transparent;
+  --toggle-selected-image: none;
 
   /* how high a row is: of a card, and of a list to choose from */
   --row-height: 3.5rem;
@@ -316,12 +349,19 @@
   --switch-border: transparent;
   --switch-thumb: #fff;
   --switch-thumb-on: var(--switch-thumb);
+  --switch-track-on: var(--primary);
+  --switch-image: none;
+  --switch-thumb-shadow: 0 2px 4px rgb(0 0 0 / 20%);
 
   /* the chosen tab, in the header bar and in a dialog */
   --tab-selected-bg: var(--active-bg);
   --tab-selected-color: currentColor;
   /* a short line under it, for a skin */
   --tab-selected-line: transparent;
+  --tab-selected-line-size: 16px 3px;
+  --tab-selected-image: none;
+  --tab-selected-shadow: none;
+  --tab-case: none;
 
   --scrollbar-thumb: var(--progress);
   --scrollbar-track: var(--background);
@@ -335,6 +375,14 @@
 
   /* text and icons in the header bar */
   --headerbar-color: var(--text-color);
+  /* over its colour: a gradient, for a bar that is not flat */
+  --headerbar-image: none;
+  --headerbar-focus-ring: var(--focus-ring);
+  /* the accent there: the ring of a scan, and the dot of an update */
+  --headerbar-accent: var(--primary);
+  --headerbar-text-shadow: none;
+  /* the same over the page and dialogs, such as stripes */
+  --window-image: none;
   /* and the bar while another window is in use, in the installed app */
   --headerbar-inactive-bg: var(--headerbar-bg);
   --headerbar-inactive-opacity: 0.6;
@@ -409,6 +457,18 @@
   /* the close button of a dialog: at its end, at its start, or there only
      where a dialog fills a phone (start-full) */
   --dialog-close: end;
+  /* the bar at the top of a dialog, as the title bar of a window */
+  --dialog-header-bg: transparent;
+  --dialog-header-image: none;
+  --dialog-header-color: currentColor;
+  --dialog-header-focus-ring: var(--focus-ring);
+  --dialog-close-bg: var(--button-bg);
+  --dialog-close-hover-bg: var(--button-hover-bg);
+  --dialog-close-active-bg: var(--button-active-bg);
+  --dialog-close-color: currentColor;
+  --dialog-close-radius: var(--radius-icon-button);
+  --dialog-close-image: none;
+  --dialog-close-shadow: none;
   /* Preferences on a wide window: tabs in its header bar, or below its title
      (tabs-start, tabs-stacked), a sidebar, a drawer, or a page */
   --preferences: tabs;
@@ -456,6 +516,7 @@
   );
   --play-button-color: var(--letter-color);
   --play-button-shadow: none;
+  --play-button-image: none;
   /* where the track is, on Now playing and the player bar: a line, or a slider
      with its handle */
   --seek: line;
@@ -619,6 +680,8 @@
   --dialog-tab-line: var(--tab-selected-line);
   --dialog-tab-line-size: 16px 3px;
   --dialog-tab-line-position: bottom;
+  --dialog-tab-image: none;
+  --dialog-tab-shadow: none;
   --slide-easing: cubic-bezier(0.2, 0, 0, 1);
   /* from the player to Now playing, and back (view-transitions.css): what
      moves to its new place. These are names, to leave as they are, or none:
@@ -681,6 +744,8 @@
   --panel-info-filter: blur(calc(15px * var(--frosted-glass)))
     saturate(calc(1 + var(--frosted-glass)));
   --panel-info-opacity: 0.6;
+  /* over the player bar, such as a gradient */
+  --player-image: none;
   --panel-info-background: linear-gradient(
     to top,
     light-dark(
@@ -782,7 +847,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--background);
+  background: var(--window-image) var(--background);
   color: var(--text-color);
   font-family:
     var(--font), 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';

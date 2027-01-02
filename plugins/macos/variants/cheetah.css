@@ -1,0 +1,195 @@
+/*
+ * The first Aqua, Mac OS X 10.0 to 10.2: pinstripes, buttons as drops of blue
+ * and clear gel, and scroll bars like water. It had no dark mode: those colours
+ * are made to go with it.
+ */
+:root {
+  --primary: var(
+    --dynamic-primary,
+    var(--system-primary, light-dark(#0b57b7, #84bcff))
+  );
+  --stripes: repeating-linear-gradient(
+    light-dark(rgb(0 0 0 / 3.5%), rgb(255 255 255 / 3.5%)) 0 2px,
+    transparent 2px 4px
+  );
+  /* light from above, and the glow at the bottom of a drop */
+  --gel:
+    radial-gradient(
+      ellipse 92% 70% at 50% 4%,
+      rgb(255 255 255 / 75%),
+      rgb(255 255 255 / 18%) 62%,
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 75% 60% at 50% 108%,
+      rgb(255 255 255 / 65%),
+      transparent
+    );
+  --window-image: var(--stripes);
+  --background: light-dark(#f2f2f2, #26282c);
+  --background2: light-dark(#e9ecf0, #2f3238);
+  --background3: light-dark(#ffffff, #1f2125);
+  --headerbar-bg: light-dark(#e9e9e9, #32353b);
+  --headerbar-image:
+    linear-gradient(
+      light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 14%)),
+      transparent 60%
+    ),
+    var(--stripes);
+  --headerbar-shade: light-dark(#9b9b9b, #0c0d0f);
+  --headerbar-inactive-bg: light-dark(#f4f4f4, #2a2c31);
+  --sidebar-bg: light-dark(#eef1f5, #282b31);
+  --secondary-sidebar-bg: light-dark(#f4f6f8, #25272c);
+  --text-color: light-dark(#000000, #f3f5f8);
+  --border-colour: light-dark(#c9ccd1, #43474f);
+  --dim-opacity: 0.7;
+
+  /* clear gel, and blue for the button that does it */
+  --button-bg: light-dark(#dfe3e8, #555b66);
+  --button-hover-bg: light-dark(#e6eaef, #5b626e);
+  --button-active-bg: light-dark(#a5cdf8, #2f5c92);
+  --button-border: light-dark(#7c828b, #0e1013);
+  --button-image: linear-gradient(
+    light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 26%)),
+    light-dark(rgb(255 255 255 / 30%), rgb(255 255 255 / 6%)) 46%,
+    transparent 50%,
+    light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 14%))
+  );
+  --button-primary-image: linear-gradient(
+    rgb(255 255 255 / 14%),
+    rgb(255 255 255 / 5%) 48%,
+    rgb(0 0 0 / 10%) 50%,
+    transparent
+  );
+  --button-shadow: 0 2px 3px rgb(0 0 0 / 28%), inset 0 1px 2px rgb(0 0 0 / 15%);
+  --button-active-shadow: inset 0 1px 3px rgb(0 0 0 / 40%);
+
+  --frosted-glass: 0;
+  --soft-backdrop: 0;
+  --album-header-art: 0;
+  --card-shadow: 0 0 0 1px var(--border-colour);
+  --dialog-shadow: 0 0 0 1px rgb(0 0 0 / 30%), 0 14px 36px 4px rgb(0 0 0 / 45%);
+
+  --radius-small: 4px;
+  --radius-medium: 6px;
+  --radius-large: 8px;
+  --radius-button: 999px;
+  --radius-dialog: 8px 8px 0 0;
+  --radius-popover: 0px;
+  --radius-toast: 10px;
+  --title-weight: 700;
+  --strong-weight: 700;
+  --control-weight: 400;
+
+  --selected-bg: light-dark(#2a66b8, #335f9c);
+  --selected-hover-bg: light-dark(#2a66b8, #335f9c);
+  --selected-color: #ffffff;
+  --selected-dim-opacity: 0.92;
+  --selected-focus-bg: light-dark(#2a66b8, #335f9c);
+  --selected-focus-hover-bg: light-dark(#2a66b8, #335f9c);
+  --selected-focus-color: #ffffff;
+  --menu-hover-bg: light-dark(#2a66b8, #335f9c);
+  --menu-active-bg: light-dark(#2a66b8, #335f9c);
+  --menu-hover-color: #ffffff;
+  --menu-hover-image: var(--stripes);
+  --tab-selected-bg: light-dark(#6fb0f5, #2f5c92);
+  --tab-selected-color: light-dark(#000000, #ffffff);
+  --tab-selected-image: linear-gradient(
+    rgb(255 255 255 / 60%),
+    rgb(255 255 255 / 14%) 46%,
+    transparent 50%,
+    rgb(255 255 255 / 40%)
+  );
+  --tab-selected-shadow:
+    inset 0 0 0 1px light-dark(#2e5f97, #0d1a2b), 0 1px 2px rgb(0 0 0 / 30%);
+  --toggle-group-bg: light-dark(#eceff3, #454a53);
+  --toggle-group-shadow:
+    inset 0 0 0 1px var(--button-border), 0 2px 3px rgb(0 0 0 / 20%);
+  --toggle-group-padding: 0px;
+  --toggle-group-gap: 0px;
+  --toggle-image: var(--button-image);
+  --toggle-selected-bg: light-dark(#6fb0f5, #2f5c92);
+  --toggle-selected-image: var(--tab-selected-image);
+  --toggle-selected-shadow: inset 0 0 0 1px light-dark(#2e5f97, #0d1a2b);
+
+  --toggle: check;
+  --toggle-narrow: check;
+  --check-size: 16px;
+  --check-radius: 4px;
+  --check-bg: light-dark(#f1f3f6, #555b66);
+  --check-border: light-dark(#737982, #a0a7b3);
+  --check-image: var(--button-image);
+  --check-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  --check-on-bg: light-dark(#6fb0f5, #2f5c92);
+  --check-on-border: light-dark(#2e5f97, #9cc4f2);
+  --check-mark: light-dark(#000000, #ffffff);
+  --field-border: light-dark(#8d929a, #5b616c);
+  --field-shadow: inset 0 1px 2px rgb(0 0 0 / 25%);
+  --field-radius: 0px;
+  --select-bg: var(--button-bg);
+  --select-shadow: inset 0 0 0 1px var(--button-border);
+
+  /* water in a tube */
+  --progress-height: 14px;
+  --progress-track: 14px;
+  --progress-track-color: light-dark(#e3e6ea, #3a3e46);
+  --progress-track-shadow:
+    inset 0 0 0 1px light-dark(#8d929a, #0e1013),
+    inset 0 2px 3px rgb(0 0 0 / 25%);
+  --progress-fill:
+    linear-gradient(
+      rgb(255 255 255 / 75%),
+      rgb(255 255 255 / 15%) 46%,
+      transparent 50%,
+      rgb(255 255 255 / 50%)
+    ),
+    repeating-linear-gradient(115deg, #2f86ea 0 10px, #5ba6f5 10px 20px);
+  --slider-track: 6px;
+  --slider-track-color: light-dark(#c3c8cf, #565c67);
+  --slider-thumb-width: 18px;
+  --slider-thumb-height: 18px;
+  --slider-thumb: var(--gel), #4f9df2;
+  --slider-thumb-active: var(--gel), #1f74d6;
+  --slider-thumb-shadow: 0 0 0 1px #2e5f97, 0 2px 3px rgb(0 0 0 / 40%);
+  --scrollbar-thumb: light-dark(#4f9df2, #5f9fe6);
+  --scrollbar-track: light-dark(#e6e9ed, #2c2f35);
+
+  /* the large drop of QuickTime and the first iTunes */
+  --play-button-radius: 50%;
+  --play-button-bg: light-dark(#63a8f3, #2b62a4);
+  --play-button-hover-bg: light-dark(#74b3f6, #326db4);
+  --play-button-active-bg: light-dark(#3f8de2, #1f4b80);
+  --play-button-color: light-dark(#04203f, #ffffff);
+  --play-button-image: var(--gel);
+  --play-button-shadow:
+    0 0 0 1px light-dark(#2e5f97, #0d1a2b), 0 3px 5px rgb(0 0 0 / 40%);
+  --player-image:
+    linear-gradient(
+      light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 8%)),
+      transparent 50%
+    ),
+    var(--stripes);
+
+  --tooltip-bg: light-dark(#ffffc7, #45452f);
+  --tooltip-color: light-dark(#000000, #ffffe6);
+  --tooltip-radius: 0px;
+  --dialog-close-bg: #e0443a;
+  --dialog-close-hover-bg: #ea554b;
+  --dialog-close-active-bg: #b52f26;
+  --dialog-close-color: #2a0300;
+  --dialog-close-image: var(--gel);
+  --dialog-close-shadow:
+    inset 0 0 0 1px rgb(80 5 0 / 60%), 0 1px 2px rgb(0 0 0 / 35%);
+  --alert-min-width: 420px;
+  --alert-max-width: 420px;
+  --alert-align: start;
+  --motion-colour: 0s;
+
+  --error-color: light-dark(#b00012, #ffaaa4);
+  --button-destructive-color: light-dark(#a80010, #ffd3cf);
+
+  --font:
+    'Lucida Grande', 'Lucida Sans Unicode', 'Lucida Sans', 'DejaVu Sans',
+    system-ui, sans-serif;
+  --font-mono: Monaco, Menlo, 'DejaVu Sans Mono', monospace;
+}

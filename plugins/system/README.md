@@ -16,13 +16,13 @@ own: it chooses one of the other skins.
   </tr>
 </table>
 
-| System             | Skin                                       |
-| ------------------ | ------------------------------------------ |
-| Windows            | [Fluent](../fluent/)                       |
-| macOS, iOS, iPadOS | [Aqua](../aqua/)                           |
-| Android, ChromeOS  | [Material 3 Expressive](../material-you/)  |
-| Linux              | [Linux](../linux/), in the style you chose |
-| Anything else      | _Default_, the app's own look              |
+| System             | Skin                          |
+| ------------------ | ----------------------------- |
+| Windows            | [Windows](../windows/)        |
+| macOS, iOS, iPadOS | [macOS](../macos/)            |
+| Android, ChromeOS  | [Android](../android/)        |
+| Linux              | [Linux](../linux/)            |
+| Anything else      | _Default_, the app's own look |
 
 Install the skins for the systems you use as well, and turn them on. When the
 one for your system is missing, JSMusicDB says so in a toast and has its own
@@ -31,5 +31,6 @@ look, until the skin is there.
 Turn the plugin on, then choose _System_ in Preferences › Appearance. It needs
 JSMusicDB 6.0 or later.
 
-On Linux, choose the look of your desktop under _Style_, right below the choice of
-the skin: a browser does not say which desktop you have.
+Each of these has more than one style: choose it under _Style_, right below the
+choice of the skin. So a browser on Windows can look like Windows 98. On Linux,
+choose the look of your desktop there: a browser does not say which one you have.

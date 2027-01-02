@@ -1,0 +1,226 @@
+/*
+ * Windows 98: grey, square, and everything raised or sunk by two lines of light
+ * and shade. A title bar from navy to blue, navy for what is chosen, and
+ * nothing moves. The dark colours are those of its scheme Rainy Day, darker.
+ */
+:root {
+  --seed: var(--dynamic-accent, light-dark(#000080, #a9c1ff));
+  --primary: light-dark(
+    oklch(from var(--seed) min(l, 0.38) c h),
+    oklch(from var(--seed) max(l, 0.8) min(c, 0.12) h)
+  );
+  /* the lines of light and shade */
+  --bevel-light: light-dark(#ffffff, #75797f);
+  --bevel-face: light-dark(#dfdfdf, #565a60);
+  --bevel-shade: light-dark(#808080, #24262a);
+  --bevel-dark: light-dark(#000000, #000000);
+  --raised:
+    inset -1px -1px var(--bevel-dark), inset 1px 1px var(--bevel-light),
+    inset -2px -2px var(--bevel-shade), inset 2px 2px var(--bevel-face);
+  --sunk:
+    inset -1px -1px var(--bevel-light), inset 1px 1px var(--bevel-shade),
+    inset -2px -2px var(--bevel-face), inset 2px 2px var(--bevel-dark);
+
+  --background: light-dark(#c6c6c6, #3c3f44);
+  --background2: light-dark(#c6c6c6, #3c3f44);
+  --background3: light-dark(#ffffff, #2a2c30);
+  --headerbar-bg: light-dark(#06187f, #1b2a55);
+  --headerbar-image: linear-gradient(
+    90deg,
+    transparent,
+    light-dark(rgb(16 132 208 / 55%), rgb(70 120 190 / 50%))
+  );
+  --headerbar-color: #ffffff;
+  --headerbar-focus-ring: #ffffff;
+  --headerbar-accent: #ffffff;
+  --headerbar-shade: var(--bevel-shade);
+  --headerbar-inactive-bg: light-dark(#6a6a6a, #4a4d52);
+  --headerbar-inactive-opacity: 0.9;
+  --headerbar-height: 42px;
+  --sidebar-bg: var(--background);
+  --secondary-sidebar-bg: var(--background);
+  --sidebar-shade: var(--bevel-shade);
+  --text-color: light-dark(#000000, #f4f4f4);
+  --border-colour: light-dark(#808080, #24262a);
+  --dim-opacity: 0.84;
+
+  --hover-bg: color-mix(in srgb, currentColor 7%, transparent);
+  --active-bg: color-mix(in srgb, currentColor 13%, transparent);
+  --button-bg: light-dark(#c6c6c6, #46494f);
+  --button-hover-bg: light-dark(#cecece, #4d5057);
+  --button-active-bg: light-dark(#bcbcbc, #3a3d42);
+  --button-border: transparent;
+  /* the one that does it has a black line around it */
+  --button-primary-bg: var(--button-bg);
+  --button-primary-color: var(--text-color);
+  --button-primary-border: var(--bevel-dark);
+  --button-shadow: var(--raised);
+  --button-active-shadow: var(--sunk);
+  --button-disabled-bg: var(--button-bg);
+  --button-disabled-border: transparent;
+  --button-disabled-color: light-dark(#808080, #8b8f96);
+  --focus-lines: 1;
+  --focus-width: 1px;
+  --focus-offset: -4px;
+
+  --frosted-glass: 0;
+  --soft-backdrop: 0;
+  --album-header-art: 0;
+  --card-shadow:
+    -1px -1px var(--bevel-shade), 1px 1px var(--bevel-light),
+    0 0 0 1px var(--bevel-dark);
+  --dialog-shadow:
+    0 0 0 2px var(--background), 0 0 0 3px var(--bevel-dark),
+    4px 4px 0 2px rgb(0 0 0 / 30%);
+  --popover-shadow: 0 0 0 1px var(--bevel-dark), 0 0 0 2px var(--background);
+  --popover-padding: 8px;
+
+  --radius-small: 0px;
+  --radius-medium: 0px;
+  --radius-large: 0px;
+  --radius-button: 0px;
+  --radius-dialog: 0px;
+  --radius-popover: 0px;
+  --radius-toast: 0px;
+  --radius-control: 0px;
+  --radius-icon-button: 0px;
+  --title-weight: 700;
+  --strong-weight: 700;
+  --window-title-weight: 700;
+
+  /* navy, with white text */
+  --selected-bg: light-dark(#000080, #31539e);
+  --selected-hover-bg: light-dark(#000080, #31539e);
+  --selected-color: #ffffff;
+  --selected-dim-opacity: 0.95;
+  --selected-line: transparent;
+  --menu-hover-bg: light-dark(#000080, #31539e);
+  --menu-active-bg: light-dark(#000080, #31539e);
+  --menu-hover-color: #ffffff;
+  --tab-selected-bg: light-dark(#c6c6c6, #46494f);
+  --tab-selected-color: light-dark(#000000, #f4f4f4);
+  --tab-selected-line: transparent;
+  --tab-selected-shadow: var(--raised);
+  --toggle-group-bg: transparent;
+  --toggle-group-shadow: none;
+  --toggle-group-radius: 0px;
+  --toggle-bg: var(--button-bg);
+  --toggle-hover-bg: var(--button-hover-bg);
+  --toggle-active-bg: var(--button-active-bg);
+  --toggle-shadow: var(--raised);
+  --toggle-selected-bg: light-dark(#dedede, #33363b);
+  --toggle-selected-shadow: var(--sunk);
+  --toggle-selected-line: transparent;
+  --toggle-group-gap: 0px;
+
+  --toggle: check;
+  --toggle-narrow: check;
+  --check-size: 15px;
+  --check-radius: 0px;
+  --check-border-width: 0px;
+  --check-bg: light-dark(#ffffff, #1f2124);
+  --check-shadow: var(--sunk);
+  --check-on-bg: light-dark(#ffffff, #1f2124);
+  --check-on-border: transparent;
+  --check-mark: light-dark(#000000, #ffffff);
+  --field-bg: light-dark(#ffffff, #1f2124);
+  --field-border: transparent;
+  --field-shadow: var(--sunk);
+  --field-focus: ring;
+  --field-radius: 0px;
+  --select-bg: light-dark(#ffffff, #1f2124);
+  --select-shadow: var(--sunk);
+  --select-checked-line: transparent;
+  --number-buttons: stacked;
+  --form: plain;
+  --form-narrow: plain;
+  --entry: beside;
+  --entry-narrow: beside;
+  --preferences: tabs-start;
+  --dialog-max-width: 600px;
+  --dialog-header-bg: light-dark(#06187f, #1b2a55);
+  --dialog-header-image: var(--headerbar-image);
+  --dialog-header-color: #ffffff;
+  --dialog-header-focus-ring: #ffffff;
+  --dialog-close-bg: light-dark(#c6c6c6, #46494f);
+  --dialog-close-hover-bg: light-dark(#cecece, #4d5057);
+  --dialog-close-active-bg: light-dark(#bcbcbc, #3a3d42);
+  --dialog-close-color: light-dark(#000000, #f4f4f4);
+  --dialog-close-shadow: var(--raised);
+  --dialog-tab-selected-bg: var(--background);
+  --dialog-tab-selected-color: var(--text-color);
+  --dialog-tab-line: transparent;
+  --dialog-tab-radius: 2px 2px 0 0;
+  --dialog-tab-shadow:
+    inset 1px 1px var(--bevel-light), inset -1px 0 var(--bevel-dark),
+    inset -2px 0 var(--bevel-shade);
+
+  /* navy blocks in a sunk bar */
+  --progress-height: 16px;
+  --progress-track: 16px;
+  --progress-radius: 0px;
+  --progress-track-color: light-dark(#ffffff, #1f2124);
+  --progress-track-shadow: var(--sunk);
+  --progress-fill: repeating-linear-gradient(
+    90deg,
+    var(--primary) 0 9px,
+    transparent 9px 11px
+  );
+
+  --slider-track: 4px;
+  --slider-track-color: light-dark(#808080, #1a1c1f);
+  --slider-thumb-width: 11px;
+  --slider-thumb-height: 22px;
+  --slider-thumb-radius: 0px;
+  --slider-thumb: light-dark(#c6c6c6, #5a5e65);
+  --slider-thumb-hover: light-dark(#c6c6c6, #5a5e65);
+  --slider-thumb-active: light-dark(#d8d8d8, #666a72);
+  --slider-thumb-shadow: var(--raised);
+
+  --player-button-radius: 0px;
+  --play-button-bg: var(--button-bg);
+  --play-button-hover-bg: var(--button-hover-bg);
+  --play-button-active-bg: var(--button-active-bg);
+  --play-button-shadow: var(--raised);
+  --player-image: linear-gradient(var(--bevel-light) 1px, transparent 1px);
+
+  --toast-bg: light-dark(#ffffe1, #3a3a2c);
+  --toast-color: light-dark(#000000, #ffffe1);
+  --tooltip-bg: light-dark(#ffffe1, #3a3a2c);
+  --tooltip-color: light-dark(#000000, #ffffe1);
+  --tooltip-radius: 0px;
+  --tooltip-shadow: 0 0 0 1px light-dark(#000000, #8a8a70);
+  --scrollbar-thumb: light-dark(#808080, #75797f);
+  --scrollbar-track: light-dark(#dfdfdf, #2a2c30);
+  --scrollbar-width: auto;
+
+  --heading-size: 1rem;
+  --heading-weight: 700;
+  --heading-height: 34px;
+  --heading-line: var(--bevel-shade);
+
+  /* nothing moves */
+  --motion-colour: 0s;
+  --motion-fast: 0s;
+  --motion: 0s;
+  --motion-dialog: 0s;
+  --popover-motion: 0s;
+  --popover-shift: 0px;
+  --row-shift: 0px;
+  --dialog-scale: 1;
+  --spinner-turn: 1.2s steps(8);
+  --spinner-arc: none;
+  --spinner-dash: 0 100;
+  --spinner-still-dash: 0 100;
+  --spinner-spokes: 1;
+  --spinner-fade: 1;
+
+  --font:
+    'Pixelated MS Sans Serif', 'MS Sans Serif', 'Microsoft Sans Serif', Arimo,
+    Arial, sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --text-line-height: 1.3;
+
+  --error-bg: #a00000;
+  --error-color: light-dark(#850000, #ffb3ad);
+}

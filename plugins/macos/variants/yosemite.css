@@ -1,0 +1,87 @@
+/*
+ * OS X Yosemite to macOS Catalina: flat, with a light grey toolbar that has a
+ * faint gradient, small corners, white buttons with a hairline and blue check
+ * boxes.
+ */
+:root {
+  --primary: var(
+    --dynamic-primary,
+    var(--system-primary, light-dark(#0059bd, #63b2ff))
+  );
+  --background: light-dark(#ececec, #2b2b2b);
+  --background2: light-dark(#e3e3e3, #333335);
+  --background3: light-dark(#ffffff, #232325);
+  --headerbar-bg: light-dark(#dcdcdc, #3a3a3c);
+  --headerbar-image: linear-gradient(
+    light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 5%)),
+    transparent
+  );
+  --headerbar-color: light-dark(#222222, #f2f2f2);
+  --headerbar-shade: light-dark(#b1b1b1, #000000);
+  --headerbar-inactive-bg: light-dark(#f6f6f6, #2b2b2b);
+  --secondary-sidebar-bg: light-dark(#f3f3f3, #2a2a2c);
+  --dim-opacity: 0.72;
+
+  --button-bg: light-dark(#ffffff, #58585a);
+  --button-hover-bg: light-dark(#f7f7f7, #5f5f61);
+  --button-active-bg: light-dark(#e2e2e2, #6a6a6c);
+  --button-border: light-dark(#bfbfbf, transparent);
+  --button-shadow:
+    0 1px 1px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 40%)),
+    inset 0 1px light-dark(transparent, rgb(255 255 255 / 14%));
+  --button-image: linear-gradient(
+    light-dark(transparent, rgb(255 255 255 / 5%)),
+    light-dark(rgb(0 0 0 / 3%), transparent)
+  );
+
+  --radius-small: 4px;
+  --radius-medium: 5px;
+  --radius-large: 6px;
+  --radius-button: 4px;
+  --radius-dialog: 6px;
+  --radius-popover: 5px;
+  --radius-toast: 6px;
+  --player-button-radius: 5px;
+  --search-radius: 5px;
+
+  --card-shadow: 0 0 0 1px light-dark(#d3d3d3, #3e3e40);
+  --title-weight: 500;
+  --control-weight: 400;
+
+  --toggle: check;
+  --toggle-narrow: check;
+  --check-size: 15px;
+  --check-radius: 3px;
+  --check-bg: light-dark(#ffffff, #58585a);
+  --check-border: light-dark(#a9a9a9, #7c7c7e);
+  --select-bg: var(--button-bg);
+  --select-shadow: inset 0 0 0 1px var(--button-border);
+  --toggle-group-bg: light-dark(#ffffff, #48484a);
+  --toggle-group-shadow: inset 0 0 0 1px light-dark(#c4c4c4, #5c5c5e);
+  --toggle-group-padding: 0px;
+  --toggle-group-gap: 0px;
+  --toggle-group-radius: 4px;
+  --toggle-selected-bg: var(--primary);
+  --toggle-selected-color: var(--letter-color);
+  --toggle-selected-shadow: none;
+  --tab-selected-bg: light-dark(#c6c6c6, #5c5c5e);
+  --tab-selected-color: light-dark(#1a1a1a, #ffffff);
+
+  /* a round white handle */
+  --slider-track: 3px;
+  --slider-thumb-width: 17px;
+  --slider-thumb-height: 17px;
+  --slider-inset: 2px;
+  --progress-height: 6px;
+
+  --alert-min-width: 420px;
+  --alert-max-width: 420px;
+  --alert-align: start;
+
+  --error-color: light-dark(#b00012, #ffaaa4);
+  --button-destructive-color: light-dark(#a80010, #ffd3cf);
+
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter,
+    system-ui, sans-serif;
+}

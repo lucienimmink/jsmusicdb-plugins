@@ -1,10 +1,10 @@
-const FLUENT = { key: 'fluent/fluent', name: 'Fluent' };
-const AQUA = { key: 'aqua/aqua', name: 'Aqua' };
-const MATERIAL = {
-  key: 'material-you/material-you',
-  name: 'Material 3 Expressive',
+const WINDOWS = { key: 'windows/windows', name: 'Windows' };
+const MACOS = { key: 'macos/macos', name: 'macOS' };
+const ANDROID = {
+  key: 'android/android',
+  name: 'Android',
 };
-// which desktop is a setting of that skin: a browser does not say
+// which desktop, or which version, is a setting of each skin: a browser does not say
 const LINUX = { key: 'linux/linux', name: 'Linux' };
 
 /** The system the app runs on, as far as the browser says. */
@@ -23,11 +23,11 @@ export function skinFor(system) {
   switch (system) {
     case 'android':
     case 'chromeos':
-      return MATERIAL;
+      return ANDROID;
     case 'windows':
-      return FLUENT;
+      return WINDOWS;
     case 'apple':
-      return AQUA;
+      return MACOS;
     case 'linux':
       return LINUX;
     default:

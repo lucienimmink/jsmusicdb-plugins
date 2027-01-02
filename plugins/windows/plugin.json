@@ -1,0 +1,29 @@
+{
+  "id": "windows",
+  "name": "Windows",
+  "version": "1.0.0",
+  "description": "A skin after Windows, in five styles: Windows 11, 10, 7, XP and 98. Choose it and its style in Preferences › Appearance.",
+  "author": "Lucien Immink",
+  "homepage": "https://github.com/lucienimmink/jsmusicdb-plugins/tree/main/plugins/windows",
+  "jsmusicdb": "^6.0",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "contributes": {
+    "settings": [
+      {
+        "type": "choice",
+        "key": "style",
+        "title": "Style",
+        "subtitle": "The version of Windows whose look the skin has",
+        "options": [
+          "Windows 11",
+          "Windows 10",
+          "Windows 7",
+          "Windows XP",
+          "Windows 98"
+        ],
+        "default": "Windows 11"
+      }
+    ]
+  }
+}

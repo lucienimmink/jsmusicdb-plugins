@@ -149,6 +149,27 @@ function measure(base, css) {
             contrast(shown(value, under), under),
             least,
           );
+        // a header bar in a colour of its own has only its own text on it
+        if (surface === '--headerbar-bg' && /--headerbar-color\s*:/.test(css)) {
+          text.style.color = 'var(--headerbar-color)';
+          on('var(--headerbar-color)', 4.5, '--headerbar-color');
+          on(
+            'rgb(from var(--headerbar-color) r g b / calc(alpha * 0.7))',
+            4.5,
+            'the subtitle',
+          );
+          on('var(--headerbar-focus-ring)', 3, '--headerbar-focus-ring');
+          for (const fill of ['--hover-bg', '--active-bg']) {
+            const filled = shown(`var(${fill})`, under);
+            note(
+              `--headerbar-color on ${fill} over ${surface}`,
+              contrast(shown('var(--headerbar-color)', filled), filled),
+              4.5,
+            );
+          }
+          text.style.color = 'var(--text-color)';
+          continue;
+        }
         on('var(--text-color)', 4.5, '--text-color');
         on(
           'rgb(from var(--text-color) r g b / calc(alpha * var(--dim-opacity)))',
@@ -243,8 +264,22 @@ function measure(base, css) {
       if (/--switch-(thumb(-on)?|track)\s*:/.test(css)) {
         const card = shown('var(--background3)');
         pair('--switch-thumb', '--switch-track', card, 3);
-        pair('--switch-thumb-on', '--primary', card, 3);
+        pair('--switch-thumb-on', '--switch-track-on', card, 3);
       }
+      for (const surface of ['--background2', '--background3']) {
+        const under = shown(`var(${surface})`);
+        for (const fill of ['', '-hover']) {
+          pair('--button-primary-color', `--button-primary${fill}-bg`, under);
+        }
+      }
+      // the tick of a check box, and the bar at the top of a dialog
+      pair('--check-mark', '--check-on-bg', menu, 3);
+      const top = shown('var(--dialog-header-bg)', page);
+      text.style.color = 'var(--dialog-header-color)';
+      pair('--dialog-header-color', '--dialog-header-bg', page);
+      pair('--dialog-header-focus-ring', '--dialog-header-bg', page, 3);
+      pair('--dialog-close-color', '--dialog-close-bg', top, 3);
+      pair('--dialog-close-color', '--dialog-close-hover-bg', top, 3);
       // buttons that unlink, clear or delete
       text.style.color = 'var(--button-destructive-color)';
       for (const surface of ['--background2', '--background3']) {

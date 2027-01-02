@@ -17,14 +17,14 @@ In the groups of Preferences › Plugins, with what each is an example of.
 Another look for the whole app, to choose in Preferences › Appearance. Each sets
 the layout, controls and forms of its system too, for wide and narrow windows.
 
-| Plugin                                            | What it shows you                                                                                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Aqua](../plugins/aqua/)                          | A skin after macOS: only CSS, with light and dark in one stylesheet                                                                               |
-| [Firefox and Thunderbird](../plugins/mozilla/)    | Two skins in one plugin, of which the second is a variant with icons of its own                                                                   |
-| [Fluent](../plugins/fluent/)                      | A skin after Windows 11, with a background that takes a little of the accent colour                                                               |
-| [Linux](../plugins/linux/)                        | One skin with ten styles, after GNOME, KDE Plasma, COSMIC, elementary OS, Xfce, MATE, Cinnamon and Ubuntu: a setting says which stylesheet it has |
-| [Material 3 Expressive](../plugins/material-you/) | A skin after Android, by Google: every surface is made from the colour of the album art, in CSS                                                   |
-| [System](../plugins/system/)                      | A skin that follows the system: it uses one of the other skins                                                                                    |
+| Plugin                                         | What it shows you                                                                                                                                 |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Android](../plugins/android/)                 | One skin with four styles, from Material 3 Expressive back to Holo: the newer two make every surface from the colour of the album art             |
+| [Firefox and Thunderbird](../plugins/mozilla/) | Two skins in one plugin, of which the second is a variant with icons of its own                                                                   |
+| [Linux](../plugins/linux/)                     | One skin with ten styles, after GNOME, KDE Plasma, COSMIC, elementary OS, Xfce, MATE, Cinnamon and Ubuntu: a setting says which stylesheet it has |
+| [macOS](../plugins/macos/)                     | One skin with four styles, from macOS 11 back to the first Aqua, with pinstripes and gel drawn in CSS                                             |
+| [System](../plugins/system/)                   | A skin that follows the system: it uses one of the other skins                                                                                    |
+| [Windows](../plugins/windows/)                 | One skin with five styles, from Windows 11 back to Windows 98, each a variant with its own controls                                               |
 
 ## Visualizers
 
