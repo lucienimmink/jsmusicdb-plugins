@@ -25,7 +25,7 @@ You need a [node-mp3stream](https://github.com/lucienimmink/node-mp3stream) serv
 - [Share the device](#share-the-device)
 - [Good to know](#good-to-know)
 - [Uninstall](#uninstall)
-- [Code signing policy](#code-signing-policy)
+- [Privacy](#privacy)
 - [Development](#development)
 
 ## Install it
@@ -140,16 +140,7 @@ A device without a switch can be used in one way only. The default device of you
 
 `brew uninstall mpv` removes mpv on macOS. On Linux, `sudo apt remove mpv` removes mpv, if nothing else uses it. If you turned on `loginctl enable-linger` only for the player, `loginctl disable-linger` undoes that.
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-**The Windows program is not signed yet**: this project is applying for it. Once it is, this holds:
-
-- Only `jsmusicdb-player.exe` is signed. GitHub Actions builds it from the source in this repository. The mpv in the download is the work of [its own project](https://mpv.io/), and is not signed with this certificate.
-- Committer, reviewer and approver: [Lucien Immink](https://github.com/lucienimmink), who approves the signing of each release by hand.
-
-### Privacy
+## Privacy
 
 The player has no analytics and no advertisements, and sends nothing to its maker. It connects to:
 
